@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="20261213-01-create-schema-payment" author="platform">
+        <sql>CREATE SCHEMA IF NOT EXISTS payment;</sql>
+        <rollback>
+            <sql>DROP SCHEMA IF EXISTS payment CASCADE;</sql>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="20261214-01-create-payment-tables" author="platform">
+        <createTable tableName="payment_transaction" schemaName="payment">
+            <column name="id" type="UUID">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="order_id" type="UUID">
+                <constraints nullable="false"/>
+            </column>
+            <column name="order_number" type="VARCHAR(40)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="payment_method" type="VARCHAR(30)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="status" type="VARCHAR(30)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="amount" type="NUMERIC(19,4)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="currency_code" type="VARCHAR(3)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="provider_reference" type="VARCHAR(120)">
+                <constraints nullable="false" unique="true" uniqueConstraintName="uq_payment_provider_ref"/>
+            </column>
+            <column name="refund_reason" type="VARCHAR(500)"/>
+            <column name="refunded_at" type="TIMESTAMP WITH TIME ZONE"/>
+            <column name="version" type="BIGINT" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <createIndex schemaName="payment" tableName="payment_transaction" indexName="idx_payment_order_id">
+            <column name="order_id"/>
+        </createIndex>
+        <createIndex schemaName="payment" tableName="payment_transaction" indexName="idx_payment_status">
+            <column name="status"/>
+        </createIndex>
+
+        <rollback>
+            <dropTable schemaName="payment" tableName="payment_transaction"/>
+        </rollback>
+    </changeSet>
+
+
+    <changeSet id="20261216-01-payment-providers-and-webhooks" author="platform">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists schemaName="payment" tableName="payment_webhook_event"/>
+            </not>
+        </preConditions>
+
+        <addColumn schemaName="payment" tableName="payment_transaction">
+            <column name="provider_code" type="VARCHAR(30)" defaultValue="COD">
+                <constraints nullable="false"/>
+            </column>
+            <column name="gateway_mode" type="VARCHAR(20)" defaultValue="LIVE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="checkout_url" type="VARCHAR(1000)"/>
+        </addColumn>
+
+        <createTable tableName="payment_webhook_event" schemaName="payment">
+            <column name="id" type="UUID">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="provider_code" type="VARCHAR(30)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="external_event_id" type="VARCHAR(160)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="provider_reference" type="VARCHAR(120)"/>
+            <column name="event_type" type="VARCHAR(80)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="processing_status" type="VARCHAR(30)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="payload_sanitized" type="TEXT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="received_at" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="processed_at" type="TIMESTAMP WITH TIME ZONE"/>
+        </createTable>
+        <addUniqueConstraint
+                schemaName="payment"
+                tableName="payment_webhook_event"
+                columnNames="provider_code, external_event_id"
+                constraintName="uq_payment_webhook_provider_event"/>
+        <createIndex schemaName="payment" tableName="payment_webhook_event" indexName="idx_payment_webhook_ref">
+            <column name="provider_reference"/>
+        </createIndex>
+
+        <rollback>
+            <dropTable schemaName="payment" tableName="payment_webhook_event"/>
+            <dropColumn schemaName="payment" tableName="payment_transaction" columnName="checkout_url"/>
+            <dropColumn schemaName="payment" tableName="payment_transaction" columnName="gateway_mode"/>
+            <dropColumn schemaName="payment" tableName="payment_transaction" columnName="provider_code"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

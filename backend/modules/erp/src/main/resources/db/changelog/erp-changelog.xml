@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="20261213-01-create-schema-erp" author="platform">
+        <sql>CREATE SCHEMA IF NOT EXISTS erp;</sql>
+        <rollback>
+            <sql>DROP SCHEMA IF EXISTS erp CASCADE;</sql>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="20261214-01-create-erp-tables" author="platform">
+        <createTable tableName="supplier" schemaName="erp">
+            <column name="id" type="UUID">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="code" type="VARCHAR(50)">
+                <constraints nullable="false" unique="true" uniqueConstraintName="uq_erp_supplier_code"/>
+            </column>
+            <column name="name_ar" type="VARCHAR(160)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="name_en" type="VARCHAR(160)"/>
+            <column name="contact_name" type="VARCHAR(160)"/>
+            <column name="phone" type="VARCHAR(40)"/>
+            <column name="email" type="VARCHAR(180)"/>
+            <column name="address" type="VARCHAR(400)"/>
+            <column name="active" type="BOOLEAN" defaultValueBoolean="true">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createTable tableName="purchase_order" schemaName="erp">
+            <column name="id" type="UUID">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="po_number" type="VARCHAR(40)">
+                <constraints nullable="false" unique="true" uniqueConstraintName="uq_erp_po_number"/>
+            </column>
+            <column name="supplier_id" type="UUID">
+                <constraints nullable="false"/>
+            </column>
+            <column name="status" type="VARCHAR(20)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="currency_code" type="VARCHAR(3)" defaultValue="EGP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="total_cost" type="NUMERIC(19,4)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="notes" type="VARCHAR(500)"/>
+            <column name="created_by" type="VARCHAR(120)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="ordered_at" type="TIMESTAMP WITH TIME ZONE"/>
+            <column name="received_at" type="TIMESTAMP WITH TIME ZONE"/>
+            <column name="version" type="BIGINT" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <addForeignKeyConstraint baseTableSchemaName="erp" baseTableName="purchase_order"
+                                 baseColumnNames="supplier_id" constraintName="fk_po_supplier"
+                                 referencedTableSchemaName="erp" referencedTableName="supplier"
+                                 referencedColumnNames="id" onDelete="RESTRICT"/>
+        <createIndex schemaName="erp" tableName="purchase_order" indexName="idx_po_supplier">
+            <column name="supplier_id"/>
+        </createIndex>
+
+        <createTable tableName="purchase_order_item" schemaName="erp">
+            <column name="id" type="UUID">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="purchase_order_id" type="UUID">
+                <constraints nullable="false"/>
+            </column>
+            <column name="product_id" type="UUID">
+                <constraints nullable="false"/>
+            </column>
+            <column name="sku" type="VARCHAR(80)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="product_name" type="VARCHAR(200)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="quantity" type="INT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="unit_cost" type="NUMERIC(19,4)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="line_total" type="NUMERIC(19,4)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <addForeignKeyConstraint baseTableSchemaName="erp" baseTableName="purchase_order_item"
+                                 baseColumnNames="purchase_order_id" constraintName="fk_po_item_po"
+                                 referencedTableSchemaName="erp" referencedTableName="purchase_order"
+                                 referencedColumnNames="id" onDelete="CASCADE"/>
+        <createIndex schemaName="erp" tableName="purchase_order_item" indexName="idx_po_item_po">
+            <column name="purchase_order_id"/>
+        </createIndex>
+
+        <rollback>
+            <dropTable schemaName="erp" tableName="purchase_order_item"/>
+            <dropTable schemaName="erp" tableName="purchase_order"/>
+            <dropTable schemaName="erp" tableName="supplier"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

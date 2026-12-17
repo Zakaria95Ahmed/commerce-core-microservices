@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="20261213-01-create-schema-promotion" author="platform">
+        <sql>CREATE SCHEMA IF NOT EXISTS promotion;</sql>
+        <rollback>
+            <sql>DROP SCHEMA IF EXISTS promotion CASCADE;</sql>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="20261214-01-create-promotion-tables" author="platform">
+        <createTable tableName="coupon" schemaName="promotion">
+            <column name="id" type="UUID">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="code" type="VARCHAR(50)">
+                <constraints nullable="false" unique="true" uniqueConstraintName="uq_promotion_coupon_code"/>
+            </column>
+            <column name="title_ar" type="VARCHAR(160)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="title_en" type="VARCHAR(160)"/>
+            <column name="discount_type" type="VARCHAR(20)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="discount_value" type="NUMERIC(19,4)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="currency_code" type="VARCHAR(3)" defaultValue="EGP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="min_order_amount" type="NUMERIC(19,4)" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+            <column name="max_discount_amount" type="NUMERIC(19,4)"/>
+            <column name="usage_limit" type="INT"/>
+            <column name="used_count" type="INT" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+            <column name="starts_at" type="TIMESTAMP WITH TIME ZONE"/>
+            <column name="ends_at" type="TIMESTAMP WITH TIME ZONE"/>
+            <column name="active" type="BOOLEAN" defaultValueBoolean="true">
+                <constraints nullable="false"/>
+            </column>
+            <column name="version" type="BIGINT" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <createIndex schemaName="promotion" tableName="coupon" indexName="idx_promotion_coupon_active">
+            <column name="active"/>
+        </createIndex>
+
+        <rollback>
+            <dropTable schemaName="promotion" tableName="coupon"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

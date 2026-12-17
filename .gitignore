@@ -1,0 +1,47 @@
+# Secrets & Environment Files (NEVER commit real credentials)
+.env
+.env.*
+!.env.example
+deploy/.env
+*.pem
+*.key
+*.p12
+*.jks
+
+# Java / Maven Build Artifacts
+backend/target/
+backend/**/target/
+*.jar
+*.war
+*.ear
+*.class
+hs_err_pid*
+
+# Node / Nx / Angular
+frontend/node_modules/
+frontend/dist/
+frontend/.nx/
+frontend/.angular/
+frontend/tmp/
+frontend/coverage/
+frontend/playwright-report/
+frontend/test-results/
+npm-debug.log*
+
+# Runtime Local Storage, Backups & Temporary Dumps
+backend/storage/
+storage/
+backups/
+*.dump
+*-inspect*.txt
+*-dump*.txt
+*.log
+
+# IDE & OS Files
+.idea/
+*.iml
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+Thumbs.db
+desktop.ini

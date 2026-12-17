@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.ecommerce</groupId>
+        <artifactId>ecommerce-backend-parent</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
+        <relativePath>../pom.xml</relativePath>
+    </parent>
+
+    <artifactId>platform-app</artifactId>
+    <name>Platform Executable Application</name>
+    <description>Single deployable Spring Boot 4.2.0 Modular Monolith host.</description>
+
+    <dependencies>
+        <!-- Spring Boot 4.2 Modularized Starters -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-webmvc</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-jpa</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-security</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-validation</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-actuator</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.micrometer</groupId>
+            <artifactId>micrometer-registry-prometheus</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-liquibase</artifactId>
+        </dependency>
+
+        <!-- PostgreSQL 17 JDBC Driver -->
+        <dependency>
+            <groupId>org.postgresql</groupId>
+            <artifactId>postgresql</artifactId>
+            <scope>runtime</scope>
+        </dependency>
+
+        <!-- OpenAPI Code-First -->
+        <dependency>
+            <groupId>org.springdoc</groupId>
+            <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+        </dependency>
+
+        <!-- Shared Libraries -->
+        <dependency>
+            <groupId>com.ecommerce</groupId>
+            <artifactId>shared-kernel</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.ecommerce</groupId>
+            <artifactId>shared-security</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.ecommerce</groupId>
+            <artifactId>shared-events</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.ecommerce</groupId>
+            <artifactId>shared-web</artifactId>
+        </dependency>
+
+        <!-- 15 Domain Modules -->
+        <dependency><groupId>com.ecommerce</groupId><artifactId>module-identity</artifactId></dependency>
+        <dependency><groupId>com.ecommerce</groupId><artifactId>module-catalog</artifactId></dependency>
+        <dependency><groupId>com.ecommerce</groupId><artifactId>module-media</artifactId></dependency>
+        <dependency><groupId>com.ecommerce</groupId><artifactId>module-inventory</artifactId></dependency>
+        <dependency><groupId>com.ecommerce</groupId><artifactId>module-customer</artifactId></dependency>
+        <dependency><groupId>com.ecommerce</groupId><artifactId>module-ordering</artifactId></dependency>
+        <dependency><groupId>com.ecommerce</groupId><artifactId>module-payment</artifactId></dependency>
+        <dependency><groupId>com.ecommerce</groupId><artifactId>module-promotion</artifactId></dependency>
+        <dependency><groupId>com.ecommerce</groupId><artifactId>module-notification</artifactId></dependency>
+        <dependency><groupId>com.ecommerce</groupId><artifactId>module-erp</artifactId></dependency>
+        <dependency><groupId>com.ecommerce</groupId><artifactId>module-currency</artifactId></dependency>
+        <dependency><groupId>com.ecommerce</groupId><artifactId>module-settings</artifactId></dependency>
+        <dependency><groupId>com.ecommerce</groupId><artifactId>module-support</artifactId></dependency>
+        <dependency><groupId>com.ecommerce</groupId><artifactId>module-reporting</artifactId></dependency>
+        <dependency><groupId>com.ecommerce</groupId><artifactId>module-audit</artifactId></dependency>
+
+        <!-- Testing & Architecture Verification -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>com.tngtech.archunit</groupId>
+            <artifactId>archunit-junit5</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.testcontainers</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.testcontainers</groupId>
+            <artifactId>postgresql</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+            </plugin>
+        </plugins>
+    </build>
+</project>

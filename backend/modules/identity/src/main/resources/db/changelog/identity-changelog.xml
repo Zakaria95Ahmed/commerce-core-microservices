@@ -1,0 +1,380 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="20261213-01-create-schema-identity" author="platform">
+        <sql>CREATE SCHEMA IF NOT EXISTS identity;</sql>
+        <rollback>
+            <sql>DROP SCHEMA IF EXISTS identity CASCADE;</sql>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="20261213-02-create-identity-tables" author="platform">
+        <createTable tableName="role" schemaName="identity">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="code" type="VARCHAR(50)">
+                <constraints nullable="false" unique="true" uniqueConstraintName="uq_identity_role_code"/>
+            </column>
+            <column name="name_ar" type="VARCHAR(120)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="name_en" type="VARCHAR(120)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createTable tableName="permission" schemaName="identity">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="code" type="VARCHAR(100)">
+                <constraints nullable="false" unique="true" uniqueConstraintName="uq_identity_permission_code"/>
+            </column>
+            <column name="description_ar" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="description_en" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createTable tableName="role_permission" schemaName="identity">
+            <column name="role_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="permission_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <addPrimaryKey schemaName="identity" tableName="role_permission"
+                       columnNames="role_id, permission_id" constraintName="pk_identity_role_permission"/>
+        <addForeignKeyConstraint baseTableSchemaName="identity" baseTableName="role_permission"
+                                 baseColumnNames="role_id" constraintName="fk_role_permission_role"
+                                 referencedTableSchemaName="identity" referencedTableName="role"
+                                 referencedColumnNames="id" onDelete="CASCADE"/>
+        <addForeignKeyConstraint baseTableSchemaName="identity" baseTableName="role_permission"
+                                 baseColumnNames="permission_id" constraintName="fk_role_permission_permission"
+                                 referencedTableSchemaName="identity" referencedTableName="permission"
+                                 referencedColumnNames="id" onDelete="CASCADE"/>
+        <createIndex schemaName="identity" tableName="role_permission" indexName="idx_role_permission_perm">
+            <column name="permission_id"/>
+        </createIndex>
+
+        <createTable tableName="app_user" schemaName="identity">
+            <column name="id" type="UUID">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="username" type="VARCHAR(80)">
+                <constraints nullable="false" unique="true" uniqueConstraintName="uq_identity_user_username"/>
+            </column>
+            <column name="email" type="VARCHAR(180)">
+                <constraints nullable="false" unique="true" uniqueConstraintName="uq_identity_user_email"/>
+            </column>
+            <column name="full_name" type="VARCHAR(160)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="password_hash" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="active" type="BOOLEAN" defaultValueBoolean="true">
+                <constraints nullable="false"/>
+            </column>
+            <column name="failed_login_attempts" type="INT" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+            <column name="locked_until" type="TIMESTAMP WITH TIME ZONE"/>
+            <column name="preferred_locale" type="VARCHAR(10)" defaultValue="ar">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createTable tableName="user_role" schemaName="identity">
+            <column name="user_id" type="UUID">
+                <constraints nullable="false"/>
+            </column>
+            <column name="role_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <addPrimaryKey schemaName="identity" tableName="user_role"
+                       columnNames="user_id, role_id" constraintName="pk_identity_user_role"/>
+        <addForeignKeyConstraint baseTableSchemaName="identity" baseTableName="user_role"
+                                 baseColumnNames="user_id" constraintName="fk_user_role_user"
+                                 referencedTableSchemaName="identity" referencedTableName="app_user"
+                                 referencedColumnNames="id" onDelete="CASCADE"/>
+        <addForeignKeyConstraint baseTableSchemaName="identity" baseTableName="user_role"
+                                 baseColumnNames="role_id" constraintName="fk_user_role_role"
+                                 referencedTableSchemaName="identity" referencedTableName="role"
+                                 referencedColumnNames="id" onDelete="CASCADE"/>
+        <createIndex schemaName="identity" tableName="user_role" indexName="idx_user_role_role">
+            <column name="role_id"/>
+        </createIndex>
+
+        <createTable tableName="user_permission_override" schemaName="identity">
+            <column name="id" type="UUID">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="user_id" type="UUID">
+                <constraints nullable="false"/>
+            </column>
+            <column name="permission_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="effect" type="VARCHAR(16)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="reason" type="VARCHAR(255)"/>
+            <column name="created_at" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <addUniqueConstraint schemaName="identity" tableName="user_permission_override"
+                             columnNames="user_id, permission_id"
+                             constraintName="uq_user_permission_override_pair"/>
+        <addForeignKeyConstraint baseTableSchemaName="identity" baseTableName="user_permission_override"
+                                 baseColumnNames="user_id" constraintName="fk_override_user"
+                                 referencedTableSchemaName="identity" referencedTableName="app_user"
+                                 referencedColumnNames="id" onDelete="CASCADE"/>
+        <addForeignKeyConstraint baseTableSchemaName="identity" baseTableName="user_permission_override"
+                                 baseColumnNames="permission_id" constraintName="fk_override_permission"
+                                 referencedTableSchemaName="identity" referencedTableName="permission"
+                                 referencedColumnNames="id" onDelete="CASCADE"/>
+        <createIndex schemaName="identity" tableName="user_permission_override" indexName="idx_override_permission">
+            <column name="permission_id"/>
+        </createIndex>
+
+        <createTable tableName="refresh_token" schemaName="identity">
+            <column name="id" type="UUID">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="user_id" type="UUID">
+                <constraints nullable="false"/>
+            </column>
+            <column name="family_id" type="UUID">
+                <constraints nullable="false"/>
+            </column>
+            <column name="token_hash" type="VARCHAR(128)">
+                <constraints nullable="false" unique="true" uniqueConstraintName="uq_refresh_token_hash"/>
+            </column>
+            <column name="expires_at" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="revoked_at" type="TIMESTAMP WITH TIME ZONE"/>
+            <column name="replaced_by_id" type="UUID"/>
+            <column name="created_at" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="user_agent" type="VARCHAR(255)"/>
+            <column name="ip_address" type="VARCHAR(64)"/>
+        </createTable>
+        <addForeignKeyConstraint baseTableSchemaName="identity" baseTableName="refresh_token"
+                                 baseColumnNames="user_id" constraintName="fk_refresh_token_user"
+                                 referencedTableSchemaName="identity" referencedTableName="app_user"
+                                 referencedColumnNames="id" onDelete="CASCADE"/>
+        <createIndex schemaName="identity" tableName="refresh_token" indexName="idx_refresh_token_user">
+            <column name="user_id"/>
+        </createIndex>
+        <createIndex schemaName="identity" tableName="refresh_token" indexName="idx_refresh_token_family">
+            <column name="family_id"/>
+        </createIndex>
+
+        <rollback>
+            <dropTable schemaName="identity" tableName="refresh_token"/>
+            <dropTable schemaName="identity" tableName="user_permission_override"/>
+            <dropTable schemaName="identity" tableName="user_role"/>
+            <dropTable schemaName="identity" tableName="app_user"/>
+            <dropTable schemaName="identity" tableName="role_permission"/>
+            <dropTable schemaName="identity" tableName="permission"/>
+            <dropTable schemaName="identity" tableName="role"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="20261213-03-seed-roles-and-permissions" author="platform">
+        <sql>
+            INSERT INTO identity.role (code, name_ar, name_en, created_at) VALUES
+                ('SUPER_ADMIN', 'المدير العام', 'Super Administrator', NOW()),
+                ('ADMIN', 'مدير المتجر', 'Store Administrator', NOW()),
+                ('PRODUCT_MGR', 'مدير المنتجات', 'Product Manager', NOW()),
+                ('ORDER_MGR', 'مدير الطلبات', 'Order Manager', NOW()),
+                ('CONTENT_MGR', 'مدير المحتوى', 'Content Manager', NOW()),
+                ('SUPPORT', 'الدعم الفني', 'Customer Support', NOW()),
+                ('CUSTOMER', 'عميل', 'Customer', NOW());
+
+            INSERT INTO identity.permission (code, description_ar, description_en) VALUES
+                ('product:read', 'عرض المنتجات', 'View products'),
+                ('product:create', 'إنشاء منتج', 'Create product'),
+                ('product:update', 'تعديل منتج', 'Update product'),
+                ('product:delete:soft', 'حذف مؤقت لمنتج', 'Soft delete product'),
+                ('product:restore', 'استرجاع منتج من المحذوفات', 'Restore product from trash'),
+                ('product:delete:hard', 'حذف نهائي لمنتج', 'Hard delete product permanently'),
+                ('product:flag:manage', 'إدارة أعلام الصفحة الرئيسية', 'Manage homepage product flags'),
+                ('product:export', 'تصدير المنتجات', 'Export products'),
+                ('category:manage', 'إدارة التصنيفات', 'Manage categories'),
+                ('media:upload', 'رفع الوسائط', 'Upload media files'),
+                ('media:delete', 'حذف الوسائط', 'Delete media files'),
+                ('order:read', 'عرض الطلبات', 'View orders'),
+                ('order:status:update', 'تحديث حالة الطلب', 'Update order status'),
+                ('order:export', 'تصدير الطلبات', 'Export orders'),
+                ('content:manage', 'إدارة السلايدر والصفحات', 'Manage sliders and pages'),
+                ('promotion:manage', 'إدارة العروض والقسائم', 'Manage promotions and vouchers'),
+                ('inventory:read', 'عرض المخزون', 'View inventory'),
+                ('inventory:manage', 'إدارة المخزون', 'Manage inventory'),
+                ('erp:manage', 'إدارة ERP المبسط', 'Manage light ERP'),
+                ('settings:manage', 'إدارة إعدادات المتجر والمظهر', 'Manage store settings and theme'),
+                ('currency:manage', 'إدارة العملات وأسعار الصرف', 'Manage currencies and exchange rates'),
+                ('user:read', 'عرض المستخدمين', 'View users'),
+                ('user:manage', 'إدارة المستخدمين', 'Manage users'),
+                ('role:manage', 'إدارة الأدوار والصلاحيات', 'Manage roles and permissions'),
+                ('audit:read', 'عرض سجل التدقيق', 'View audit logs'),
+                ('support:read', 'عرض تذاكر الدعم', 'View support tickets'),
+                ('support:reply', 'الرد على تذاكر الدعم', 'Reply to support tickets'),
+                ('customer:self', 'إدارة حساب العميل وطلباته', 'Access own customer account and orders');
+
+            -- SUPER_ADMIN receives all permissions
+            INSERT INTO identity.role_permission (role_id, permission_id)
+            SELECT r.id, p.id FROM identity.role r CROSS JOIN identity.permission p
+            WHERE r.code = 'SUPER_ADMIN';
+
+            -- ADMIN receives operational permissions (excluding hard delete and role/user critical management)
+            INSERT INTO identity.role_permission (role_id, permission_id)
+            SELECT r.id, p.id FROM identity.role r JOIN identity.permission p
+              ON p.code NOT IN ('product:delete:hard', 'user:manage', 'role:manage')
+            WHERE r.code = 'ADMIN';
+
+            -- PRODUCT_MGR
+            INSERT INTO identity.role_permission (role_id, permission_id)
+            SELECT r.id, p.id FROM identity.role r JOIN identity.permission p
+              ON p.code IN ('product:read', 'product:create', 'product:update', 'product:delete:soft',
+                            'product:restore', 'product:export', 'category:manage', 'media:upload', 'inventory:read')
+            WHERE r.code = 'PRODUCT_MGR';
+
+            -- ORDER_MGR
+            INSERT INTO identity.role_permission (role_id, permission_id)
+            SELECT r.id, p.id FROM identity.role r JOIN identity.permission p
+              ON p.code IN ('order:read', 'order:status:update', 'order:export', 'product:read')
+            WHERE r.code = 'ORDER_MGR';
+
+            -- CONTENT_MGR
+            INSERT INTO identity.role_permission (role_id, permission_id)
+            SELECT r.id, p.id FROM identity.role r JOIN identity.permission p
+              ON p.code IN ('product:read', 'product:flag:manage', 'content:manage', 'promotion:manage', 'media:upload')
+            WHERE r.code = 'CONTENT_MGR';
+
+            -- SUPPORT
+            INSERT INTO identity.role_permission (role_id, permission_id)
+            SELECT r.id, p.id FROM identity.role r JOIN identity.permission p
+              ON p.code IN ('order:read', 'support:read', 'support:reply')
+            WHERE r.code = 'SUPPORT';
+
+            -- CUSTOMER
+            INSERT INTO identity.role_permission (role_id, permission_id)
+            SELECT r.id, p.id FROM identity.role r JOIN identity.permission p
+              ON p.code IN ('customer:self')
+            WHERE r.code = 'CUSTOMER';
+        </sql>
+        <rollback>
+            <sql>
+                DELETE FROM identity.role_permission;
+                DELETE FROM identity.permission;
+                DELETE FROM identity.role;
+            </sql>
+        </rollback>
+    </changeSet>
+
+
+    <changeSet id="20261216-01-p0-security-permissions-and-reset" author="platform">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists schemaName="identity" tableName="password_reset_token"/>
+            </not>
+        </preConditions>
+
+        <createTable tableName="password_reset_token" schemaName="identity">
+            <column name="id" type="UUID">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="user_id" type="UUID">
+                <constraints nullable="false"/>
+            </column>
+            <column name="token_hash" type="VARCHAR(128)">
+                <constraints nullable="false" unique="true" uniqueConstraintName="uq_password_reset_token_hash"/>
+            </column>
+            <column name="expires_at" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="used_at" type="TIMESTAMP WITH TIME ZONE"/>
+            <column name="created_at" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="ip_address" type="VARCHAR(64)"/>
+        </createTable>
+        <addForeignKeyConstraint baseTableSchemaName="identity" baseTableName="password_reset_token"
+                                 baseColumnNames="user_id" constraintName="fk_password_reset_user"
+                                 referencedTableSchemaName="identity" referencedTableName="app_user"
+                                 referencedColumnNames="id" onDelete="CASCADE"/>
+        <createIndex schemaName="identity" tableName="password_reset_token" indexName="idx_password_reset_user">
+            <column name="user_id"/>
+        </createIndex>
+
+        <sql>
+            INSERT INTO identity.permission (code, description_ar, description_en) VALUES
+                ('crm:read', 'عرض لوحة وبيانات إدارة علاقات العملاء (CRM)', 'View CRM customers, analytics and timelines'),
+                ('crm:manage', 'إدارة وتعديل بيانات ووسوم ومهام CRM', 'Manage CRM contacts, interactions and tasks'),
+                ('order:delete:soft', 'حذف مؤقت للطلبات إلى سلة المهملات', 'Soft delete orders to trash'),
+                ('order:restore', 'استرجاع الطلبات من سلة المحذوفات', 'Restore orders from trash'),
+                ('order:delete:hard', 'حذف نهائي للطلبات من سلة المحذوفات', 'Permanently delete orders from trash')
+            ON CONFLICT (code) DO NOTHING;
+
+            -- SUPER_ADMIN gets all new permissions
+            INSERT INTO identity.role_permission (role_id, permission_id)
+            SELECT r.id, p.id FROM identity.role r JOIN identity.permission p
+              ON p.code IN ('crm:read', 'crm:manage', 'order:delete:soft', 'order:restore', 'order:delete:hard')
+            WHERE r.code = 'SUPER_ADMIN'
+            ON CONFLICT DO NOTHING;
+
+            -- ADMIN gets CRM + soft-delete/restore orders (never hard delete)
+            INSERT INTO identity.role_permission (role_id, permission_id)
+            SELECT r.id, p.id FROM identity.role r JOIN identity.permission p
+              ON p.code IN ('crm:read', 'crm:manage', 'order:delete:soft', 'order:restore')
+            WHERE r.code = 'ADMIN'
+            ON CONFLICT DO NOTHING;
+
+            -- ORDER_MGR gets CRM + soft-delete/restore orders
+            INSERT INTO identity.role_permission (role_id, permission_id)
+            SELECT r.id, p.id FROM identity.role r JOIN identity.permission p
+              ON p.code IN ('crm:read', 'crm:manage', 'order:delete:soft', 'order:restore')
+            WHERE r.code = 'ORDER_MGR'
+            ON CONFLICT DO NOTHING;
+
+            -- SUPPORT gets CRM read access
+            INSERT INTO identity.role_permission (role_id, permission_id)
+            SELECT r.id, p.id FROM identity.role r JOIN identity.permission p
+              ON p.code IN ('crm:read')
+            WHERE r.code = 'SUPPORT'
+            ON CONFLICT DO NOTHING;
+        </sql>
+
+        <rollback>
+            <dropTable schemaName="identity" tableName="password_reset_token"/>
+            <sql>
+                DELETE FROM identity.permission
+                WHERE code IN ('crm:read', 'crm:manage', 'order:delete:soft', 'order:restore', 'order:delete:hard');
+            </sql>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

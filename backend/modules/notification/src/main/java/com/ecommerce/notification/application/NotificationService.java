@@ -1,0 +1,93 @@
+package com.ecommerce.notification.application;
+
+import com.ecommerce.notification.api.NotificationDispatcher;
+import com.ecommerce.notification.domain.entity.NotificationInboxEvent;
+import com.ecommerce.notification.domain.entity.NotificationLog;
+import com.ecommerce.notification.domain.model.NotificationChannel;
+import com.ecommerce.notification.infrastructure.persistence.NotificationInboxRepository;
+import com.ecommerce.notification.infrastructure.persistence.NotificationLogRepository;
+import com.ecommerce.notification.web.dto.NotificationDtos.NotificationLogResponse;
+import com.ecommerce.notification.web.dto.NotificationDtos.NotificationPageResponse;
+import com.ecommerce.notification.web.dto.NotificationDtos.SendTestNotificationRequest;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.Instant;
+import java.util.Locale;
+import java.util.UUID;
+
+@Service
+public class NotificationService implements NotificationDispatcher {
+
+    private final NotificationLogRepository repository;
+    private final NotificationInboxRepository inboxRepository;
+
+    @Autowired
+    public NotificationService(
+            NotificationLogRepository repository,
+            NotificationInboxRepository inboxRepository
+    ) {
+        this.repository = repository;
+        this.inboxRepository = inboxRepository;
+    }
+
+    public NotificationService(NotificationLogRepository repository) {
+        this(repository, null);
+    }
+
+    @Override
+    @Transactional
+    public void dispatch(String channel, String recipient, String subject, String body, String templateCode, String referenceId) {
+        NotificationChannel ch = NotificationChannel.valueOf(channel.trim().toUpperCase(Locale.ROOT));
+        repository.save(NotificationLog.recordSent(ch, recipient, subject, body, templateCode, referenceId, Instant.now()));
+    }
+
+    @Override
+    @Transactional
+    public boolean dispatchIdempotent(
+            UUID eventId,
+            String eventType,
+            String channel,
+            String recipient,
+            String subject,
+            String body,
+            String templateCode,
+            String referenceId
+    ) {
+        if (inboxRepository != null && eventId != null) {
+            if (inboxRepository.existsById(eventId)) {
+                return false;
+            }
+            inboxRepository.save(NotificationInboxEvent.record(eventId, eventType, Instant.now()));
+        }
+        dispatch(channel, recipient, subject, body, templateCode, referenceId);
+        return true;
+    }
+
+    @Transactional(readOnly = true)
+    public NotificationPageResponse listLogs(int page, int size) {
+        int safePage = Math.max(page, 0);
+        int safeSize = Math.min(Math.max(size, 1), 100);
+        Page<NotificationLog> result = repository.findAllByOrderByCreatedAtDesc(PageRequest.of(safePage, safeSize));
+        var items = result.getContent().stream().map(NotificationService::toResponse).toList();
+        return new NotificationPageResponse(items, result.getNumber(), result.getSize(), result.getTotalElements(), result.getTotalPages());
+    }
+
+    @Transactional
+    public NotificationLogResponse sendTest(SendTestNotificationRequest req) {
+        NotificationLog saved = repository.save(NotificationLog.recordSent(
+                req.channel(), req.recipient(), req.subject(), req.body(), "ADMIN_TEST", null, Instant.now()
+        ));
+        return toResponse(saved);
+    }
+
+    private static NotificationLogResponse toResponse(NotificationLog n) {
+        return new NotificationLogResponse(
+                n.getId(), n.getChannel(), n.getRecipient(), n.getSubject(), n.getBody(),
+                n.getStatus(), n.getTemplateCode(), n.getReferenceId(), n.getCreatedAt(), n.getSentAt()
+        );
+    }
+}

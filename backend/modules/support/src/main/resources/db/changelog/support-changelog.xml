@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="20261213-01-create-schema-support" author="platform">
+        <sql>CREATE SCHEMA IF NOT EXISTS support;</sql>
+        <rollback>
+            <sql>DROP SCHEMA IF EXISTS support CASCADE;</sql>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="20261214-01-create-support-tables" author="platform">
+        <createTable tableName="support_ticket" schemaName="support">
+            <column name="id" type="UUID">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="ticket_number" type="VARCHAR(40)">
+                <constraints nullable="false" unique="true" uniqueConstraintName="uq_support_ticket_number"/>
+            </column>
+            <column name="tracking_code" type="UUID">
+                <constraints nullable="false" unique="true" uniqueConstraintName="uq_support_tracking_code"/>
+            </column>
+            <column name="customer_name" type="VARCHAR(160)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="customer_email" type="VARCHAR(180)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="customer_phone" type="VARCHAR(40)"/>
+            <column name="order_number" type="VARCHAR(40)"/>
+            <column name="subject" type="VARCHAR(200)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="message" type="TEXT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="status" type="VARCHAR(20)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="priority" type="VARCHAR(20)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="version" type="BIGINT" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <createIndex schemaName="support" tableName="support_ticket" indexName="idx_support_ticket_status">
+            <column name="status"/>
+        </createIndex>
+
+        <createTable tableName="ticket_reply" schemaName="support">
+            <column name="id" type="UUID">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="ticket_id" type="UUID">
+                <constraints nullable="false"/>
+            </column>
+            <column name="author_name" type="VARCHAR(160)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="author_type" type="VARCHAR(20)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="message" type="TEXT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <addForeignKeyConstraint baseTableSchemaName="support" baseTableName="ticket_reply"
+                                 baseColumnNames="ticket_id" constraintName="fk_ticket_reply_ticket"
+                                 referencedTableSchemaName="support" referencedTableName="support_ticket"
+                                 referencedColumnNames="id" onDelete="CASCADE"/>
+        <createIndex schemaName="support" tableName="ticket_reply" indexName="idx_ticket_reply_ticket">
+            <column name="ticket_id"/>
+        </createIndex>
+
+        <rollback>
+            <dropTable schemaName="support" tableName="ticket_reply"/>
+            <dropTable schemaName="support" tableName="support_ticket"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

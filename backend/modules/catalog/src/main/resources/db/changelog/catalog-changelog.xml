@@ -1,0 +1,374 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="20261213-01-create-schema-catalog" author="platform">
+        <sql>CREATE SCHEMA IF NOT EXISTS catalog;</sql>
+        <rollback>
+            <sql>DROP SCHEMA IF EXISTS catalog CASCADE;</sql>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="20261214-01-create-catalog-tables" author="platform">
+        <createTable tableName="category" schemaName="catalog">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="slug" type="VARCHAR(120)">
+                <constraints nullable="false" unique="true" uniqueConstraintName="uq_catalog_category_slug"/>
+            </column>
+            <column name="active" type="BOOLEAN" defaultValueBoolean="true">
+                <constraints nullable="false"/>
+            </column>
+            <column name="sort_order" type="INT" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="deleted_at" type="TIMESTAMP WITH TIME ZONE"/>
+        </createTable>
+
+        <createTable tableName="category_translation" schemaName="catalog">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="category_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="locale" type="VARCHAR(10)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="name" type="VARCHAR(160)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="description" type="TEXT"/>
+        </createTable>
+        <addUniqueConstraint schemaName="catalog" tableName="category_translation"
+                             columnNames="category_id, locale" constraintName="uq_category_translation_locale"/>
+        <addForeignKeyConstraint baseTableSchemaName="catalog" baseTableName="category_translation"
+                                 baseColumnNames="category_id" constraintName="fk_category_translation_category"
+                                 referencedTableSchemaName="catalog" referencedTableName="category"
+                                 referencedColumnNames="id" onDelete="CASCADE"/>
+        <createIndex schemaName="catalog" tableName="category_translation" indexName="idx_category_translation_cat">
+            <column name="category_id"/>
+        </createIndex>
+
+        <createTable tableName="product" schemaName="catalog">
+            <column name="id" type="UUID">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="sku" type="VARCHAR(80)">
+                <constraints nullable="false" unique="true" uniqueConstraintName="uq_catalog_product_sku"/>
+            </column>
+            <column name="slug" type="VARCHAR(160)">
+                <constraints nullable="false" unique="true" uniqueConstraintName="uq_catalog_product_slug"/>
+            </column>
+            <column name="category_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="original_price" type="NUMERIC(19,4)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="promo_price" type="NUMERIC(19,4)"/>
+            <column name="currency_code" type="VARCHAR(3)" defaultValue="EGP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="on_promo" type="BOOLEAN" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+            <column name="in_stock" type="BOOLEAN" defaultValueBoolean="true">
+                <constraints nullable="false"/>
+            </column>
+            <column name="stock_quantity" type="INT" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+            <column name="primary_image_url" type="VARCHAR(500)"/>
+            <column name="flag_best_deal" type="BOOLEAN" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+            <column name="flag_ad_one" type="BOOLEAN" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+            <column name="flag_featured" type="BOOLEAN" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+            <column name="flag_trending" type="BOOLEAN" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+            <column name="active" type="BOOLEAN" defaultValueBoolean="true">
+                <constraints nullable="false"/>
+            </column>
+            <column name="version" type="BIGINT" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="deleted_at" type="TIMESTAMP WITH TIME ZONE"/>
+        </createTable>
+        <addForeignKeyConstraint baseTableSchemaName="catalog" baseTableName="product"
+                                 baseColumnNames="category_id" constraintName="fk_product_category"
+                                 referencedTableSchemaName="catalog" referencedTableName="category"
+                                 referencedColumnNames="id" onDelete="RESTRICT"/>
+        <createIndex schemaName="catalog" tableName="product" indexName="idx_product_category">
+            <column name="category_id"/>
+        </createIndex>
+        <createIndex schemaName="catalog" tableName="product" indexName="idx_product_deleted_at">
+            <column name="deleted_at"/>
+        </createIndex>
+
+        <createTable tableName="product_translation" schemaName="catalog">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="product_id" type="UUID">
+                <constraints nullable="false"/>
+            </column>
+            <column name="locale" type="VARCHAR(10)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="name" type="VARCHAR(200)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="short_description" type="VARCHAR(500)"/>
+            <column name="description" type="TEXT"/>
+            <column name="specifications" type="TEXT"/>
+        </createTable>
+        <addUniqueConstraint schemaName="catalog" tableName="product_translation"
+                             columnNames="product_id, locale" constraintName="uq_product_translation_locale"/>
+        <addForeignKeyConstraint baseTableSchemaName="catalog" baseTableName="product_translation"
+                                 baseColumnNames="product_id" constraintName="fk_product_translation_product"
+                                 referencedTableSchemaName="catalog" referencedTableName="product"
+                                 referencedColumnNames="id" onDelete="CASCADE"/>
+        <createIndex schemaName="catalog" tableName="product_translation" indexName="idx_product_translation_product">
+            <column name="product_id"/>
+        </createIndex>
+        <sql>
+            CREATE INDEX idx_product_translation_name_trgm
+            ON catalog.product_translation USING GIN (name gin_trgm_ops);
+        </sql>
+
+        <createTable tableName="outbox_event" schemaName="catalog">
+            <column name="id" type="UUID">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="aggregate_type" type="VARCHAR(120)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="aggregate_id" type="VARCHAR(120)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="event_type" type="VARCHAR(160)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="payload" type="TEXT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="status" type="VARCHAR(20)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="retry_count" type="INT" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+            <column name="occurred_at" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="published_at" type="TIMESTAMP WITH TIME ZONE"/>
+            <column name="last_error" type="VARCHAR(1000)"/>
+        </createTable>
+        <createIndex schemaName="catalog" tableName="outbox_event" indexName="idx_catalog_outbox_status">
+            <column name="status"/>
+        </createIndex>
+
+        <rollback>
+            <dropTable schemaName="catalog" tableName="outbox_event"/>
+            <dropTable schemaName="catalog" tableName="product_translation"/>
+            <dropTable schemaName="catalog" tableName="product"/>
+            <dropTable schemaName="catalog" tableName="category_translation"/>
+            <dropTable schemaName="catalog" tableName="category"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="20261214-02-seed-catalog-categories" author="platform">
+        <sql>
+            INSERT INTO catalog.category (slug, active, sort_order, created_at, updated_at) VALUES
+                ('smart-watches', true, 1, NOW(), NOW()),
+                ('smartphones', true, 2, NOW(), NOW()),
+                ('smart-tvs', true, 3, NOW(), NOW()),
+                ('pc-accessories', true, 4, NOW(), NOW()),
+                ('audio-headphones', true, 5, NOW(), NOW());
+
+            INSERT INTO catalog.category_translation (category_id, locale, name, description)
+            SELECT id, 'ar', 'ساعات ذكية', 'أحدث الساعات الذكية والرياضية' FROM catalog.category WHERE slug = 'smart-watches'
+            UNION ALL
+            SELECT id, 'en', 'Smart Watches', 'Latest smart and fitness watches' FROM catalog.category WHERE slug = 'smart-watches'
+            UNION ALL
+            SELECT id, 'ar', 'هواتف ذكية', 'هواتف ذكية بأفضل الأسعار' FROM catalog.category WHERE slug = 'smartphones'
+            UNION ALL
+            SELECT id, 'en', 'Smartphones', 'Smartphones at competitive prices' FROM catalog.category WHERE slug = 'smartphones'
+            UNION ALL
+            SELECT id, 'ar', 'تلفزيونات ذكية', 'شاشات وتلفزيونات ذكية عالية الدقة' FROM catalog.category WHERE slug = 'smart-tvs'
+            UNION ALL
+            SELECT id, 'en', 'Smart TVs', 'High-resolution smart TVs' FROM catalog.category WHERE slug = 'smart-tvs'
+            UNION ALL
+            SELECT id, 'ar', 'ملحقات الحاسوب', 'ماوس وكيبورد وبطاقات رسوميات للألعاب' FROM catalog.category WHERE slug = 'pc-accessories'
+            UNION ALL
+            SELECT id, 'en', 'PC Accessories', 'Gaming mice, keyboards, and graphics cards' FROM catalog.category WHERE slug = 'pc-accessories'
+            UNION ALL
+            SELECT id, 'ar', 'سماعات وصوتيات', 'سماعات رأس وسماعات ألعاب احترافية' FROM catalog.category WHERE slug = 'audio-headphones'
+            UNION ALL
+            SELECT id, 'en', 'Audio &amp; Headphones', 'Gaming headsets and studio audio' FROM catalog.category WHERE slug = 'audio-headphones';
+        </sql>
+        <rollback>
+            <sql>
+                DELETE FROM catalog.category_translation;
+                DELETE FROM catalog.category;
+            </sql>
+        </rollback>
+    </changeSet>
+
+
+    <changeSet id="catalog-002-brands" author="ecommerce">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists schemaName="catalog" tableName="brand"/>
+            </not>
+        </preConditions>
+        <createTable schemaName="catalog" tableName="brand">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="slug" type="VARCHAR(120)">
+                <constraints nullable="false" unique="true"/>
+            </column>
+            <column name="name_ar" type="VARCHAR(160)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="name_en" type="VARCHAR(160)"/>
+            <column name="description_ar" type="TEXT"/>
+            <column name="description_en" type="TEXT"/>
+            <column name="logo_url" type="VARCHAR(500)"/>
+            <column name="website_url" type="VARCHAR(500)"/>
+            <column name="sort_order" type="INT" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+            <column name="active" type="BOOLEAN" defaultValueBoolean="true">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="deleted_at" type="TIMESTAMP WITH TIME ZONE"/>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="catalog-003-seed-brands" author="ecommerce">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM catalog.brand</sqlCheck>
+        </preConditions>
+        <insert schemaName="catalog" tableName="brand">
+            <column name="slug" value="samsung"/>
+            <column name="name_ar" value="سامسونج"/>
+            <column name="name_en" value="Samsung"/>
+            <column name="description_ar" value="أجهزة إلكترونية وشاشات وهواتف ذكية رائدة"/>
+            <column name="description_en" value="Leading consumer electronics, TVs, and smartphones"/>
+            <column name="website_url" value="https://www.samsung.com"/>
+            <column name="sort_order" valueNumeric="1"/>
+            <column name="active" valueBoolean="true"/>
+            <column name="created_at" valueComputed="CURRENT_TIMESTAMP"/>
+            <column name="updated_at" valueComputed="CURRENT_TIMESTAMP"/>
+        </insert>
+        <insert schemaName="catalog" tableName="brand">
+            <column name="slug" value="apple"/>
+            <column name="name_ar" value="آبل"/>
+            <column name="name_en" value="Apple"/>
+            <column name="description_ar" value="هواتف آيفون وساعات ذكية وأجهزة متكاملة"/>
+            <column name="description_en" value="iPhone, wearables, and connected personal devices"/>
+            <column name="website_url" value="https://www.apple.com"/>
+            <column name="sort_order" valueNumeric="2"/>
+            <column name="active" valueBoolean="true"/>
+            <column name="created_at" valueComputed="CURRENT_TIMESTAMP"/>
+            <column name="updated_at" valueComputed="CURRENT_TIMESTAMP"/>
+        </insert>
+        <insert schemaName="catalog" tableName="brand">
+            <column name="slug" value="msi"/>
+            <column name="name_ar" value="إم إس آي"/>
+            <column name="name_en" value="MSI"/>
+            <column name="description_ar" value="أجهزة وملحقات الألعاب والحواسيب الاحترافية"/>
+            <column name="description_en" value="Gaming hardware and high-performance PC accessories"/>
+            <column name="website_url" value="https://www.msi.com"/>
+            <column name="sort_order" valueNumeric="3"/>
+            <column name="active" valueBoolean="true"/>
+            <column name="created_at" valueComputed="CURRENT_TIMESTAMP"/>
+            <column name="updated_at" valueComputed="CURRENT_TIMESTAMP"/>
+        </insert>
+        <insert schemaName="catalog" tableName="brand">
+            <column name="slug" value="hyperx"/>
+            <column name="name_ar" value="هايبر إكس"/>
+            <column name="name_en" value="HyperX"/>
+            <column name="description_ar" value="سماعات ألعاب وملحقات صوتية احترافية"/>
+            <column name="description_en" value="Pro gaming headsets and audio peripherals"/>
+            <column name="website_url" value="https://www.hyperx.com"/>
+            <column name="sort_order" valueNumeric="4"/>
+            <column name="active" valueBoolean="true"/>
+            <column name="created_at" valueComputed="CURRENT_TIMESTAMP"/>
+            <column name="updated_at" valueComputed="CURRENT_TIMESTAMP"/>
+        </insert>
+    </changeSet>
+
+    <changeSet id="catalog-004-product-brand" author="ecommerce">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <columnExists schemaName="catalog" tableName="product" columnName="brand_id"/>
+            </not>
+        </preConditions>
+        <addColumn schemaName="catalog" tableName="product">
+            <column name="brand_id" type="BIGINT"/>
+        </addColumn>
+        <addForeignKeyConstraint
+                baseTableSchemaName="catalog"
+                baseTableName="product"
+                baseColumnNames="brand_id"
+                constraintName="fk_product_brand"
+                referencedTableSchemaName="catalog"
+                referencedTableName="brand"
+                referencedColumnNames="id"
+                onDelete="SET NULL"/>
+        <createIndex schemaName="catalog" tableName="product" indexName="idx_product_brand_id">
+            <column name="brand_id"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="catalog-005-seed-product-brands" author="ecommerce">
+        <sql>
+            UPDATE catalog.product
+            SET brand_id = (SELECT id FROM catalog.brand WHERE slug = 'samsung')
+            WHERE brand_id IS NULL AND (LOWER(slug) LIKE '%samsung%' OR LOWER(sku) LIKE '%sam%' OR LOWER(sku) LIKE '%s24%');
+
+            UPDATE catalog.product
+            SET brand_id = (SELECT id FROM catalog.brand WHERE slug = 'apple')
+            WHERE brand_id IS NULL AND (LOWER(slug) LIKE '%iphone%' OR LOWER(slug) LIKE '%apple%' OR LOWER(sku) LIKE '%ip15%');
+
+            UPDATE catalog.product
+            SET brand_id = (SELECT id FROM catalog.brand WHERE slug = 'hyperx')
+            WHERE brand_id IS NULL AND (LOWER(slug) LIKE '%hyperx%' OR LOWER(sku) LIKE '%hx%');
+
+            UPDATE catalog.product
+            SET brand_id = (SELECT id FROM catalog.brand WHERE slug = 'msi')
+            WHERE brand_id IS NULL AND (LOWER(slug) LIKE '%msi%' OR LOWER(sku) LIKE '%msi%');
+        </sql>
+    </changeSet>
+</databaseChangeLog>

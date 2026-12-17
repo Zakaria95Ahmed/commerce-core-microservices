@@ -1,0 +1,118 @@
+<div class="storefront-shell min-h-dvh flex flex-col bg-[var(--color-surface)] text-[var(--color-text)]">
+  <header class="sticky top-0 z-40 border-b border-[var(--color-border)] bg-[var(--color-card)] shadow-xs">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand -->
+      <a routerLink="/" class="flex items-center gap-2.5 font-extrabold text-lg">
+        <span class="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-[var(--color-primary)] text-[var(--color-primary-fg)]">
+          {{ config.storeBrandName().slice(0, 1) }}
+        </span>
+        <span>{{ config.storeBrandName() }}</span>
+      </a>
+
+      <!-- Search -->
+      <div class="flex-1 min-w-52 max-w-md flex gap-2">
+        <input
+          type="search"
+          class="flex-1 min-h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-sm text-start"
+          [placeholder]="i18n.t('common.searchPlaceholder')"
+          [value]="searchTerm()"
+          (input)="onSearchInput($event)"
+          (keyup.enter)="submitSearch()"
+        />
+        <button
+          type="button"
+          class="min-h-10 px-4 rounded-lg bg-[var(--color-primary)] text-[var(--color-primary-fg)] text-sm font-semibold hover:opacity-95 cursor-pointer"
+          (click)="submitSearch()"
+        >
+          {{ i18n.t('common.confirm') }}
+        </button>
+      </div>
+
+      <!-- Actions -->
+      <div class="flex items-center gap-2">
+        <select
+          aria-label="Currency"
+          class="min-h-9 px-2 rounded-md border border-[var(--color-border)] bg-[var(--color-surface)] text-xs font-bold numeric-isolate cursor-pointer"
+          [value]="config.selectedCurrencyCode()"
+          (change)="onCurrencyChange($event)"
+        >
+          @for (cur of config.currencies(); track cur.code) {
+            <option [value]="cur.code">{{ cur.code }}</option>
+          }
+        </select>
+
+        <button
+          type="button"
+          class="min-h-9 px-3 rounded-md border border-[var(--color-border)] text-xs font-semibold hover:opacity-90 cursor-pointer"
+          (click)="toggleLanguage()"
+        >
+          {{ i18n.t('common.languageSwitch') }}
+        </button>
+        <button
+          type="button"
+          class="min-h-9 px-3 rounded-md border border-[var(--color-border)] text-xs font-semibold hover:opacity-90 cursor-pointer"
+          (click)="toggleTheme()"
+        >
+          {{ theme.resolvedMode() === 'dark' ? i18n.t('common.themeLight') : i18n.t('common.themeDark') }}
+        </button>
+        <a
+          routerLink="/cart"
+          class="min-h-9 px-3.5 rounded-lg bg-[var(--color-accent)] text-white text-xs font-bold inline-flex items-center gap-2"
+        >
+          <span>{{ i18n.t('nav.cart') }}</span>
+          <span class="px-1.5 py-0.5 rounded bg-white/20 numeric-isolate">{{ cart.totalItems() }}</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Sub Navigation -->
+    <nav class="border-t border-[var(--color-border)] bg-[var(--color-surface)]" aria-label="Main Storefront Navigation">
+      <div class="max-w-7xl mx-auto px-4 py-2 flex flex-wrap items-center gap-4 text-sm font-medium">
+        <a
+          routerLink="/"
+          [routerLinkActiveOptions]="{ exact: true }"
+          routerLinkActive="text-[var(--color-primary)] font-bold"
+          class="hover:text-[var(--color-primary)]"
+        >
+          {{ i18n.t('nav.home') }}
+        </a>
+        <a
+          routerLink="/shop"
+          [routerLinkActiveOptions]="{ exact: true }"
+          routerLinkActive="text-[var(--color-primary)] font-bold"
+          class="hover:text-[var(--color-primary)]"
+        >
+          {{ i18n.t('nav.shop') }}
+        </a>
+        <a
+          routerLink="/shop"
+          [queryParams]="{ onPromo: 'true' }"
+          class="hover:text-[var(--color-primary)]"
+        >
+          {{ i18n.t('nav.promotions') }}
+        </a>
+        <a
+          routerLink="/track"
+          routerLinkActive="text-[var(--color-primary)] font-bold"
+          class="hover:text-[var(--color-primary)]"
+        >
+          {{ i18n.locale() === 'ar' ? 'تتبع الطلب' : 'Track Order' }}
+        </a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6">
+    <router-outlet />
+  </main>
+
+  <footer class="border-t border-[var(--color-border)] bg-[var(--color-card)] py-6 px-4 text-center text-xs text-[var(--color-text-muted)]">
+    <p>
+      <span>{{ config.storeBrandName() }}</span>
+      <span class="mx-2">•</span>
+      <span class="numeric-isolate">2026</span>
+    </p>
+  </footer>
+
+  <ui-toast-container />
+</div>

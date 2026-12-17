@@ -1,0 +1,75 @@
+name: E-Commerce Platform CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend-verify:
+    name: Backend (Java 21 + ArchUnit + Testcontainers PG17)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 21 LTS
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Run Maven Verify
+        run: mvn -B -f backend/pom.xml verify
+
+  frontend-verify:
+    name: Frontend (Node 24 + Angular 22 Nx + RTL Check)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node 24 LTS
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: Run Nx Unit Tests
+        working-directory: frontend
+        run: npx nx run-many -t test -p ui,i18n,platform-auth,platform-http,storefront,admin --skip-nx-cache
+
+      - name: Build Production Storefront (SSR) & Admin (CSR)
+        working-directory: frontend
+        run: npx nx run-many -t build -p storefront,admin --skip-nx-cache
+
+      - name: Check RTL Logical Properties
+        run: bash scripts/check-rtl-logical.sh
+
+  docker-build-check:
+    name: Validate Production Dockerfiles
+    runs-on: ubuntu-latest
+    needs: [backend-verify, frontend-verify]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build Backend Production Image
+        run: docker build -t ecommerce-backend:ci -f backend/Dockerfile backend
+
+      - name: Build Storefront SSR Image
+        run: docker build -t ecommerce-storefront:ci -f frontend/apps/storefront/Dockerfile frontend
+
+      - name: Build Admin CSR Image
+        run: docker build -t ecommerce-admin:ci -f frontend/apps/admin/Dockerfile frontend

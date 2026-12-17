@@ -1,0 +1,178 @@
+<div class="admin-shell min-h-dvh flex bg-[var(--color-surface)] text-[var(--color-text)]">
+  <aside
+    class="admin-sidebar border-e border-[var(--color-border)] bg-[var(--color-card)] flex flex-col justify-between"
+    [class.sidebar-open]="mobileMenuOpen()"
+  >
+    <div>
+      <div class="p-4 border-b border-[var(--color-border)] flex items-center justify-between gap-2">
+        <a routerLink="/products" class="flex items-center gap-2.5 font-bold text-base" (click)="closeMobileMenu()">
+          <span class="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-[var(--color-primary)] text-[var(--color-primary-fg)] font-extrabold">
+            {{ i18n.t('common.brandName').slice(0, 1) }}
+          </span>
+          <span>{{ i18n.t('admin.portalTitle') }}</span>
+        </a>
+        <button
+          type="button"
+          class="md:hidden px-2.5 py-1.5 rounded-md border border-[var(--color-border)] text-sm"
+          (click)="closeMobileMenu()"
+        >
+          ×
+        </button>
+      </div>
+
+      <nav class="p-3 space-y-1 text-start" aria-label="Admin Navigation">
+        <p class="px-3 pt-2 pb-1 text-xs font-semibold uppercase tracking-wider text-[var(--color-text-muted)]">
+          {{ i18n.t('admin.sidebar.products') }}
+        </p>
+
+        <a
+          routerLink="/products"
+          [routerLinkActiveOptions]="{ exact: true }"
+          routerLinkActive="nav-item-active"
+          class="nav-item block px-3 py-2.5 rounded-lg text-sm font-medium"
+          (click)="closeMobileMenu()"
+        >
+          {{ i18n.t('admin.sidebar.productsList') }}
+        </a>
+
+        @if (auth.hasPermission('product:create')) {
+          <a
+            routerLink="/products/new"
+            routerLinkActive="nav-item-active"
+            class="nav-item block px-3 py-2.5 rounded-lg text-sm font-medium"
+            (click)="closeMobileMenu()"
+          >
+            {{ i18n.t('admin.sidebar.addProduct') }}
+          </a>
+        }
+
+        <a
+          routerLink="/products/flags"
+          routerLinkActive="nav-item-active"
+          class="nav-item block px-3 py-2.5 rounded-lg text-sm font-medium"
+          (click)="closeMobileMenu()"
+        >
+          {{ i18n.t('admin.sidebar.searchByName') }}
+        </a>
+
+        <a
+          routerLink="/trash"
+          routerLinkActive="nav-item-active"
+          class="nav-item block px-3 py-2.5 rounded-lg text-sm font-medium"
+          (click)="closeMobileMenu()"
+        >
+          {{ i18n.t('admin.sidebar.trash') }}
+        </a>
+
+        @if (auth.hasPermission('order:read')) {
+          <p class="px-3 pt-4 pb-1 text-xs font-semibold uppercase tracking-wider text-[var(--color-text-muted)]">
+            {{ i18n.locale() === 'ar' ? 'المبيعات والطلبات' : 'Sales & Orders' }}
+          </p>
+          <a
+            routerLink="/orders"
+            routerLinkActive="nav-item-active"
+            class="nav-item block px-3 py-2.5 rounded-lg text-sm font-medium"
+            (click)="closeMobileMenu()"
+          >
+            {{ i18n.locale() === 'ar' ? 'إدارة الطلبات' : 'Orders' }}
+          </a>
+        }
+
+        @if (auth.hasPermission('promotion:manage') || auth.hasPermission('currency:manage') || auth.hasPermission('settings:manage')) {
+          <p class="px-3 pt-4 pb-1 text-xs font-semibold uppercase tracking-wider text-[var(--color-text-muted)]">
+            {{ i18n.locale() === 'ar' ? 'العروض والإعدادات' : 'Marketing & Config' }}
+          </p>
+
+          @if (auth.hasPermission('promotion:manage')) {
+            <a
+              routerLink="/promotions"
+              routerLinkActive="nav-item-active"
+              class="nav-item block px-3 py-2.5 rounded-lg text-sm font-medium"
+              (click)="closeMobileMenu()"
+            >
+              {{ i18n.locale() === 'ar' ? 'العروض والقسائم' : 'Promotions & Coupons' }}
+            </a>
+          }
+
+          @if (auth.hasPermission('currency:manage')) {
+            <a
+              routerLink="/currencies"
+              routerLinkActive="nav-item-active"
+              class="nav-item block px-3 py-2.5 rounded-lg text-sm font-medium"
+              (click)="closeMobileMenu()"
+            >
+              {{ i18n.locale() === 'ar' ? 'العملات وأسعار الصرف' : 'Currencies' }}
+            </a>
+          }
+
+          @if (auth.hasPermission('settings:manage')) {
+            <a
+              routerLink="/settings"
+              routerLinkActive="nav-item-active"
+              class="nav-item block px-3 py-2.5 rounded-lg text-sm font-medium"
+              (click)="closeMobileMenu()"
+            >
+              {{ i18n.locale() === 'ar' ? 'إعدادات المتجر والثيم' : 'Store Settings' }}
+            </a>
+          }
+        }
+      </nav>
+    </div>
+
+    <div class="p-3 border-t border-[var(--color-border)] space-y-2 text-start">
+      @if (auth.user(); as currentUser) {
+        <div class="px-2 py-1">
+          <p class="text-sm font-semibold truncate">{{ currentUser.fullName }}</p>
+          <p class="text-xs text-[var(--color-text-muted)] truncate">{{ currentUser.roles.join(', ') }}</p>
+        </div>
+      }
+      <button
+        type="button"
+        class="w-full min-h-10 px-3 py-2 rounded-lg border border-[var(--color-border)] text-sm font-medium hover:opacity-90 cursor-pointer"
+        (click)="onLogout()"
+      >
+        {{ i18n.t('nav.logout') }}
+      </button>
+    </div>
+  </aside>
+
+  <div class="flex-1 flex flex-col min-w-0">
+    <header class="h-14 px-4 border-b border-[var(--color-border)] bg-[var(--color-card)] flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2">
+        <button
+          type="button"
+          class="md:hidden min-h-10 px-3 rounded-lg border border-[var(--color-border)] text-sm font-medium"
+          (click)="toggleMobileMenu()"
+        >
+          {{ i18n.t('admin.sidebar.menu') }}
+        </button>
+        <span class="text-sm font-semibold text-[var(--color-text-muted)]">
+          {{ i18n.t('common.brandName') }}
+        </span>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button
+          type="button"
+          class="min-h-9 px-3 py-1.5 text-xs font-semibold rounded-md border border-[var(--color-border)] hover:opacity-90 cursor-pointer"
+          (click)="toggleLanguage()"
+        >
+          {{ i18n.t('common.languageSwitch') }}
+        </button>
+        <button
+          type="button"
+          class="min-h-9 px-3 py-1.5 text-xs font-semibold rounded-md border border-[var(--color-border)] hover:opacity-90 cursor-pointer"
+          (click)="toggleDarkMode()"
+        >
+          {{ theme.resolvedMode() === 'dark' ? i18n.t('common.themeLight') : i18n.t('common.themeDark') }}
+        </button>
+      </div>
+    </header>
+
+    <main class="flex-1 p-4 md:p-6 overflow-x-auto">
+      <router-outlet />
+    </main>
+  </div>
+
+  <ui-toast-container />
+</div>

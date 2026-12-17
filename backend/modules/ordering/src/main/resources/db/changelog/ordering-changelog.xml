@@ -1,0 +1,232 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="20261213-01-create-schema-ordering" author="platform">
+        <sql>CREATE SCHEMA IF NOT EXISTS ordering;</sql>
+        <rollback>
+            <sql>DROP SCHEMA IF EXISTS ordering CASCADE;</sql>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="20261214-01-create-ordering-tables" author="platform">
+        <createTable tableName="customer_order" schemaName="ordering">
+            <column name="id" type="UUID">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="tracking_code" type="UUID">
+                <constraints nullable="false" unique="true" uniqueConstraintName="uq_ordering_tracking_code"/>
+            </column>
+            <column name="order_number" type="VARCHAR(40)">
+                <constraints nullable="false" unique="true" uniqueConstraintName="uq_ordering_order_number"/>
+            </column>
+            <column name="customer_user_id" type="UUID"/>
+            <column name="customer_name" type="VARCHAR(160)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="customer_email" type="VARCHAR(180)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="customer_phone" type="VARCHAR(40)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="shipping_city" type="VARCHAR(120)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="shipping_address" type="VARCHAR(500)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="shipping_notes" type="VARCHAR(500)"/>
+            <column name="payment_method" type="VARCHAR(30)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="payment_status" type="VARCHAR(30)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="payment_reference" type="VARCHAR(120)"/>
+            <column name="order_status" type="VARCHAR(30)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="currency_code" type="VARCHAR(3)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="subtotal_amount" type="NUMERIC(19,4)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="shipping_amount" type="NUMERIC(19,4)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="tax_amount" type="NUMERIC(19,4)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="total_amount" type="NUMERIC(19,4)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="idempotency_key" type="VARCHAR(128)">
+                <constraints unique="true" uniqueConstraintName="uq_ordering_idempotency_key"/>
+            </column>
+            <column name="version" type="BIGINT" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <createIndex schemaName="ordering" tableName="customer_order" indexName="idx_ordering_customer_user">
+            <column name="customer_user_id"/>
+        </createIndex>
+        <createIndex schemaName="ordering" tableName="customer_order" indexName="idx_ordering_status">
+            <column name="order_status"/>
+        </createIndex>
+        <createIndex schemaName="ordering" tableName="customer_order" indexName="idx_ordering_created_at">
+            <column name="created_at"/>
+        </createIndex>
+
+        <createTable tableName="order_item" schemaName="ordering">
+            <column name="id" type="UUID">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="order_id" type="UUID">
+                <constraints nullable="false"/>
+            </column>
+            <column name="product_id" type="UUID">
+                <constraints nullable="false"/>
+            </column>
+            <column name="sku" type="VARCHAR(80)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="product_slug" type="VARCHAR(160)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="product_name_ar" type="VARCHAR(200)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="product_name_en" type="VARCHAR(200)"/>
+            <column name="primary_image_url" type="VARCHAR(500)"/>
+            <column name="unit_price" type="NUMERIC(19,4)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="quantity" type="INT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="line_total" type="NUMERIC(19,4)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <addForeignKeyConstraint baseTableSchemaName="ordering" baseTableName="order_item"
+                                 baseColumnNames="order_id" constraintName="fk_order_item_order"
+                                 referencedTableSchemaName="ordering" referencedTableName="customer_order"
+                                 referencedColumnNames="id" onDelete="CASCADE"/>
+        <createIndex schemaName="ordering" tableName="order_item" indexName="idx_order_item_order">
+            <column name="order_id"/>
+        </createIndex>
+
+        <createTable tableName="order_status_history" schemaName="ordering">
+            <column name="id" type="UUID">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="order_id" type="UUID">
+                <constraints nullable="false"/>
+            </column>
+            <column name="from_status" type="VARCHAR(30)"/>
+            <column name="to_status" type="VARCHAR(30)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="note" type="VARCHAR(500)"/>
+            <column name="changed_by" type="VARCHAR(120)"/>
+            <column name="changed_at" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <addForeignKeyConstraint baseTableSchemaName="ordering" baseTableName="order_status_history"
+                                 baseColumnNames="order_id" constraintName="fk_order_history_order"
+                                 referencedTableSchemaName="ordering" referencedTableName="customer_order"
+                                 referencedColumnNames="id" onDelete="CASCADE"/>
+        <createIndex schemaName="ordering" tableName="order_status_history" indexName="idx_order_history_order">
+            <column name="order_id"/>
+        </createIndex>
+
+        <rollback>
+            <dropTable schemaName="ordering" tableName="order_status_history"/>
+            <dropTable schemaName="ordering" tableName="order_item"/>
+            <dropTable schemaName="ordering" tableName="customer_order"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="20261214-02-add-order-discount-columns" author="platform">
+        <addColumn schemaName="ordering" tableName="customer_order">
+            <column name="coupon_code" type="VARCHAR(50)"/>
+            <column name="discount_amount" type="NUMERIC(19,4)" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+        <rollback>
+            <dropColumn schemaName="ordering" tableName="customer_order" columnName="discount_amount"/>
+            <dropColumn schemaName="ordering" tableName="customer_order" columnName="coupon_code"/>
+        </rollback>
+    </changeSet>
+
+
+    <changeSet id="ordering-002-soft-delete" author="ecommerce">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <columnExists schemaName="ordering" tableName="customer_order" columnName="deleted_at"/>
+            </not>
+        </preConditions>
+        <addColumn schemaName="ordering" tableName="customer_order">
+            <column name="deleted_at" type="TIMESTAMP WITH TIME ZONE"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="20261216-01-create-ordering-outbox" author="platform">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists schemaName="ordering" tableName="outbox_event"/>
+            </not>
+        </preConditions>
+
+        <createTable tableName="outbox_event" schemaName="ordering">
+            <column name="id" type="UUID">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="aggregate_type" type="VARCHAR(120)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="aggregate_id" type="VARCHAR(120)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="event_type" type="VARCHAR(160)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="payload" type="TEXT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="status" type="VARCHAR(20)" defaultValue="PENDING">
+                <constraints nullable="false"/>
+            </column>
+            <column name="retry_count" type="INT" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+            <column name="occurred_at" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="published_at" type="TIMESTAMP WITH TIME ZONE"/>
+            <column name="last_error" type="VARCHAR(1000)"/>
+        </createTable>
+        <createIndex schemaName="ordering" tableName="outbox_event" indexName="idx_ordering_outbox_status_occurred">
+            <column name="status"/>
+            <column name="occurred_at"/>
+        </createIndex>
+
+        <rollback>
+            <dropTable schemaName="ordering" tableName="outbox_event"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="20261213-01-create-schema-media" author="platform">
+        <sql>CREATE SCHEMA IF NOT EXISTS media;</sql>
+        <rollback>
+            <sql>DROP SCHEMA IF EXISTS media CASCADE;</sql>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="20261214-01-create-media-tables" author="platform">
+        <createTable tableName="media_asset" schemaName="media">
+            <column name="id" type="UUID">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="original_filename" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="stored_filename" type="VARCHAR(255)">
+                <constraints nullable="false" unique="true" uniqueConstraintName="uq_media_stored_filename"/>
+            </column>
+            <column name="public_url" type="VARCHAR(500)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="mime_type" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="media_kind" type="VARCHAR(20)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="size_bytes" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="alt_text_ar" type="VARCHAR(255)"/>
+            <column name="alt_text_en" type="VARCHAR(255)"/>
+            <column name="reference_count" type="INT" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+            <column name="uploaded_by" type="UUID"/>
+            <column name="created_at" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createIndex schemaName="media" tableName="media_asset" indexName="idx_media_asset_created_at">
+            <column name="created_at"/>
+        </createIndex>
+
+        <rollback>
+            <dropTable schemaName="media" tableName="media_asset"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

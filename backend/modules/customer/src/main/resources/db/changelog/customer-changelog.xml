@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="20261213-01-create-schema-customer" author="platform">
+        <sql>CREATE SCHEMA IF NOT EXISTS customer;</sql>
+        <rollback>
+            <sql>DROP SCHEMA IF EXISTS customer CASCADE;</sql>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="20261214-01-create-customer-tables" author="platform">
+        <createTable tableName="customer_profile" schemaName="customer">
+            <column name="id" type="UUID">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="user_id" type="UUID">
+                <constraints nullable="false" unique="true" uniqueConstraintName="uq_customer_profile_user_id"/>
+            </column>
+            <column name="full_name" type="VARCHAR(160)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="email" type="VARCHAR(180)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="phone" type="VARCHAR(40)"/>
+            <column name="preferred_locale" type="VARCHAR(10)" defaultValue="ar">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createTable tableName="customer_address" schemaName="customer">
+            <column name="id" type="UUID">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="customer_id" type="UUID">
+                <constraints nullable="false"/>
+            </column>
+            <column name="label" type="VARCHAR(60)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="recipient_name" type="VARCHAR(160)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="phone" type="VARCHAR(40)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="city" type="VARCHAR(120)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="street_address" type="VARCHAR(500)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="notes" type="VARCHAR(500)"/>
+            <column name="default_address" type="BOOLEAN" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <addForeignKeyConstraint baseTableSchemaName="customer" baseTableName="customer_address"
+                                 baseColumnNames="customer_id" constraintName="fk_customer_address_profile"
+                                 referencedTableSchemaName="customer" referencedTableName="customer_profile"
+                                 referencedColumnNames="id" onDelete="CASCADE"/>
+        <createIndex schemaName="customer" tableName="customer_address" indexName="idx_customer_address_profile">
+            <column name="customer_id"/>
+        </createIndex>
+
+        <rollback>
+            <dropTable schemaName="customer" tableName="customer_address"/>
+            <dropTable schemaName="customer" tableName="customer_profile"/>
+        </rollback>
+    </changeSet>
+
+
+    <changeSet id="20261215-01-create-crm-tables" author="platform">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists schemaName="customer" tableName="crm_contact"/>
+            </not>
+        </preConditions>
+
+        <createTable tableName="crm_contact" schemaName="customer">
+            <column name="id" type="UUID">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="email" type="VARCHAR(180)">
+                <constraints nullable="false" unique="true" uniqueConstraintName="uq_crm_contact_email"/>
+            </column>
+            <column name="full_name" type="VARCHAR(160)"/>
+            <column name="phone" type="VARCHAR(40)"/>
+            <column name="city" type="VARCHAR(120)"/>
+            <column name="tags" type="VARCHAR(500)"/>
+            <column name="lifecycle_stage" type="VARCHAR(30)" defaultValue="AUTO">
+                <constraints nullable="false"/>
+            </column>
+            <column name="marketing_opt_in" type="BOOLEAN" defaultValueBoolean="true">
+                <constraints nullable="false"/>
+            </column>
+            <column name="acquisition_source" type="VARCHAR(40)" defaultValue="STOREFRONT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="assigned_owner" type="VARCHAR(80)"/>
+            <column name="created_at" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createTable tableName="crm_interaction" schemaName="customer">
+            <column name="id" type="UUID">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="customer_email" type="VARCHAR(180)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="channel" type="VARCHAR(30)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="summary" type="VARCHAR(200)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="details" type="TEXT"/>
+            <column name="created_by" type="VARCHAR(80)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <createIndex schemaName="customer" tableName="crm_interaction" indexName="idx_crm_interaction_email">
+            <column name="customer_email"/>
+        </createIndex>
+
+        <createTable tableName="crm_task" schemaName="customer">
+            <column name="id" type="UUID">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="customer_email" type="VARCHAR(180)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="title" type="VARCHAR(200)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="description" type="TEXT"/>
+            <column name="priority" type="VARCHAR(20)" defaultValue="NORMAL">
+                <constraints nullable="false"/>
+            </column>
+            <column name="status" type="VARCHAR(20)" defaultValue="OPEN">
+                <constraints nullable="false"/>
+            </column>
+            <column name="due_date" type="DATE"/>
+            <column name="assigned_to" type="VARCHAR(80)"/>
+            <column name="created_by" type="VARCHAR(80)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="completed_at" type="TIMESTAMP WITH TIME ZONE"/>
+        </createTable>
+        <createIndex schemaName="customer" tableName="crm_task" indexName="idx_crm_task_email">
+            <column name="customer_email"/>
+        </createIndex>
+    </changeSet>
+
+</databaseChangeLog>

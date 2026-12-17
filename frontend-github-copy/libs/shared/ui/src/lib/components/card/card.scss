@@ -1,0 +1,46 @@
+:host {
+  display: block;
+  min-inline-size: 0;
+}
+
+.ec-card {
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-inline-size: 0;
+
+  color: var(--ec-card-text, #0f172a);
+  background-color: var(--ec-card-background, #ffffff);
+  border-radius: var(--ec-card-radius, 0.75rem);
+
+  &--surface {
+    border: 1px solid transparent;
+  }
+
+  &--outlined {
+    border: 1px solid var(--ec-card-border, #e2e8f0);
+  }
+
+  &--elevated {
+    border: 1px solid var(--ec-card-border, #f1f5f9);
+    box-shadow: var(
+      --ec-card-shadow,
+      0 4px 12px rgb(15 23 42 / 6%)
+    );
+  }
+
+  &--padding-none {
+    padding: 0;
+  }
+
+  &--padding-sm {
+    padding: 0.75rem;
+  }
+
+  &--padding-md {
+    padding: 1rem;
+  }
+
+  &--padding-lg {
+    padding: 1.5rem;
+  }
+}

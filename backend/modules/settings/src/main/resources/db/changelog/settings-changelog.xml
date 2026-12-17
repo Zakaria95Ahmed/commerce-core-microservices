@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="20261213-01-create-schema-settings" author="platform">
+        <sql>CREATE SCHEMA IF NOT EXISTS settings;</sql>
+        <rollback>
+            <sql>DROP SCHEMA IF EXISTS settings CASCADE;</sql>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="20261214-01-create-settings-tables" author="platform">
+        <createTable tableName="store_settings" schemaName="settings">
+            <column name="id" type="BIGINT">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="store_name_ar" type="VARCHAR(160)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="store_name_en" type="VARCHAR(160)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="tagline_ar" type="VARCHAR(255)"/>
+            <column name="tagline_en" type="VARCHAR(255)"/>
+            <column name="support_email" type="VARCHAR(180)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="support_phone" type="VARCHAR(40)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="whatsapp_number" type="VARCHAR(40)"/>
+            <column name="default_locale" type="VARCHAR(10)" defaultValue="ar">
+                <constraints nullable="false"/>
+            </column>
+            <column name="default_currency" type="VARCHAR(3)" defaultValue="EGP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="theme_preset" type="VARCHAR(40)" defaultValue="classic-red">
+                <constraints nullable="false"/>
+            </column>
+            <column name="theme_mode" type="VARCHAR(16)" defaultValue="light">
+                <constraints nullable="false"/>
+            </column>
+            <column name="primary_color" type="VARCHAR(16)" defaultValue="#c81e1e">
+                <constraints nullable="false"/>
+            </column>
+            <column name="accent_color" type="VARCHAR(16)" defaultValue="#15803d">
+                <constraints nullable="false"/>
+            </column>
+            <column name="free_shipping_threshold" type="NUMERIC(19,4)" defaultValueNumeric="2000.0000">
+                <constraints nullable="false"/>
+            </column>
+            <column name="flat_shipping_fee" type="NUMERIC(19,4)" defaultValueNumeric="75.0000">
+                <constraints nullable="false"/>
+            </column>
+            <column name="vat_rate_percent" type="NUMERIC(5,2)" defaultValueNumeric="14.00">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <sql>
+            INSERT INTO settings.store_settings
+                (id, store_name_ar, store_name_en, tagline_ar, tagline_en, support_email, support_phone,
+                 whatsapp_number, default_locale, default_currency, theme_preset, theme_mode,
+                 primary_color, accent_color, free_shipping_threshold, flat_shipping_fee, vat_rate_percent, updated_at)
+            VALUES
+                (1, 'المتجر الإلكتروني الذكي', 'Smart Tech Store',
+                 'أفضل الأجهزة الإلكترونية بأعلى جودة وأسرع توصيل',
+                 'Top tech devices with fast nationwide delivery',
+                 'support@store.eg', '+201004810818', '+201004810818',
+                 'ar', 'EGP', 'classic-red', 'light', '#c81e1e', '#15803d',
+                 2000.0000, 75.0000, 14.00, NOW());
+        </sql>
+
+        <rollback>
+            <dropTable schemaName="settings" tableName="store_settings"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

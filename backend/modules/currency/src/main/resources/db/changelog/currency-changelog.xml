@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="20261213-01-create-schema-currency" author="platform">
+        <sql>CREATE SCHEMA IF NOT EXISTS currency;</sql>
+        <rollback>
+            <sql>DROP SCHEMA IF EXISTS currency CASCADE;</sql>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="20261214-01-create-currency-tables" author="platform">
+        <createTable tableName="currency_rate" schemaName="currency">
+            <column name="code" type="VARCHAR(3)">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="name_ar" type="VARCHAR(80)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="name_en" type="VARCHAR(80)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="symbol_ar" type="VARCHAR(16)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="symbol_en" type="VARCHAR(16)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="decimal_places" type="INT" defaultValueNumeric="2">
+                <constraints nullable="false"/>
+            </column>
+            <column name="rate_from_base" type="NUMERIC(19,6)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="base_currency" type="BOOLEAN" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+            <column name="active" type="BOOLEAN" defaultValueBoolean="true">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <sql>
+            INSERT INTO currency.currency_rate
+                (code, name_ar, name_en, symbol_ar, symbol_en, decimal_places, rate_from_base, base_currency, active, updated_at)
+            VALUES
+                ('EGP', 'جنيه مصري', 'Egyptian Pound', 'ج.م', 'EGP', 2, 1.000000, true, true, NOW()),
+                ('SAR', 'ريال سعودي', 'Saudi Riyal', 'ر.س', 'SAR', 2, 0.075000, false, true, NOW()),
+                ('AED', 'درهم إماراتي', 'UAE Dirham', 'د.إ', 'AED', 2, 0.073500, false, true, NOW()),
+                ('KWD', 'دينار كويتي', 'Kuwaiti Dinar', 'د.ك', 'KWD', 3, 0.006150, false, true, NOW()),
+                ('USD', 'دولار أمريكي', 'US Dollar', '$', 'USD', 2, 0.020000, false, true, NOW());
+        </sql>
+
+        <rollback>
+            <dropTable schemaName="currency" tableName="currency_rate"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

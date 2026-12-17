@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!-- Shared PostgreSQL 17 extensions for Arabic/Text Search -->
+    <changeSet id="20261213-00-enable-extensions" author="platform">
+        <sql>CREATE EXTENSION IF NOT EXISTS pg_trgm;</sql>
+        <sql>CREATE EXTENSION IF NOT EXISTS unaccent;</sql>
+        <rollback>
+            <sql>DROP EXTENSION IF EXISTS unaccent;</sql>
+            <sql>DROP EXTENSION IF EXISTS pg_trgm;</sql>
+        </rollback>
+    </changeSet>
+
+    <!-- Explicit include order per module dependency DAG (includeAll is prohibited) -->
+    <include file="db/changelog/settings-changelog.xml"/>
+    <include file="db/changelog/currency-changelog.xml"/>
+    <include file="db/changelog/identity-changelog.xml"/>
+    <include file="db/changelog/audit-changelog.xml"/>
+    <include file="db/changelog/media-changelog.xml"/>
+    <include file="db/changelog/catalog-changelog.xml"/>
+    <include file="db/changelog/inventory-changelog.xml"/>
+    <include file="db/changelog/customer-changelog.xml"/>
+    <include file="db/changelog/promotion-changelog.xml"/>
+    <include file="db/changelog/ordering-changelog.xml"/>
+    <include file="db/changelog/payment-changelog.xml"/>
+    <include file="db/changelog/notification-changelog.xml"/>
+    <include file="db/changelog/erp-changelog.xml"/>
+    <include file="db/changelog/support-changelog.xml"/>
+    <include file="db/changelog/reporting-changelog.xml"/>
+
+</databaseChangeLog>

@@ -1,0 +1,11 @@
+{
+  "name": "@frontend/storefront-catalog",
+  "version": "0.0.1",
+  "peerDependencies": {
+    "@frontend/ui": "0.0.1",
+    "@angular/core": "^22.2.0",
+    "@frontend/storefront-cart-state": "0.0.1"
+  },
+  "sideEffects": false,
+  "private": true
+}

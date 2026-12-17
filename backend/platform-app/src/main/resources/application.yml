@@ -1,0 +1,97 @@
+spring:
+  application:
+    name: ecommerce-platform
+
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/ecommerce}
+    username: ${DB_USERNAME:ecommerce}
+    password: ${DB_PASSWORD:ecommerce_dev_pass}
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+
+  liquibase:
+    enabled: true
+    change-log: classpath:db/changelog/db.changelog-master.xml
+
+  mvc:
+    problemdetails:
+      enabled: true
+
+  servlet:
+    multipart:
+      max-file-size: 105MB
+      max-request-size: 110MB
+
+  jackson:
+    time-zone: UTC
+
+server:
+  port: ${SERVER_PORT:8080}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+
+app:
+  store:
+    default-locale: ar
+    supported-locales: ar,en
+    default-currency: EGP
+    timezone: Africa/Cairo
+  security:
+    jwt:
+      issuer: ${JWT_ISSUER:ecommerce-platform}
+      # 256-bit dev fallback secret; MUST be overridden via JWT_SECRET env var in staging/production
+      secret: ${JWT_SECRET:ZGV2LW9ubHktMjU2LWJpdC1zZWNyZXQta2V5LWZvci1lY29tbWVyY2UtcGxhdGZvcm0tMjAyNg==}
+      access-token-minutes: ${JWT_ACCESS_MINUTES:15}
+      refresh-token-days: ${JWT_REFRESH_DAYS:14}
+    cookie:
+      secure: ${AUTH_COOKIE_SECURE:false}
+      same-site: ${AUTH_COOKIE_SAMESITE:Lax}
+    cors:
+      allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:4200,http://localhost:4300}
+
+  payments:
+    cod:
+      enabled: ${PAYMENT_COD_ENABLED:true}
+    sandbox-card:
+      enabled: ${PAYMENT_SANDBOX_CARD_ENABLED:true}
+    paymob:
+      # Disabled by default per Spec v2.1 Section 13 until merchant credentials are provided via secrets
+      enabled: ${PAYMOB_ENABLED:false}
+      mode: ${PAYMOB_MODE:NOT_CONFIGURED}
+      api-key: ${PAYMOB_API_KEY:}
+      hmac-secret: ${PAYMOB_HMAC_SECRET:}
+      integration-id: ${PAYMOB_INTEGRATION_ID:}
+      base-url: ${PAYMOB_BASE_URL:https://accept.paymob.com}
+    moyasar:
+      # Disabled by default per Spec v2.1 Section 13 until merchant credentials are provided via secrets
+      enabled: ${MOYASAR_ENABLED:false}
+      mode: ${MOYASAR_MODE:NOT_CONFIGURED}
+      secret-key: ${MOYASAR_SECRET_KEY:}
+      webhook-secret: ${MOYASAR_WEBHOOK_SECRET:}
+      base-url: ${MOYASAR_BASE_URL:https://api.moyasar.com}
+    reconciliation:
+      poll-ms: ${PAYMENT_RECONCILE_POLL_MS:300000}
+  reporting:
+    export-dir: ${EXPORT_STORAGE_DIR:./storage/exports}

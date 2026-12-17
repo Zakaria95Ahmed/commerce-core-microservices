@@ -233,7 +233,17 @@
                         <p class="font-mono font-bold numeric-isolate">{{ ord.orderNumber }}</p>
                         <p class="text-[var(--color-text-muted)]">{{ ord.orderStatus }} • <span class="numeric-isolate">{{ i18n.formatMoney(ord.totalAmount, ord.currencyCode) }}</span></p>
                       </div>
-                      <a [routerLink]="['/track', ord.trackingCode]" class="px-3.5 py-1.5 rounded-lg bg-[var(--color-accent)] text-white font-bold">{{ isAr() ? 'تتبع' : 'Track' }}</a>
+                      <div class="inline-flex flex-wrap items-center gap-2">
+                        <a [routerLink]="['/track', ord.trackingCode]" class="px-3.5 py-1.5 rounded-lg bg-[var(--color-accent)] text-white font-bold">{{ isAr() ? 'تتبع' : 'Track' }}</a>
+                        <button
+                          type="button"
+                          [disabled]="downloadingInvoiceId() === ord.id"
+                          class="px-2.5 py-1 rounded-md border border-[var(--color-border)] bg-[var(--color-card)] hover:border-[#fe696a] text-[11px] font-bold cursor-pointer disabled:opacity-50"
+                          (click)="downloadOrderInvoicePdf(ord)"
+                        >
+                          ⬇ {{ downloadingInvoiceId() === ord.id ? '...' : (isAr() ? 'فاتورة PDF' : 'Invoice PDF') }}
+                        </button>
+                      </div>
                     </li>
                   }
                 </ul>

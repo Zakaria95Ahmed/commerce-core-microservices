@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { I18nService } from '@frontend/i18n';
-import { printInvoicePdf } from '@frontend/ui';
+import { ToastNotificationService, printInvoicePdf } from '@frontend/ui';
 import { Subscription } from 'rxjs';
 import { StorefrontConfigService } from '../../services/storefront-config.service';
 import {
@@ -30,6 +30,7 @@ export class StorefrontTrackOrderPageComponent implements OnInit, OnDestroy {
   readonly i18n = inject(I18nService);
   readonly config = inject(StorefrontConfigService);
   private readonly orderApi = inject(StorefrontOrderApiService);
+  private readonly toast = inject(ToastNotificationService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
 
@@ -38,6 +39,7 @@ export class StorefrontTrackOrderPageComponent implements OnInit, OnDestroy {
   readonly order = signal<StorefrontOrderDto | null>(null);
   readonly placedSnapshot = signal<StorefrontOrderDto | null>(null);
   readonly loading = signal(false);
+  readonly downloadingInvoice = signal(false);
   readonly errorMessage = signal<string | null>(null);
   readonly linearSteps = LINEAR_STEPS;
 
@@ -87,6 +89,22 @@ export class StorefrontTrackOrderPageComponent implements OnInit, OnDestroy {
       );
     } finally {
       this.loading.set(false);
+    }
+  }
+
+  async downloadServerInvoicePdf(): Promise<void> {
+    const live = this.order();
+    if (!live || this.downloadingInvoice()) return;
+    this.downloadingInvoice.set(true);
+    try {
+      await this.orderApi.downloadPublicInvoicePdf(live.trackingCode, live.orderNumber, this.i18n.locale());
+      this.toast.success(
+        this.isAr() ? `تم تحميل الفاتورة الضريبية ${live.orderNumber} (PDF + QR)` : `Downloaded Tax Invoice ${live.orderNumber} (PDF + QR)`
+      );
+    } catch {
+      this.toast.error(this.i18n.translateError('UNEXPECTED_ERROR'));
+    } finally {
+      this.downloadingInvoice.set(false);
     }
   }
 

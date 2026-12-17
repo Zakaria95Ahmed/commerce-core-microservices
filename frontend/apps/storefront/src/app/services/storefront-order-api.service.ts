@@ -107,6 +107,40 @@ export class StorefrontOrderApiService {
     );
   }
 
+  async downloadPublicInvoicePdf(trackingCode: string, orderNumber: string, locale: 'ar' | 'en'): Promise<void> {
+    const headers = new HttpHeaders({ 'Accept-Language': locale });
+    const blob = await firstValueFrom(
+      this.http.get(`${API_BASE}/api/v1/orders/track/${encodeURIComponent(trackingCode.trim())}/invoice.pdf`, {
+        headers,
+        responseType: 'blob',
+      })
+    );
+    this.triggerPdfBlobDownload(blob, `invoice-${orderNumber}.pdf`);
+  }
+
+  async downloadMyOrderInvoicePdf(orderId: string, orderNumber: string, locale: 'ar' | 'en'): Promise<void> {
+    const headers = new HttpHeaders({ 'Accept-Language': locale });
+    const blob = await firstValueFrom(
+      this.http.get(`${API_BASE}/api/v1/orders/my/${encodeURIComponent(orderId)}/invoice.pdf`, {
+        headers,
+        responseType: 'blob',
+      })
+    );
+    this.triggerPdfBlobDownload(blob, `invoice-${orderNumber}.pdf`);
+  }
+
+  private triggerPdfBlobDownload(blob: Blob, filename: string): void {
+    if (!isPlatformBrowser(this.platformId) || typeof document === 'undefined' || typeof URL === 'undefined') {
+      return;
+    }
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
   rememberPlacedOrder(order: StorefrontOrderDto): void {
     this.recentOrders.set(order.trackingCode, order);
     if (!isPlatformBrowser(this.platformId)) {

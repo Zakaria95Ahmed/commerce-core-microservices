@@ -287,7 +287,7 @@
                 <button
                   type="button"
                   class="cz-action-btn h-10 px-4 rounded-lg cz-btn-indigo text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
-                  (click)="printSelectedOrderInvoice(order)"
+                  (click)="downloadServerInvoicePdf(order)"
                 >
                   <span>🖨</span>
                   <span>PDF</span>
@@ -336,7 +336,7 @@
                   <button
                     type="button"
                     class="cz-action-btn h-9 px-3.5 rounded-lg cz-btn-indigo text-xs font-bold inline-flex items-center justify-center gap-1 cursor-pointer"
-                    (click)="printSelectedOrderInvoice(order)"
+                    (click)="downloadServerInvoicePdf(order)"
                   >
                     <span>🖨</span>
                     <span>PDF</span>
@@ -378,7 +378,7 @@
                   type="button"
                   class="cz-action-btn h-8 px-2.5 rounded-md cz-btn-indigo text-[11px] font-bold cursor-pointer"
                   [title]="isAr() ? 'طباعة الفاتورة PDF' : 'Print Invoice PDF'"
-                  (click)="printSelectedOrderInvoice(order)"
+                  (click)="downloadServerInvoicePdf(order)"
                 >
                   🖨
                 </button>
@@ -415,7 +415,7 @@
                   type="button"
                   class="cz-action-btn w-7 h-7 rounded-md cz-btn-indigo inline-flex items-center justify-center text-[11px] cursor-pointer"
                   [title]="isAr() ? 'طباعة PDF' : 'Print PDF'"
-                  (click)="printSelectedOrderInvoice(order)"
+                  (click)="downloadServerInvoicePdf(order)"
                 >
                   🖨
                 </button>
@@ -454,7 +454,7 @@
                   type="button"
                   class="w-7 h-7 rounded-md cz-btn-indigo inline-flex items-center justify-center text-[11px] cursor-pointer"
                   [title]="isAr() ? 'طباعة PDF' : 'Print PDF'"
-                  (click)="printSelectedOrderInvoice(order)"
+                  (click)="downloadServerInvoicePdf(order)"
                 >
                   🖨
                 </button>
@@ -518,7 +518,7 @@
                         type="button"
                         class="cz-action-btn h-8 px-3 rounded-lg cz-btn-indigo text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
                         [title]="isAr() ? 'طباعة فاتورة الدفع PDF' : 'Print Invoice PDF'"
-                        (click)="printSelectedOrderInvoice(order)"
+                        (click)="downloadServerInvoicePdf(order)"
                       >
                         <span>🖨</span>
                         <span>PDF</span>
@@ -572,7 +572,7 @@
                   <button
                     type="button"
                     class="cz-action-btn h-7 px-2.5 rounded-md cz-btn-indigo text-[11px] font-bold cursor-pointer"
-                    (click)="printSelectedOrderInvoice(order)"
+                    (click)="downloadServerInvoicePdf(order)"
                   >
                     PDF
                   </button>
@@ -623,7 +623,7 @@
                   <button
                     type="button"
                     class="cz-action-btn h-9 px-3.5 rounded-lg cz-btn-indigo text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
-                    (click)="printSelectedOrderInvoice(order)"
+                    (click)="downloadServerInvoicePdf(order)"
                   >
                     <span>🖨</span>
                     <span>PDF</span>
@@ -659,11 +659,20 @@
           <div class="flex flex-wrap items-center gap-2">
             <button
               type="button"
-              class="cz-action-btn h-8 px-3.5 rounded-lg cz-btn-indigo text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+              [disabled]="downloadingInvoiceId() === ord.id"
+              class="cz-action-btn h-8 px-3.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+              (click)="downloadServerInvoicePdf(ord)"
+            >
+              <span>⬇</span>
+              <span>{{ downloadingInvoiceId() === ord.id ? '...' : (isAr() ? 'فاتورة ضريبية (PDF + QR)' : 'Tax Invoice (PDF + QR)') }}</span>
+            </button>
+            <button
+              type="button"
+              class="cz-action-btn h-8 px-3 rounded-lg cz-btn-indigo text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
               (click)="printSelectedOrderInvoice(ord)"
             >
               <span>🖨</span>
-              <span>{{ isAr() ? 'طباعة الفاتورة (PDF)' : 'Print Invoice (PDF)' }}</span>
+              <span>{{ isAr() ? 'طباعة' : 'Print' }}</span>
             </button>
             @if (auth.hasPermission('order:delete:soft')) {
               <button

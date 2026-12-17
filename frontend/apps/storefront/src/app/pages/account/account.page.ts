@@ -18,7 +18,7 @@ import {
 import { StorefrontConfigService } from '../../services/storefront-config.service';
 import { StorefrontCartService } from '../../services/storefront-cart.service';
 import { StorefrontCatalogApiService } from '../../services/storefront-catalog-api.service';
-import { StorefrontOrderDto } from '../../services/storefront-order-api.service';
+import { StorefrontOrderApiService, StorefrontOrderDto } from '../../services/storefront-order-api.service';
 import { StorefrontWishlistItemDto, StorefrontWishlistService } from '../../services/storefront-wishlist.service';
 
 export type AccountTab =
@@ -54,6 +54,8 @@ export class StorefrontAccountPageComponent implements OnInit {
   readonly catalogApi = inject(StorefrontCatalogApiService);
   readonly wishlist = inject(StorefrontWishlistService);
   private readonly cart = inject(StorefrontCartService);
+  private readonly orderApi = inject(StorefrontOrderApiService);
+  readonly downloadingInvoiceId = signal<string | null>(null);
   private readonly accountApi = inject(StorefrontAccountApiService);
   private readonly toast = inject(ToastNotificationService);
   private readonly route = inject(ActivatedRoute);
@@ -233,6 +235,21 @@ export class StorefrontAccountPageComponent implements OnInit {
     this.toast.success(
       this.isAr() ? `تمت إزالة "${item.name}" من المفضلة` : `Removed "${item.name}" from wishlist`
     );
+  }
+
+  async downloadOrderInvoicePdf(ord: StorefrontOrderDto): Promise<void> {
+    if (this.downloadingInvoiceId() === ord.id) return;
+    this.downloadingInvoiceId.set(ord.id);
+    try {
+      await this.orderApi.downloadMyOrderInvoicePdf(ord.id, ord.orderNumber, this.i18n.locale());
+      this.toast.success(
+        this.isAr() ? `تم تحميل الفاتورة الضريبية ${ord.orderNumber}` : `Downloaded Tax Invoice ${ord.orderNumber}`
+      );
+    } catch {
+      this.toast.error(this.i18n.translateError('UNEXPECTED_ERROR'));
+    } finally {
+      this.downloadingInvoiceId.set(null);
+    }
   }
 
   async onLogout(): Promise<void> {

@@ -12,14 +12,25 @@
         </p>
       </div>
 
-      <button
-        type="button"
-        class="h-10 px-5 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold inline-flex items-center gap-2 shadow-sm cursor-pointer"
-        (click)="printOrderInvoice()"
-      >
-        <span>🖨</span>
-        <span>{{ isAr() ? 'طباعة فاتورة الدفع (PDF)' : 'Print Payment Invoice (PDF)' }}</span>
-      </button>
+      <div class="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          [disabled]="downloadingInvoice()"
+          class="h-10 px-5 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold inline-flex items-center gap-2 shadow-sm cursor-pointer disabled:opacity-50"
+          (click)="downloadServerInvoicePdf()"
+        >
+          <span>⬇</span>
+          <span>{{ downloadingInvoice() ? i18n.t('common.loading') : (isAr() ? 'تحميل الفاتورة الضريبية (PDF + QR)' : 'Download Tax Invoice (PDF + QR)') }}</span>
+        </button>
+        <button
+          type="button"
+          class="h-10 px-4 rounded-md border border-emerald-600/40 bg-[var(--color-card)] text-emerald-700 dark:text-emerald-300 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+          (click)="printOrderInvoice()"
+        >
+          <span>🖨</span>
+          <span>{{ isAr() ? 'طباعة' : 'Print' }}</span>
+        </button>
+      </div>
     </div>
   }
 
@@ -79,14 +90,25 @@
                 {{ paymentMethodLabel(ord.paymentMethod) }} · <strong>{{ paymentStatusLabel(ord.paymentStatus) }}</strong>
               </p>
             </div>
-            <button
-              type="button"
-              class="h-9 px-4 rounded-md cz-btn-coral text-xs font-bold inline-flex items-center gap-1.5 shadow-xs cursor-pointer"
-              (click)="printOrderInvoice()"
-            >
-              <span>🖨</span>
-              <span>{{ isAr() ? 'طباعة الفاتورة (PDF)' : 'Print Invoice (PDF)' }}</span>
-            </button>
+            <div class="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                [disabled]="downloadingInvoice()"
+                class="h-9 px-4 rounded-md cz-btn-coral text-xs font-bold inline-flex items-center gap-1.5 shadow-xs cursor-pointer disabled:opacity-50"
+                (click)="downloadServerInvoicePdf()"
+              >
+                <span>⬇</span>
+                <span>{{ downloadingInvoice() ? '...' : (isAr() ? 'تحميل PDF + QR' : 'Download PDF + QR') }}</span>
+              </button>
+              <button
+                type="button"
+                class="h-9 px-3 rounded-md border border-[var(--color-border)] bg-[var(--color-surface)] text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
+                (click)="printOrderInvoice()"
+              >
+                <span>🖨</span>
+                <span>{{ isAr() ? 'طباعة' : 'Print' }}</span>
+              </button>
+            </div>
           </div>
 
           <div class="divide-y divide-[var(--color-border)]">

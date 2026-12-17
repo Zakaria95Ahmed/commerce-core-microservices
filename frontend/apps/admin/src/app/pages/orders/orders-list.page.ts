@@ -100,6 +100,7 @@ export class AdminOrdersListPageComponent implements OnInit {
   readonly loading = signal<boolean>(true);
   readonly updating = signal<boolean>(false);
   readonly deletingId = signal<string | null>(null);
+  readonly downloadingInvoiceId = signal<string | null>(null);
   readonly softDeleteTarget = signal<AdminOrderDto | null>(null);
   readonly searchQuery = signal<string>('');
   readonly statusFilter = signal<string>('');
@@ -389,6 +390,23 @@ export class AdminOrdersListPageComponent implements OnInit {
   exportOrdersDocx(): void {
     exportTableToDocx(this.buildOrdersExportDoc());
     this.toast.success(this.isAr() ? 'تم تصدير ملف Word (.docx) بنجاح' : 'Exported Word (.docx) file');
+  }
+
+  async downloadServerInvoicePdf(ord: AdminOrderDto): Promise<void> {
+    if (this.downloadingInvoiceId() === ord.id) return;
+    this.downloadingInvoiceId.set(ord.id);
+    try {
+      await this.orderApi.downloadInvoicePdf(ord.id, ord.orderNumber, this.i18n.locale());
+      this.toast.success(
+        this.isAr() ? `تم تحميل الفاتورة الضريبية ${ord.orderNumber} (PDF + QR)` : `Downloaded Tax Invoice ${ord.orderNumber} (PDF + QR)`
+      );
+    } catch (err: unknown) {
+      if (!(err instanceof HttpErrorResponse)) {
+        this.toast.error(this.i18n.translateError('UNEXPECTED_ERROR'));
+      }
+    } finally {
+      this.downloadingInvoiceId.set(null);
+    }
   }
 
   printSelectedOrderInvoice(ord: AdminOrderDto): void {

@@ -1,5 +1,5 @@
 import { resolveApiBaseUrl } from '@frontend/platform-http';
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
@@ -145,6 +145,23 @@ export class AdminOrderApiService {
     return firstValueFrom(
       this.http.post<AdminOrderDto>(`${API_BASE}/api/v1/admin/orders/${orderId}/restore`, {})
     );
+  }
+
+  async downloadInvoicePdf(orderId: string, orderNumber: string, locale: 'ar' | 'en'): Promise<void> {
+    const headers = new HttpHeaders({ 'Accept-Language': locale });
+    const blob = await firstValueFrom(
+      this.http.get(`${API_BASE}/api/v1/admin/orders/${encodeURIComponent(orderId)}/invoice.pdf`, {
+        headers,
+        responseType: 'blob',
+      })
+    );
+    if (typeof document === 'undefined' || typeof URL === 'undefined') return;
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `invoice-${orderNumber}.pdf`;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
   hardDeleteOrder(orderId: string, confirmOrderNumber: string, confirmPassword: string): Promise<void> {

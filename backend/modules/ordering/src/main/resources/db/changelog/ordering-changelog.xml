@@ -229,4 +229,213 @@
         </rollback>
     </changeSet>
 
+    <changeSet id="ordering-003-shipping-zones-carriers" author="platform">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists schemaName="ordering" tableName="shipping_zone"/>
+            </not>
+        </preConditions>
+
+        <createTable schemaName="ordering" tableName="shipping_zone">
+            <column name="id" type="UUID">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="code" type="VARCHAR(40)">
+                <constraints nullable="false" unique="true" uniqueConstraintName="uq_ordering_shipping_zone_code"/>
+            </column>
+            <column name="name_ar" type="VARCHAR(120)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="name_en" type="VARCHAR(120)"/>
+            <column name="cities_csv" type="TEXT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="shipping_fee" type="NUMERIC(19,4)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="free_shipping_threshold" type="NUMERIC(19,4)"/>
+            <column name="estimated_days_min" type="INT" defaultValueNumeric="1">
+                <constraints nullable="false"/>
+            </column>
+            <column name="estimated_days_max" type="INT" defaultValueNumeric="3">
+                <constraints nullable="false"/>
+            </column>
+            <column name="sort_order" type="INT" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+            <column name="active" type="BOOLEAN" defaultValueBoolean="true">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createTable schemaName="ordering" tableName="shipping_carrier">
+            <column name="id" type="UUID">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="code" type="VARCHAR(40)">
+                <constraints nullable="false" unique="true" uniqueConstraintName="uq_ordering_shipping_carrier_code"/>
+            </column>
+            <column name="name_ar" type="VARCHAR(120)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="name_en" type="VARCHAR(120)"/>
+            <column name="tracking_url_template" type="VARCHAR(500)"/>
+            <column name="contact_phone" type="VARCHAR(40)"/>
+            <column name="active" type="BOOLEAN" defaultValueBoolean="true">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <addColumn schemaName="ordering" tableName="customer_order">
+            <column name="shipping_zone_code" type="VARCHAR(40)"/>
+            <column name="shipping_zone_name" type="VARCHAR(160)"/>
+            <column name="carrier_code" type="VARCHAR(40)"/>
+            <column name="carrier_name" type="VARCHAR(160)"/>
+            <column name="carrier_tracking_number" type="VARCHAR(120)"/>
+            <column name="carrier_tracking_url" type="VARCHAR(500)"/>
+            <column name="estimated_delivery_days" type="VARCHAR(40)"/>
+        </addColumn>
+
+        <rollback>
+            <dropColumn schemaName="ordering" tableName="customer_order" columnName="estimated_delivery_days"/>
+            <dropColumn schemaName="ordering" tableName="customer_order" columnName="carrier_tracking_url"/>
+            <dropColumn schemaName="ordering" tableName="customer_order" columnName="carrier_tracking_number"/>
+            <dropColumn schemaName="ordering" tableName="customer_order" columnName="carrier_name"/>
+            <dropColumn schemaName="ordering" tableName="customer_order" columnName="carrier_code"/>
+            <dropColumn schemaName="ordering" tableName="customer_order" columnName="shipping_zone_name"/>
+            <dropColumn schemaName="ordering" tableName="customer_order" columnName="shipping_zone_code"/>
+            <dropTable schemaName="ordering" tableName="shipping_carrier"/>
+            <dropTable schemaName="ordering" tableName="shipping_zone"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="ordering-004-seed-shipping-zones-carriers" author="platform">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM ordering.shipping_zone</sqlCheck>
+        </preConditions>
+
+        <insert schemaName="ordering" tableName="shipping_zone">
+            <column name="id" value="a1111111-1111-4111-8111-111111111101"/>
+            <column name="code" value="CAIRO_GIZA"/>
+            <column name="name_ar" value="القاهرة الكبرى والجيزة"/>
+            <column name="name_en" value="Greater Cairo &amp; Giza"/>
+            <column name="cities_csv" value="القاهرة,الجيزة,مدينة نصر,المعادي,6 أكتوبر,الشيخ زايد,القاهرة الجديدة,Cairo,Giza"/>
+            <column name="shipping_fee" valueNumeric="50.0000"/>
+            <column name="free_shipping_threshold" valueNumeric="1500.0000"/>
+            <column name="estimated_days_min" valueNumeric="1"/>
+            <column name="estimated_days_max" valueNumeric="2"/>
+            <column name="sort_order" valueNumeric="1"/>
+            <column name="active" valueBoolean="true"/>
+            <column name="created_at" valueComputed="CURRENT_TIMESTAMP"/>
+            <column name="updated_at" valueComputed="CURRENT_TIMESTAMP"/>
+        </insert>
+
+        <insert schemaName="ordering" tableName="shipping_zone">
+            <column name="id" value="a1111111-1111-4111-8111-111111111102"/>
+            <column name="code" value="DELTA_ALEX"/>
+            <column name="name_ar" value="الدلتا والشرقية والإسكندرية"/>
+            <column name="name_en" value="Delta, Sharqia &amp; Alexandria"/>
+            <column name="cities_csv" value="الشرقية,الزقازيق,أبو كبير,الإسكندرية,المنصورة,الدقهلية,طنطا,الغربية,المنوفية,القليوبية,البحيرة,دمياط,كفر الشيخ,Sharqia,Zagazig,Alexandria,Delta,Mansoura,Tanta"/>
+            <column name="shipping_fee" valueNumeric="65.0000"/>
+            <column name="free_shipping_threshold" valueNumeric="2000.0000"/>
+            <column name="estimated_days_min" valueNumeric="2"/>
+            <column name="estimated_days_max" valueNumeric="3"/>
+            <column name="sort_order" valueNumeric="2"/>
+            <column name="active" valueBoolean="true"/>
+            <column name="created_at" valueComputed="CURRENT_TIMESTAMP"/>
+            <column name="updated_at" valueComputed="CURRENT_TIMESTAMP"/>
+        </insert>
+
+        <insert schemaName="ordering" tableName="shipping_zone">
+            <column name="id" value="a1111111-1111-4111-8111-111111111103"/>
+            <column name="code" value="CANAL_RED_SEA"/>
+            <column name="name_ar" value="مدن القناة والبحر الأحمر"/>
+            <column name="name_en" value="Canal Cities &amp; Red Sea"/>
+            <column name="cities_csv" value="الإسماعيلية,السويس,بورسعيد,الغردقة,شرم الشيخ,سيناء,Ismailia,Suez,Port Said,Hurghada,Sharm"/>
+            <column name="shipping_fee" valueNumeric="85.0000"/>
+            <column name="free_shipping_threshold" valueNumeric="2500.0000"/>
+            <column name="estimated_days_min" valueNumeric="2"/>
+            <column name="estimated_days_max" valueNumeric="4"/>
+            <column name="sort_order" valueNumeric="3"/>
+            <column name="active" valueBoolean="true"/>
+            <column name="created_at" valueComputed="CURRENT_TIMESTAMP"/>
+            <column name="updated_at" valueComputed="CURRENT_TIMESTAMP"/>
+        </insert>
+
+        <insert schemaName="ordering" tableName="shipping_zone">
+            <column name="id" value="a1111111-1111-4111-8111-111111111104"/>
+            <column name="code" value="UPPER_EGYPT"/>
+            <column name="name_ar" value="محافظات الصعيد"/>
+            <column name="name_en" value="Upper Egypt"/>
+            <column name="cities_csv" value="الفيوم,بني سويف,المنيا,أسيوط,سوهاج,قنا,الأقصر,أسوان,Minya,Asyut,Sohag,Qena,Luxor,Aswan"/>
+            <column name="shipping_fee" valueNumeric="95.0000"/>
+            <column name="free_shipping_threshold" valueNumeric="3000.0000"/>
+            <column name="estimated_days_min" valueNumeric="3"/>
+            <column name="estimated_days_max" valueNumeric="5"/>
+            <column name="sort_order" valueNumeric="4"/>
+            <column name="active" valueBoolean="true"/>
+            <column name="created_at" valueComputed="CURRENT_TIMESTAMP"/>
+            <column name="updated_at" valueComputed="CURRENT_TIMESTAMP"/>
+        </insert>
+
+        <insert schemaName="ordering" tableName="shipping_carrier">
+            <column name="id" value="b2222222-2222-4222-8222-222222222201"/>
+            <column name="code" value="BOSTA"/>
+            <column name="name_ar" value="بوسطة للشحن السريع"/>
+            <column name="name_en" value="Bosta Express"/>
+            <column name="tracking_url_template" value="https://bosta.co/tracking-shipment/?shipment-num={trackingNumber}"/>
+            <column name="contact_phone" value="16154"/>
+            <column name="active" valueBoolean="true"/>
+            <column name="created_at" valueComputed="CURRENT_TIMESTAMP"/>
+            <column name="updated_at" valueComputed="CURRENT_TIMESTAMP"/>
+        </insert>
+
+        <insert schemaName="ordering" tableName="shipping_carrier">
+            <column name="id" value="b2222222-2222-4222-8222-222222222202"/>
+            <column name="code" value="ARAMEX"/>
+            <column name="name_ar" value="أرامكس"/>
+            <column name="name_en" value="Aramex"/>
+            <column name="tracking_url_template" value="https://www.aramex.com/track/results?ShipmentNumber={trackingNumber}"/>
+            <column name="contact_phone" value="16996"/>
+            <column name="active" valueBoolean="true"/>
+            <column name="created_at" valueComputed="CURRENT_TIMESTAMP"/>
+            <column name="updated_at" valueComputed="CURRENT_TIMESTAMP"/>
+        </insert>
+
+        <insert schemaName="ordering" tableName="shipping_carrier">
+            <column name="id" value="b2222222-2222-4222-8222-222222222203"/>
+            <column name="code" value="SMSA"/>
+            <column name="name_ar" value="سمسا إكسبرس"/>
+            <column name="name_en" value="SMSA Express"/>
+            <column name="tracking_url_template" value="https://www.smsaexpress.com/track/?tracknumbers={trackingNumber}"/>
+            <column name="contact_phone" value="920009999"/>
+            <column name="active" valueBoolean="true"/>
+            <column name="created_at" valueComputed="CURRENT_TIMESTAMP"/>
+            <column name="updated_at" valueComputed="CURRENT_TIMESTAMP"/>
+        </insert>
+
+        <insert schemaName="ordering" tableName="shipping_carrier">
+            <column name="id" value="b2222222-2222-4222-8222-222222222204"/>
+            <column name="code" value="OWN_FLEET"/>
+            <column name="name_ar" value="مناديب توصيل المتجر"/>
+            <column name="name_en" value="Store Own Delivery Fleet"/>
+            <column name="contact_phone" value="+201004810818"/>
+            <column name="active" valueBoolean="true"/>
+            <column name="created_at" valueComputed="CURRENT_TIMESTAMP"/>
+            <column name="updated_at" valueComputed="CURRENT_TIMESTAMP"/>
+        </insert>
+    </changeSet>
+
 </databaseChangeLog>

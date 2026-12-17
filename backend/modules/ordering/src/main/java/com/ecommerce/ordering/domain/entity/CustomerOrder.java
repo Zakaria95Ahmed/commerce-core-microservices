@@ -58,6 +58,27 @@ public class CustomerOrder {
     @Column(name = "shipping_notes", length = 500)
     private String shippingNotes;
 
+    @Column(name = "shipping_zone_code", length = 40)
+    private String shippingZoneCode;
+
+    @Column(name = "shipping_zone_name", length = 160)
+    private String shippingZoneName;
+
+    @Column(name = "carrier_code", length = 40)
+    private String carrierCode;
+
+    @Column(name = "carrier_name", length = 160)
+    private String carrierName;
+
+    @Column(name = "carrier_tracking_number", length = 120)
+    private String carrierTrackingNumber;
+
+    @Column(name = "carrier_tracking_url", length = 500)
+    private String carrierTrackingUrl;
+
+    @Column(name = "estimated_delivery_days", length = 40)
+    private String estimatedDeliveryDays;
+
     @Enumerated(EnumType.STRING)
     @Column(name = "payment_method", nullable = false, length = 30)
     private PaymentMethod paymentMethod;
@@ -233,6 +254,38 @@ public class CustomerOrder {
 
         this.statusHistory.add(OrderStatusHistory.record(this, previous, nextStatus, note, actor, now));
     }
+
+    public void applyShippingMetadata(String zoneCode, String zoneName, String estimatedDays) {
+        this.shippingZoneCode = (zoneCode == null || zoneCode.isBlank()) ? null : zoneCode.trim();
+        this.shippingZoneName = (zoneName == null || zoneName.isBlank()) ? null : zoneName.trim();
+        this.estimatedDeliveryDays = (estimatedDays == null || estimatedDays.isBlank()) ? null : estimatedDays.trim();
+    }
+
+    public void assignShipment(
+            String carrierCode,
+            String carrierName,
+            String trackingNumber,
+            String trackingUrl,
+            String estimatedDeliveryDays,
+            Instant now
+    ) {
+        this.carrierCode = (carrierCode == null || carrierCode.isBlank()) ? null : carrierCode.trim();
+        this.carrierName = (carrierName == null || carrierName.isBlank()) ? null : carrierName.trim();
+        this.carrierTrackingNumber = (trackingNumber == null || trackingNumber.isBlank()) ? null : trackingNumber.trim();
+        this.carrierTrackingUrl = (trackingUrl == null || trackingUrl.isBlank()) ? null : trackingUrl.trim();
+        if (estimatedDeliveryDays != null && !estimatedDeliveryDays.isBlank()) {
+            this.estimatedDeliveryDays = estimatedDeliveryDays.trim();
+        }
+        this.updatedAt = Objects.requireNonNull(now, "updatedAt is required");
+    }
+
+    public String getShippingZoneCode() { return shippingZoneCode; }
+    public String getShippingZoneName() { return shippingZoneName; }
+    public String getCarrierCode() { return carrierCode; }
+    public String getCarrierName() { return carrierName; }
+    public String getCarrierTrackingNumber() { return carrierTrackingNumber; }
+    public String getCarrierTrackingUrl() { return carrierTrackingUrl; }
+    public String getEstimatedDeliveryDays() { return estimatedDeliveryDays; }
 
     public UUID getId() { return id; }
     public UUID getTrackingCode() { return trackingCode; }

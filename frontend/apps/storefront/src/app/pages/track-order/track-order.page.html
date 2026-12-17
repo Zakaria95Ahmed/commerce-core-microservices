@@ -164,8 +164,47 @@
           </div>
         </article>
 
-        <!-- Vertical Timeline Rail -->
-        <aside class="lg:col-span-5 cz-card p-6">
+        <!-- Vertical Timeline Rail + Carrier Info -->
+        <aside class="lg:col-span-5 space-y-4">
+          @if (ord.carrierName || ord.carrierTrackingNumber || ord.shippingZoneName) {
+            <div class="cz-card p-5 space-y-2.5 text-xs">
+              <h2 class="text-sm font-extrabold text-[var(--color-text)]">
+                {{ isAr() ? 'بيانات الشحن وشركة التوصيل' : 'Carrier & Shipment Details' }}
+              </h2>
+              @if (ord.shippingZoneName) {
+                <p class="text-[var(--color-text-muted)]">
+                  {{ isAr() ? 'منطقة الشحن:' : 'Shipping Zone:' }} <strong class="text-[var(--color-text)]">{{ ord.shippingZoneName }}</strong>
+                </p>
+              }
+              @if (ord.estimatedDeliveryDays) {
+                <p class="text-[var(--color-text-muted)] numeric-isolate">
+                  {{ isAr() ? 'مدة التوصيل المتوقعة:' : 'Est. Delivery:' }} <strong class="text-[var(--color-text)]">{{ ord.estimatedDeliveryDays }} {{ isAr() ? 'أيام' : 'days' }}</strong>
+                </p>
+              }
+              @if (ord.carrierName) {
+                <p class="text-[var(--color-text-muted)]">
+                  {{ isAr() ? 'شركة الشحن:' : 'Carrier:' }} <strong class="text-[var(--color-text)]">{{ ord.carrierName }}</strong>
+                </p>
+              }
+              @if (ord.carrierTrackingNumber) {
+                <p class="text-[var(--color-text-muted)] font-mono numeric-isolate">
+                  {{ isAr() ? 'رقم البوليصة (AWB):' : 'Waybill / AWB #:' }} <strong class="text-[var(--color-text)]">{{ ord.carrierTrackingNumber }}</strong>
+                </p>
+              }
+              @if (ord.carrierTrackingUrl) {
+                <a
+                  [href]="ord.carrierTrackingUrl"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex items-center gap-1.5 mt-1 h-9 px-4 rounded-lg bg-[#5254e8] hover:bg-[#4648d6] text-white text-xs font-bold"
+                >
+                  <span>{{ isAr() ? 'تتبع الشحنة لدى شركة التوصيل ↗' : 'Track on Carrier Site ↗' }}</span>
+                </a>
+              }
+            </div>
+          }
+
+          <div class="cz-card p-6">
           <ol class="space-y-6 relative">
             @for (stepCode of linearSteps; track stepCode; let idx = $index) {
               <li class="flex items-start gap-4">
@@ -199,6 +238,7 @@
               </li>
             }
           </ol>
+          </div>
         </aside>
       </div>
     </div>

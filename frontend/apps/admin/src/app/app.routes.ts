@@ -143,6 +143,11 @@ export const appRoutes: Route[] = [
         canActivate: [permissionGuard('order:read')],
       },
       {
+        path: 'shipping',
+        loadComponent: () => import('./pages/shipping/shipping.page').then((m) => m.AdminShippingPageComponent),
+        canActivate: [permissionGuard('order:read')],
+      },
+      {
         path: 'payments',
         loadComponent: () => import('./pages/payments/payments.page').then((m) => m.AdminPaymentsPageComponent),
         canActivate: [permissionGuard('order:read')],

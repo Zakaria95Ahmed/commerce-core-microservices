@@ -148,7 +148,7 @@ public class SecurityBaselineConfig {
                                 "/api/v1/currencies/**",
                                 "/api/v1/settings/public",
                                 "/api/v1/support/tickets/track/**",
-                                "/api/v1/payments/providers/public"
+                                "/api/v1/payments/providers/public",`n                                "/api/v1/shipping/**"
                         ).permitAll()
                         .requestMatchers(
                                 HttpMethod.POST,

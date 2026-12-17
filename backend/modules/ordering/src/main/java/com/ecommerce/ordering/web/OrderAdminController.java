@@ -7,6 +7,7 @@ import com.ecommerce.ordering.web.dto.OrderDtos.OrderPageResponse;
 import com.ecommerce.ordering.web.dto.OrderDtos.OrderResponse;
 import com.ecommerce.ordering.web.dto.OrderDtos.PlaceOrderRequest;
 import com.ecommerce.ordering.web.dto.OrderDtos.UpdateOrderStatusRequest;
+import com.ecommerce.ordering.web.dto.ShippingDtos.AssignOrderShipmentRequest;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -85,6 +86,16 @@ public class OrderAdminController {
             @RequestHeader(value = "Accept-Language", required = false) String acceptLanguage
     ) {
         return orderService.updateOrderStatus(id, request, acceptLanguage);
+    }
+
+    @PatchMapping("/{id}/shipment")
+    @PreAuthorize("hasAuthority('order:status:update')")
+    public OrderResponse assignShipment(
+            @PathVariable("id") UUID id,
+            @Valid @RequestBody AssignOrderShipmentRequest request,
+            @RequestHeader(value = "Accept-Language", required = false) String acceptLanguage
+    ) {
+        return orderService.assignShipment(id, request, acceptLanguage);
     }
 
     @DeleteMapping("/{id}")

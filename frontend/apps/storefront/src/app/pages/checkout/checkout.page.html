@@ -23,7 +23,7 @@
       <li class="p-3 rounded-xl border text-center" [class.bg-[var(--color-primary)]]="step() === 2" [class.text-white]="step() === 2" [class.border-[var(--color-primary)]]="step() >= 2" [class.bg-[var(--color-card)]]="step() !== 2">
         <span class="numeric-isolate">2.</span> {{ isAr() ? 'وسيلة الدفع' : 'Payment Method' }}
       </li>
-      <li class="p-3 rounded-xl border text-center" [class.bg-[var(--color-primary)]]="step() === 3" [class.text-white]="step() === 3" [class.border-[var(--color-primary)]]="step() === 3" [class.bg-[var(--color-card)]]="step() !== 3">
+      <li class="p-3 rounded-xl border text-center" [class.bg-[var(--color-primary)]]="step() === 3" [class.text-white]="step() === 3" [class.border-[var(--color-primary)]]="step() >= 3" [class.bg-[var(--color-card)]]="step() !== 3">
         <span class="numeric-isolate">3.</span> {{ isAr() ? 'المراجعة والتأكيد' : 'Review & Confirm' }}
       </li>
     </ol>
@@ -49,9 +49,47 @@
           </div>
           <div>
             <label for="chk-city" class="block text-xs font-semibold mb-1">{{ isAr() ? 'المحافظة / المدينة *' : 'City / Governorate *' }}</label>
-            <input id="chk-city" type="text" class="w-full min-h-11 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-sm" [value]="shippingCity()" (input)="shippingCity.set($any($event.target).value)" required />
+            <input id="chk-city" type="text" list="shipping-zone-cities" class="w-full min-h-11 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-sm" [value]="shippingCity()" (input)="shippingCity.set($any($event.target).value)" required />
+            <datalist id="shipping-zone-cities">
+              @for (z of shippingZones(); track z.id) {
+                @for (city of z.cities; track city) {
+                  <option [value]="city"></option>
+                }
+              }
+            </datalist>
           </div>
         </div>
+
+        <!-- Dynamic Shipping Zones Picker & Live Quote Preview -->
+        @if (shippingZones().length > 0) {
+          <div class="p-3.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)]/75 space-y-2.5 text-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="font-bold text-[var(--color-text)]">{{ isAr() ? 'اختر منطقة الشحن لمعرفة التكلفة ومدة التوصيل:' : 'Quick-select Shipping Zone:' }}</span>
+              @if (matchedZone(); as mz) {
+                <span class="px-2.5 py-0.5 rounded-full bg-emerald-600/15 text-emerald-700 dark:text-emerald-300 font-bold numeric-isolate">
+                  {{ mz.name }} • {{ shippingEstimate() === 0 ? (isAr() ? 'شحن مجاني' : 'Free Shipping') : config.formatFromBase(shippingEstimate()) }} • {{ mz.estimatedDeliveryDays }} {{ isAr() ? 'أيام' : 'days' }}
+                </span>
+              }
+            </div>
+            <div class="flex flex-wrap gap-2">
+              @for (z of shippingZones(); track z.id) {
+                <button
+                  type="button"
+                  class="px-3 py-1.5 rounded-lg border text-[11px] font-semibold transition-colors cursor-pointer"
+                  [class.border-[#fe696a]]="matchedZone()?.id === z.id"
+                  [class.bg-[#fe696a]/10]="matchedZone()?.id === z.id"
+                  [class.text-[#fe696a]]="matchedZone()?.id === z.id"
+                  [class.border-[var(--color-border)]]="matchedZone()?.id !== z.id"
+                  [class.bg-[var(--color-card)]]="matchedZone()?.id !== z.id"
+                  (click)="pickZoneCity(z)"
+                >
+                  {{ z.name }} (<span class="numeric-isolate">{{ config.formatFromBase(z.shippingFee) }}</span>)
+                </button>
+              }
+            </div>
+          </div>
+        }
+
         <div>
           <label for="chk-address" class="block text-xs font-semibold mb-1">{{ isAr() ? 'العنوان بالتفصيل *' : 'Detailed Address *' }}</label>
           <input id="chk-address" type="text" class="w-full min-h-11 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-sm" [value]="shippingAddress()" (input)="shippingAddress.set($any($event.target).value)" required />
@@ -96,6 +134,11 @@
             <p class="numeric-isolate">{{ customerPhone() }}</p>
             <p>{{ customerEmail() }}</p>
             <p>{{ shippingCity() }} — {{ shippingAddress() }}</p>
+            @if (matchedZone(); as mz) {
+              <p class="text-xs text-emerald-700 dark:text-emerald-300 font-semibold numeric-isolate">
+                {{ mz.name }} ({{ mz.estimatedDeliveryDays }} {{ isAr() ? 'أيام عمل' : 'business days' }})
+              </p>
+            }
           </div>
           <div class="p-4 rounded-xl bg-[var(--color-surface)] space-y-1">
             <h2 class="font-bold">{{ isAr() ? 'وسيلة الدفع والإجمالي' : 'Payment & Total' }}</h2>
@@ -106,7 +149,7 @@
               </p>
             }
             <p class="text-xs text-[var(--color-text-muted)] numeric-isolate">
-              {{ isAr() ? 'الشحن:' : 'Shipping:' }} {{ config.formatFromBase(shippingEstimate()) }}
+              {{ isAr() ? 'الشحن:' : 'Shipping:' }} {{ shippingEstimate() === 0 ? (isAr() ? 'مجاني' : 'Free') : config.formatFromBase(shippingEstimate()) }}
             </p>
             <p class="text-xs text-[var(--color-text-muted)] numeric-isolate">
               {{ isAr() ? 'الضريبة:' : 'VAT:' }} {{ config.formatFromBase(vatEstimate()) }}

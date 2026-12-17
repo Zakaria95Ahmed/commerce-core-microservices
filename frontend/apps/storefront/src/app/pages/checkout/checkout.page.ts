@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { I18nService } from '@frontend/i18n';
@@ -8,6 +8,7 @@ import { StorefrontConfigService } from '../../services/storefront-config.servic
 import {
   PaymentMethodCode,
   StorefrontOrderApiService,
+  StorefrontShippingZoneDto,
 } from '../../services/storefront-order-api.service';
 
 function createIdempotencyKey(): string {
@@ -24,7 +25,7 @@ function createIdempotencyKey(): string {
   styleUrl: './checkout.page.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class StorefrontCheckoutPageComponent {
+export class StorefrontCheckoutPageComponent implements OnInit {
   readonly i18n = inject(I18nService);
   readonly cart = inject(StorefrontCartService);
   readonly config = inject(StorefrontConfigService);
@@ -36,6 +37,7 @@ export class StorefrontCheckoutPageComponent {
   readonly step = signal<1 | 2 | 3>(1);
   readonly submitting = signal<boolean>(false);
   readonly validationError = signal<string | null>(null);
+  readonly shippingZones = signal<readonly StorefrontShippingZoneDto[]>([]);
 
   readonly customerName = signal('');
   readonly customerEmail = signal('');
@@ -47,11 +49,38 @@ export class StorefrontCheckoutPageComponent {
 
   private idempotencyKey = createIdempotencyKey();
 
+  readonly matchedZone = computed<StorefrontShippingZoneDto | null>(() => {
+    const city = this.shippingCity().trim().toLowerCase();
+    if (!city) return null;
+    for (const z of this.shippingZones()) {
+      if (
+        z.code.toLowerCase() === city ||
+        z.nameAr.toLowerCase().includes(city) ||
+        (z.nameEn && z.nameEn.toLowerCase().includes(city))
+      ) {
+        return z;
+      }
+      for (const token of z.cities) {
+        const t = token.trim().toLowerCase();
+        if (t && (city.includes(t) || t.includes(city))) {
+          return z;
+        }
+      }
+    }
+    return null;
+  });
+
   readonly discountAmount = computed(() => this.cart.appliedCoupon()?.discountAmount ?? 0);
   readonly discountedSubtotal = computed(() => Math.max(0, this.cart.subtotal() - this.discountAmount()));
+  readonly effectiveFreeShippingThreshold = computed(
+    () => this.matchedZone()?.freeShippingThreshold ?? this.config.freeShippingThreshold()
+  );
   readonly shippingEstimate = computed(() => {
     const sub = this.discountedSubtotal();
-    return sub <= 0 || sub >= this.config.freeShippingThreshold() ? 0 : this.config.flatShippingFee();
+    if (sub <= 0) return 0;
+    const threshold = this.effectiveFreeShippingThreshold();
+    if (threshold > 0 && sub >= threshold) return 0;
+    return this.matchedZone()?.shippingFee ?? this.config.flatShippingFee();
   });
   readonly vatEstimate = computed(
     () => Math.round(this.discountedSubtotal() * (this.config.vatRatePercent() / 100) * 100) / 100
@@ -59,6 +88,20 @@ export class StorefrontCheckoutPageComponent {
   readonly totalEstimate = computed(
     () => this.discountedSubtotal() + this.shippingEstimate() + this.vatEstimate()
   );
+
+  async ngOnInit(): Promise<void> {
+    try {
+      const zones = await this.orderApi.listShippingZones();
+      this.shippingZones.set(zones);
+    } catch {
+      this.shippingZones.set([]);
+    }
+  }
+
+  pickZoneCity(zone: StorefrontShippingZoneDto): void {
+    const firstCity = zone.cities[0] ?? zone.name;
+    this.shippingCity.set(firstCity);
+  }
 
   goToStep2(): void {
     this.validationError.set(null);

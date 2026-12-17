@@ -29,6 +29,7 @@ import {
   AdminOrderDto,
   AdminOrderStatus,
 } from '../../services/admin-order-api.service';
+import { AdminShippingApiService, AdminShippingCarrierDto } from '../../services/admin-shipping-api.service';
 
 export type OrderViewMode =
   | 'extra-large'
@@ -88,6 +89,7 @@ export class AdminOrdersListPageComponent implements OnInit {
   readonly i18n = inject(I18nService);
   readonly auth = inject(AuthStateService);
   private readonly orderApi = inject(AdminOrderApiService);
+  private readonly shippingApi = inject(AdminShippingApiService);
   private readonly toast = inject(ToastNotificationService);
   private readonly platformId = inject(PLATFORM_ID);
 
@@ -105,6 +107,12 @@ export class AdminOrdersListPageComponent implements OnInit {
   readonly searchQuery = signal<string>('');
   readonly statusFilter = signal<string>('');
   readonly statusNote = signal<string>('');
+  readonly carriers = signal<readonly AdminShippingCarrierDto[]>([]);
+  readonly shipmentPanelOpen = signal<boolean>(false);
+  readonly shipCarrierCode = signal<string>('');
+  readonly shipTrackingNumber = signal<string>('');
+  readonly shipMarkDispatched = signal<boolean>(true);
+  readonly savingShipment = signal<boolean>(false);
 
   readonly viewMode = signal<OrderViewMode>(this.loadSavedViewMode());
   readonly sortMode = signal<OrderSortMode>('createdDesc');
@@ -303,8 +311,47 @@ export class AdminOrdersListPageComponent implements OnInit {
     }
   }
 
+  async toggleShipmentPanel(): Promise<void> {
+    const next = !this.shipmentPanelOpen();
+    this.shipmentPanelOpen.set(next);
+    const ord = this.selectedOrder();
+    if (next && ord) {
+      this.shipCarrierCode.set(ord.carrierCode ?? '');
+      this.shipTrackingNumber.set(ord.carrierTrackingNumber ?? '');
+      if (this.carriers().length === 0) {
+        this.carriers.set(await this.shippingApi.listCarriers().catch(() => []));
+        if (!this.shipCarrierCode() && this.carriers().length > 0) {
+          this.shipCarrierCode.set(this.carriers()[0].code);
+        }
+      }
+    }
+  }
+
+  async saveOrderShipment(): Promise<void> {
+    const ord = this.selectedOrder();
+    if (!ord || this.savingShipment() || !this.shipTrackingNumber().trim()) return;
+    this.savingShipment.set(true);
+    try {
+      const updated = await this.orderApi.assignShipment(ord.id, {
+        carrierCode: this.shipCarrierCode().trim() || null,
+        trackingNumber: this.shipTrackingNumber().trim(),
+        markDispatched: this.shipMarkDispatched(),
+        note: this.statusNote().trim() || null,
+      });
+      this.orders.update((list) => list.map((o) => (o.id === updated.id ? updated : o)));
+      this.selectedOrder.set(updated);
+      this.shipmentPanelOpen.set(false);
+      this.toast.success(
+        this.isAr() ? `تم حفظ بوليصة الشحن للطلب ${updated.orderNumber}` : `Saved shipment AWB for ${updated.orderNumber}`
+      );
+    } finally {
+      this.savingShipment.set(false);
+    }
+  }
+
   closeConsult(): void {
     this.selectedOrder.set(null);
+    this.shipmentPanelOpen.set(false);
     this.statusNote.set('');
   }
 

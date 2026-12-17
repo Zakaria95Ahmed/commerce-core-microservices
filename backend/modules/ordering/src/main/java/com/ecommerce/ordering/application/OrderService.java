@@ -26,6 +26,8 @@ import com.ecommerce.ordering.web.dto.OrderDtos.OrderStatusHistoryResponse;
 import com.ecommerce.ordering.web.dto.OrderDtos.PlaceOrderItemRequest;
 import com.ecommerce.ordering.web.dto.OrderDtos.PlaceOrderRequest;
 import com.ecommerce.ordering.web.dto.OrderDtos.UpdateOrderStatusRequest;
+import com.ecommerce.ordering.web.dto.ShippingDtos.AssignOrderShipmentRequest;
+import com.ecommerce.ordering.web.dto.ShippingDtos.ShippingQuoteResponse;
 import com.ecommerce.sharedkernel.money.Money;
 import com.ecommerce.sharedsecurity.AuthenticatedUser;
 import com.ecommerce.sharedsecurity.CurrentUserPasswordVerifier;
@@ -73,6 +75,7 @@ public class OrderService {
     private final OrderingOutboxRepository outboxRepository;
     private final ObjectProvider<CurrentUserPasswordVerifier> passwordVerifierProvider;
     private final ObjectProvider<OrderHardDeleteHook> hardDeleteHookProvider;
+    private final ObjectProvider<ShippingService> shippingServiceProvider;
 
     @Autowired
     public OrderService(
@@ -84,7 +87,8 @@ public class OrderService {
             OrderNotificationPort notificationPort,
             OrderingOutboxRepository outboxRepository,
             ObjectProvider<CurrentUserPasswordVerifier> passwordVerifierProvider,
-            ObjectProvider<OrderHardDeleteHook> hardDeleteHookProvider
+            ObjectProvider<OrderHardDeleteHook> hardDeleteHookProvider,
+            ObjectProvider<ShippingService> shippingServiceProvider
     ) {
         this.orderRepository = orderRepository;
         this.catalogPort = catalogPort;
@@ -95,6 +99,21 @@ public class OrderService {
         this.outboxRepository = outboxRepository;
         this.passwordVerifierProvider = passwordVerifierProvider;
         this.hardDeleteHookProvider = hardDeleteHookProvider;
+        this.shippingServiceProvider = shippingServiceProvider;
+    }
+
+    public OrderService(
+            CustomerOrderRepository orderRepository,
+            OrderCatalogPort catalogPort,
+            OrderPricingConfigPort pricingConfigPort,
+            OrderCouponPort couponPort,
+            OrderPaymentPort paymentPort,
+            OrderNotificationPort notificationPort,
+            OrderingOutboxRepository outboxRepository,
+            ObjectProvider<CurrentUserPasswordVerifier> passwordVerifierProvider,
+            ObjectProvider<OrderHardDeleteHook> hardDeleteHookProvider
+    ) {
+        this(orderRepository, catalogPort, pricingConfigPort, couponPort, paymentPort, notificationPort, outboxRepository, passwordVerifierProvider, hardDeleteHookProvider, null);
     }
 
     public OrderService(
@@ -143,6 +162,14 @@ public class OrderService {
 
         String currencyCode = null;
         BigDecimal subtotal = BigDecimal.ZERO;
+        if (shippingQuote != null) {
+            order.applyShippingMetadata(
+                    shippingQuote.zoneCode(),
+                    shippingQuote.zoneName(),
+                    shippingQuote.estimatedDeliveryDays()
+            );
+        }
+
         for (Map.Entry<UUID, Integer> entry : requestedQtyByProduct.entrySet()) {
             OrderableProductSnapshot snap = snapshots.get(entry.getKey());
             if (currencyCode == null) {
@@ -167,9 +194,15 @@ public class OrderService {
         BigDecimal discountedSubtotal = subtotal.subtract(discountAmount).max(BigDecimal.ZERO).setScale(4, RoundingMode.HALF_UP);
 
         var rules = pricingConfigPort.getPricingRules();
-        BigDecimal shippingFee = discountedSubtotal.compareTo(rules.freeShippingThreshold()) >= 0
-                ? BigDecimal.ZERO.setScale(4, RoundingMode.HALF_UP)
-                : rules.flatShippingFee().setScale(4, RoundingMode.HALF_UP);
+        ShippingService shipSvc = shippingServiceProvider == null ? null : shippingServiceProvider.getIfAvailable();
+        ShippingQuoteResponse shippingQuote = shipSvc != null
+                ? shipSvc.resolveQuote(request.shippingCity(), discountedSubtotal, rules, resolvedLocale)
+                : null;
+        BigDecimal shippingFee = shippingQuote != null
+                ? shippingQuote.shippingFee().setScale(4, RoundingMode.HALF_UP)
+                : (discountedSubtotal.compareTo(rules.freeShippingThreshold()) >= 0
+                        ? BigDecimal.ZERO.setScale(4, RoundingMode.HALF_UP)
+                        : rules.flatShippingFee().setScale(4, RoundingMode.HALF_UP));
         BigDecimal taxAmount = discountedSubtotal
                 .multiply(rules.vatRatePercent())
                 .divide(HUNDRED, 4, RoundingMode.HALF_UP);
@@ -208,6 +241,14 @@ public class OrderService {
                 actor,
                 now
         );
+
+        if (shippingQuote != null) {
+            order.applyShippingMetadata(
+                    shippingQuote.zoneCode(),
+                    shippingQuote.zoneName(),
+                    shippingQuote.estimatedDeliveryDays()
+            );
+        }
 
         for (Map.Entry<UUID, Integer> entry : requestedQtyByProduct.entrySet()) {
             OrderableProductSnapshot snap = snapshots.get(entry.getKey());
@@ -301,6 +342,61 @@ public class OrderService {
         CustomerOrder saved = orderRepository.save(order);
         enqueueOrderStatusChangedEvent(saved, now);
         return toResponse(saved, normalizeLocale(acceptLanguage), false);
+    }
+
+    @Transactional
+    public OrderResponse assignShipment(UUID orderId, AssignOrderShipmentRequest request, String acceptLanguage) {
+        CustomerOrder order = orderRepository.findWithDetailsById(orderId)
+                .orElseThrow(() -> new DomainException(HttpStatus.NOT_FOUND, "ORDER_NOT_FOUND", "Order not found"));
+        if (order.isDeleted()) {
+            throw new DomainException(HttpStatus.CONFLICT, "ORDER_DELETED", "Restore order from trash before assigning shipment");
+        }
+
+        String locale = normalizeLocale(acceptLanguage);
+        String carrierCode = request.carrierCode();
+        String carrierName = request.carrierName();
+        String trackingUrl = request.trackingUrl();
+
+        ShippingService shipSvc = shippingServiceProvider == null ? null : shippingServiceProvider.getIfAvailable();
+        if (shipSvc != null && carrierCode != null && !carrierCode.isBlank()) {
+            var carrierOpt = shipSvc.findCarrierByCode(carrierCode);
+            if (carrierOpt.isPresent()) {
+                var carrier = carrierOpt.get();
+                carrierCode = carrier.getCode();
+                if (carrierName == null || carrierName.isBlank()) {
+                    carrierName = carrier.resolveName(locale);
+                }
+                if (trackingUrl == null || trackingUrl.isBlank()) {
+                    trackingUrl = carrier.buildTrackingUrl(request.trackingNumber());
+                }
+            }
+        }
+
+        Instant now = Instant.now();
+        order.assignShipment(
+                carrierCode,
+                carrierName,
+                request.trackingNumber(),
+                trackingUrl,
+                request.estimatedDeliveryDays(),
+                now
+        );
+
+        boolean statusChanged = false;
+        if (request.markDispatched() && order.getOrderStatus().canTransitionTo(OrderStatus.DISPATCHED)) {
+            String actor = AuthenticatedUser.current().map(AuthenticatedUser::username).orElse("admin");
+            String note = (request.note() != null && !request.note().isBlank())
+                    ? request.note().trim()
+                    : ("Dispatched via " + (carrierName != null ? carrierName : "Carrier") + " #" + request.trackingNumber().trim());
+            order.transitionTo(OrderStatus.DISPATCHED, note, actor, now);
+            statusChanged = true;
+        }
+
+        CustomerOrder saved = orderRepository.save(order);
+        if (statusChanged) {
+            enqueueOrderStatusChangedEvent(saved, now);
+        }
+        return toResponse(saved, locale, false);
     }
 
     @Transactional
@@ -442,7 +538,11 @@ public class OrderService {
                 order.getSubtotalAmount(), order.getShippingAmount(), order.getTaxAmount(), order.getTotalAmount(),
                 totalItemsCount, itemDtos, historyDtos,
                 order.isDeleted(), order.getDeletedAt(),
-                order.getCreatedAt(), order.getUpdatedAt()
+                order.getCreatedAt(), order.getUpdatedAt(),
+                order.getShippingZoneCode(), order.getShippingZoneName(),
+                order.getCarrierCode(), order.getCarrierName(),
+                order.getCarrierTrackingNumber(), order.getCarrierTrackingUrl(),
+                order.getEstimatedDeliveryDays()
         );
     }
 

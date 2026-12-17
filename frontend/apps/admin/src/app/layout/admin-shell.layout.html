@@ -586,6 +586,15 @@
                       </a>
                     }
                     <a
+                      routerLink="/shipping"
+                      routerLinkActive="nav-subitem-active"
+                      class="nav-subitem"
+                      (click)="closeMobileMenu()"
+                    >
+                      <span class="nav-dot" aria-hidden="true"></span>
+                      <span class="truncate">{{ isAr() ? 'الشحن وشركات التوصيل' : 'Shipping & Carriers' }}</span>
+                    </a>
+                    <a
                       routerLink="/orders/trash"
                       routerLinkActive="nav-subitem-active"
                       class="nav-subitem"

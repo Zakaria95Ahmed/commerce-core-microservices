@@ -16,6 +16,21 @@ export type OrderStatusCode =
 export type PaymentMethodCode = 'COD' | 'CARD_SANDBOX';
 export type PaymentStatusCode = 'PENDING' | 'PAID' | 'FAILED' | 'REFUNDED' | 'COD_PENDING';
 
+export interface StorefrontShippingZoneDto {
+  readonly id: string;
+  readonly code: string;
+  readonly name: string;
+  readonly nameAr: string;
+  readonly nameEn: string | null;
+  readonly citiesCsv: string;
+  readonly cities: readonly string[];
+  readonly shippingFee: number;
+  readonly freeShippingThreshold: number | null;
+  readonly estimatedDaysMin: number;
+  readonly estimatedDaysMax: number;
+  readonly estimatedDeliveryDays: string;
+}
+
 export interface PlaceOrderItemPayload {
   readonly productId: string;
   readonly quantity: number;
@@ -79,6 +94,13 @@ export interface StorefrontOrderDto {
   readonly totalItemsCount: number;
   readonly items: readonly StorefrontOrderItemDto[];
   readonly statusHistory: readonly StorefrontOrderHistoryDto[];
+  readonly shippingZoneCode?: string | null;
+  readonly shippingZoneName?: string | null;
+  readonly carrierCode?: string | null;
+  readonly carrierName?: string | null;
+  readonly carrierTrackingNumber?: string | null;
+  readonly carrierTrackingUrl?: string | null;
+  readonly estimatedDeliveryDays?: string | null;
   readonly createdAt: string;
   readonly updatedAt: string;
 }
@@ -91,6 +113,12 @@ export class StorefrontOrderApiService {
   private readonly http = inject(HttpClient);
   private readonly platformId = inject(PLATFORM_ID);
   private readonly recentOrders = new Map<string, StorefrontOrderDto>();
+
+  listShippingZones(): Promise<readonly StorefrontShippingZoneDto[]> {
+    return firstValueFrom(
+      this.http.get<readonly StorefrontShippingZoneDto[]>(`${API_BASE}/api/v1/shipping/zones`)
+    );
+  }
 
   placeOrder(payload: PlaceOrderPayload, idempotencyKey: string): Promise<StorefrontOrderDto> {
     const headers = new HttpHeaders({ 'Idempotency-Key': idempotencyKey });

@@ -740,6 +740,53 @@
             </div>
           }
 
+          <!-- Carrier & Waybill (AWB) Assignment Panel -->
+          <div class="p-4 rounded-xl bg-[var(--color-surface)] border border-[var(--color-border)] space-y-3 text-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="space-y-0.5">
+                <p class="font-bold text-[var(--color-text)]">{{ isAr() ? 'شركة الشحن وبوليصة التوصيل (AWB)' : 'Carrier & Waybill (AWB)' }}</p>
+                @if (ord.carrierTrackingNumber) {
+                  <p class="text-[var(--color-text-muted)] font-mono numeric-isolate">
+                    {{ ord.carrierName || ord.carrierCode }} • #{{ ord.carrierTrackingNumber }}
+                  </p>
+                } @else {
+                  <p class="text-[var(--color-text-muted)]">{{ isAr() ? 'لم يتم إسناد بوليصة شحن بعد.' : 'No carrier waybill assigned yet.' }}</p>
+                }
+              </div>
+              @if (auth.hasPermission('order:status:update')) {
+                <button type="button" class="h-8 px-3 rounded-lg bg-[#5254e8] hover:bg-[#4648d6] text-white font-bold cursor-pointer" (click)="toggleShipmentPanel()">
+                  {{ shipmentPanelOpen() ? i18n.t('common.cancel') : (isAr() ? 'إسناد / تعديل الشحنة' : 'Assign Carrier') }}
+                </button>
+              }
+            </div>
+
+            @if (shipmentPanelOpen()) {
+              <div class="pt-3 border-t border-[var(--color-border)] grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block font-bold mb-1">{{ isAr() ? 'شركة الشحن' : 'Carrier' }}</label>
+                  <select class="w-full h-9 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-card)] text-xs" [value]="shipCarrierCode()" (change)="shipCarrierCode.set($any($event.target).value)">
+                    @for (c of carriers(); track c.id) {
+                      <option [value]="c.code">{{ c.name }}</option>
+                    }
+                  </select>
+                </div>
+                <div>
+                  <label class="block font-bold mb-1">{{ isAr() ? 'رقم البوليصة (AWB) *' : 'Tracking / AWB # *' }}</label>
+                  <input type="text" class="w-full h-9 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-card)] font-mono text-xs" placeholder="AWB-2026-001" [value]="shipTrackingNumber()" (input)="shipTrackingNumber.set($any($event.target).value)" />
+                </div>
+                <div class="sm:col-span-2 flex flex-wrap items-center justify-between gap-2">
+                  <label class="inline-flex items-center gap-2 cursor-pointer">
+                    <input type="checkbox" [checked]="shipMarkDispatched()" (change)="shipMarkDispatched.set($any($event.target).checked)" />
+                    <span>{{ isAr() ? 'تحديث الحالة إلى "تم الشحن" تلقائيًا إن أمكن' : 'Automatically mark order as DISPATCHED if eligible' }}</span>
+                  </label>
+                  <button type="button" [disabled]="savingShipment() || !shipTrackingNumber().trim()" class="h-9 px-4 rounded-lg bg-[#16b57c] hover:bg-[#119c6a] text-white font-bold cursor-pointer disabled:opacity-50" (click)="saveOrderShipment()">
+                    {{ savingShipment() ? '...' : (isAr() ? 'حفظ البوليصة' : 'Save Shipment') }}
+                  </button>
+                </div>
+              </div>
+            }
+          </div>
+
           @if (auth.hasPermission('order:status:update') && ord.allowedNextStatuses.length > 0) {
             <div class="pt-4 border-t border-[var(--color-border)] space-y-3">
               <label for="order-status-note" class="block text-xs font-bold">

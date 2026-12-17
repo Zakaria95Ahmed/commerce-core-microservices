@@ -36,7 +36,7 @@ public final class OrderDtos {
             @Size(max = 500) String shippingNotes,
             @Size(max = 50) String couponCode,
             @NotNull PaymentMethod paymentMethod,
-            @NotEmpty @Valid List<PlaceOrderItemRequest> items
+            @NotEmpty List<@Valid PlaceOrderItemRequest> items
     ) {
     }
 
@@ -108,42 +108,52 @@ public final class OrderDtos {
             boolean deleted,
             Instant deletedAt,
             Instant createdAt,
-            Instant updatedAt
+            Instant updatedAt,
+            String shippingZoneCode,
+            String shippingZoneName,
+            String carrierCode,
+            String carrierName,
+            String carrierTrackingNumber,
+            String carrierTrackingUrl,
+            String estimatedDeliveryDays
     ) {
         public OrderResponse(
-                UUID id,
-                UUID trackingCode,
-                String orderNumber,
-                String customerName,
-                String customerEmail,
-                String customerPhone,
-                String shippingCity,
-                String shippingAddress,
-                String shippingNotes,
-                PaymentMethod paymentMethod,
-                PaymentStatus paymentStatus,
-                String paymentReference,
-                OrderStatus orderStatus,
-                List<OrderStatus> allowedNextStatuses,
-                String currencyCode,
-                String couponCode,
-                BigDecimal discountAmount,
-                BigDecimal subtotalAmount,
-                BigDecimal shippingAmount,
-                BigDecimal taxAmount,
-                BigDecimal totalAmount,
-                int totalItemsCount,
-                List<OrderItemResponse> items,
-                List<OrderStatusHistoryResponse> statusHistory,
-                Instant createdAt,
-                Instant updatedAt
+                UUID id, UUID trackingCode, String orderNumber, String customerName,
+                String customerEmail, String customerPhone, String shippingCity, String shippingAddress,
+                String shippingNotes, PaymentMethod paymentMethod, PaymentStatus paymentStatus,
+                String paymentReference, OrderStatus orderStatus, List<OrderStatus> allowedNextStatuses,
+                String currencyCode, String couponCode, BigDecimal discountAmount, BigDecimal subtotalAmount,
+                BigDecimal shippingAmount, BigDecimal taxAmount, BigDecimal totalAmount, int totalItemsCount,
+                List<OrderItemResponse> items, List<OrderStatusHistoryResponse> statusHistory,
+                boolean deleted, Instant deletedAt, Instant createdAt, Instant updatedAt
         ) {
             this(
                     id, trackingCode, orderNumber, customerName, customerEmail, customerPhone,
                     shippingCity, shippingAddress, shippingNotes, paymentMethod, paymentStatus, paymentReference,
                     orderStatus, allowedNextStatuses, currencyCode, couponCode, discountAmount,
                     subtotalAmount, shippingAmount, taxAmount, totalAmount, totalItemsCount,
-                    items, statusHistory, false, null, createdAt, updatedAt
+                    items, statusHistory, deleted, deletedAt, createdAt, updatedAt,
+                    null, null, null, null, null, null, null
+            );
+        }
+
+        public OrderResponse(
+                UUID id, UUID trackingCode, String orderNumber, String customerName,
+                String customerEmail, String customerPhone, String shippingCity, String shippingAddress,
+                String shippingNotes, PaymentMethod paymentMethod, PaymentStatus paymentStatus,
+                String paymentReference, OrderStatus orderStatus, List<OrderStatus> allowedNextStatuses,
+                String currencyCode, String couponCode, BigDecimal discountAmount, BigDecimal subtotalAmount,
+                BigDecimal shippingAmount, BigDecimal taxAmount, BigDecimal totalAmount, int totalItemsCount,
+                List<OrderItemResponse> items, List<OrderStatusHistoryResponse> statusHistory,
+                Instant createdAt, Instant updatedAt
+        ) {
+            this(
+                    id, trackingCode, orderNumber, customerName, customerEmail, customerPhone,
+                    shippingCity, shippingAddress, shippingNotes, paymentMethod, paymentStatus, paymentReference,
+                    orderStatus, allowedNextStatuses, currencyCode, couponCode, discountAmount,
+                    subtotalAmount, shippingAmount, taxAmount, totalAmount, totalItemsCount,
+                    items, statusHistory, false, null, createdAt, updatedAt,
+                    null, null, null, null, null, null, null
             );
         }
     }

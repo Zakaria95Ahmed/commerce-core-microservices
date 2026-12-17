@@ -75,6 +75,13 @@ export interface AdminOrderDto {
   readonly statusHistory: readonly AdminOrderHistoryDto[];
   readonly deleted?: boolean;
   readonly deletedAt?: string | null;
+  readonly shippingZoneCode?: string | null;
+  readonly shippingZoneName?: string | null;
+  readonly carrierCode?: string | null;
+  readonly carrierName?: string | null;
+  readonly carrierTrackingNumber?: string | null;
+  readonly carrierTrackingUrl?: string | null;
+  readonly estimatedDeliveryDays?: string | null;
   readonly createdAt: string;
   readonly updatedAt: string;
 }
@@ -132,6 +139,23 @@ export class AdminOrderApiService {
         status,
         note: note?.trim() || null,
       })
+    );
+  }
+
+  assignShipment(
+    orderId: string,
+    payload: {
+      carrierCode?: string | null;
+      carrierName?: string | null;
+      trackingNumber: string;
+      trackingUrl?: string | null;
+      estimatedDeliveryDays?: string | null;
+      markDispatched: boolean;
+      note?: string | null;
+    }
+  ): Promise<AdminOrderDto> {
+    return firstValueFrom(
+      this.http.patch<AdminOrderDto>(`${API_BASE}/api/v1/admin/orders/${orderId}/shipment`, payload)
     );
   }
 

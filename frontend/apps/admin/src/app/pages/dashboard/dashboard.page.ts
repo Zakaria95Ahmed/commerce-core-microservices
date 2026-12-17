@@ -1,11 +1,12 @@
 import { ChangeDetectionStrategy, Component, OnInit, computed, effect, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { I18nService } from '@frontend/i18n';
+import { ServerExportPanelComponent } from '../../components/server-export-panel.component';
 import { AdminOpsApiService, DashboardSummaryDto } from '../../services/admin-ops-api.service';
 
 @Component({
   selector: 'admin-dashboard-page',
-  imports: [RouterLink],
+  imports: [RouterLink, ServerExportPanelComponent],
   templateUrl: './dashboard.page.html',
   styleUrl: './dashboard.page.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

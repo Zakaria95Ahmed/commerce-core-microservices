@@ -1,9 +1,144 @@
-<section class="space-y-4 text-start">
+<section class="space-y-5 text-start">
+  <!-- Header & Quick Server Export -->
   <div class="flex flex-wrap items-center justify-between gap-3">
-    <h1 class="text-xl font-bold">{{ isAr() ? 'سجل المدفوعات والاسترداد' : 'Payments & Refunds Ledger' }}</h1>
-    <span class="text-xs text-[var(--color-text-muted)] numeric-isolate">{{ transactions().length }}</span>
+    <div class="flex items-center gap-2.5">
+      <h1 class="text-xl font-bold">{{ isAr() ? 'سجل المدفوعات وبوابات الدفع' : 'Payments & Gateways Ledger' }}</h1>
+      <span class="px-2 py-0.5 rounded-full bg-[var(--color-surface)] border border-[var(--color-border)] text-xs font-bold text-[var(--color-text-muted)] numeric-isolate">
+        {{ transactions().length }}
+      </span>
+    </div>
+
+    @if (canExportPayments()) {
+      <div class="flex flex-wrap items-center gap-1.5 text-xs">
+        <span class="text-[var(--color-text-muted)] font-semibold me-1">{{ isAr() ? 'تصدير:' : 'Export:' }}</span>
+        <button type="button" [disabled]="exportingFormat() !== null" class="h-8 px-2.5 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white font-bold cursor-pointer disabled:opacity-50" (click)="onQuickExport('XLSX')">
+          {{ exportingFormat() === 'XLSX' ? '...' : 'XLSX' }}
+        </button>
+        <button type="button" [disabled]="exportingFormat() !== null" class="h-8 px-2.5 rounded-md bg-rose-600 hover:bg-rose-700 text-white font-bold cursor-pointer disabled:opacity-50" (click)="onQuickExport('PDF')">
+          {{ exportingFormat() === 'PDF' ? '...' : 'PDF' }}
+        </button>
+        <button type="button" [disabled]="exportingFormat() !== null" class="h-8 px-2.5 rounded-md bg-blue-600 hover:bg-blue-700 text-white font-bold cursor-pointer disabled:opacity-50" (click)="onQuickExport('DOCX')">
+          {{ exportingFormat() === 'DOCX' ? '...' : 'DOCX' }}
+        </button>
+        <button type="button" [disabled]="exportingFormat() !== null" class="h-8 px-2.5 rounded-md border border-[var(--color-border)] bg-[var(--color-card)] font-bold cursor-pointer disabled:opacity-50" (click)="onQuickExport('CSV')">
+          {{ exportingFormat() === 'CSV' ? '...' : 'CSV' }}
+        </button>
+      </div>
+    }
   </div>
 
+  <!-- Payment Gateways Status & Reconciliation Section -->
+  <article class="p-5 rounded-2xl border border-[var(--color-border)] bg-[var(--color-card)] space-y-4">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h2 class="text-sm font-extrabold text-[var(--color-text)]">
+          {{ isAr() ? 'بوابات الدفع المعتمدة والتسوية التلقائية' : 'Payment Gateways & Reconciliation' }}
+        </h2>
+        <p class="text-xs text-[var(--color-text-muted)]">
+          {{ isAr()
+            ? 'تظل بوابات Paymob وMoyasar معطّلة افتراضيًا لحين حقن مفاتيح البيئة الآمنة؛ مع التحقق الصارم من تواقيع HMAC.'
+            : 'Paymob & Moyasar stay safely disabled until environment credentials are injected; webhooks require strict HMAC verification.' }}
+        </p>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button
+          type="button"
+          class="h-9 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-xs font-bold cursor-pointer"
+          [disabled]="loadingProviders()"
+          (click)="loadProviders()"
+        >
+          {{ isAr() ? 'تحديث الحالة' : 'Refresh' }}
+        </button>
+
+        @if (auth.hasPermission('order:status:update')) {
+          <button
+            type="button"
+            class="h-9 px-4 rounded-lg bg-[#5254e8] hover:bg-[#4648d6] text-white text-xs font-bold cursor-pointer disabled:opacity-50"
+            [disabled]="reconciling()"
+            (click)="onTriggerReconciliation()"
+          >
+            {{ reconciling()
+              ? (isAr() ? 'جاري التسوية...' : 'Reconciling...')
+              : (isAr() ? 'تشغيل التسوية الآن (Reconcile)' : 'Run Reconciliation') }}
+          </button>
+        }
+      </div>
+    </div>
+
+    @if (lastReconcile(); as rec) {
+      <div class="p-3 rounded-xl border border-emerald-500/35 bg-emerald-500/10 text-xs flex flex-wrap items-center justify-between gap-2">
+        <span class="font-bold text-emerald-700 dark:text-emerald-300">
+          {{ isAr()
+            ? 'آخر تسوية: تم فحص ' + rec.checkedCount + ' معاملة معلّقة وتحديث ' + rec.updatedCount + ' معاملة.'
+            : 'Last reconciliation: checked ' + rec.checkedCount + ' pending transaction(s), updated ' + rec.updatedCount + '.' }}
+        </span>
+        <span class="text-[11px] text-[var(--color-text-muted)] numeric-isolate">{{ i18n.formatDate(rec.executedAt) }}</span>
+      </div>
+    }
+
+    @if (loadingProviders()) {
+      <p class="py-4 text-center text-xs text-[var(--color-text-muted)]">{{ i18n.t('common.loading') }}</p>
+    } @else {
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        @for (p of providers(); track p.code) {
+          <div class="p-4 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)]/75 space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <p class="text-xs font-extrabold text-[var(--color-text)] truncate">
+                  {{ isAr() ? p.displayNameAr : p.displayNameEn }}
+                </p>
+                <p class="text-[11px] font-mono text-[var(--color-text-muted)]">{{ p.code }} • {{ p.market }}</p>
+              </div>
+              <span
+                class="px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0"
+                [class.bg-emerald-600/15]="p.enabled"
+                [class.text-emerald-700]="p.enabled"
+                [class.dark:text-emerald-300]="p.enabled"
+                [class.bg-slate-500/15]="!p.enabled"
+                [class.text-slate-600]="!p.enabled"
+                [class.dark:text-slate-300]="!p.enabled"
+              >
+                {{ p.enabled ? (isAr() ? 'مفعّلة' : 'Enabled') : (isAr() ? 'معطّلة' : 'Disabled') }}
+              </span>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-1.5 text-[10px]">
+              <span
+                class="px-2 py-0.5 rounded font-mono font-bold"
+                [class.bg-emerald-500/15]="p.mode === 'LIVE'"
+                [class.text-emerald-700]="p.mode === 'LIVE'"
+                [class.dark:text-emerald-300]="p.mode === 'LIVE'"
+                [class.bg-indigo-500/15]="p.mode === 'SANDBOX'"
+                [class.text-indigo-700]="p.mode === 'SANDBOX'"
+                [class.dark:text-indigo-300]="p.mode === 'SANDBOX'"
+                [class.bg-amber-500/15]="p.mode === 'NOT_CONFIGURED'"
+                [class.text-amber-700]="p.mode === 'NOT_CONFIGURED'"
+                [class.dark:text-amber-300]="p.mode === 'NOT_CONFIGURED'"
+              >
+                {{ p.mode }}
+              </span>
+              <span class="text-[var(--color-text-muted)]">
+                {{ p.configured ? (isAr() ? 'مهيّأة' : 'Configured') : (isAr() ? 'تتطلب مفاتيح البيئة' : 'Needs Env Keys') }}
+              </span>
+            </div>
+
+            @if (p.supportedMethods.length > 0) {
+              <div class="flex flex-wrap gap-1 pt-1 border-t border-[var(--color-border)]">
+                @for (m of p.supportedMethods; track m) {
+                  <span class="px-1.5 py-0.5 rounded bg-[var(--color-card)] border border-[var(--color-border)] text-[10px] font-mono text-[var(--color-text-muted)]">
+                    {{ m }}
+                  </span>
+                }
+              </div>
+            }
+          </div>
+        }
+      </div>
+    }
+  </article>
+
+  <!-- Transactions Filter Bar -->
   <div class="p-4 rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] grid grid-cols-1 md:grid-cols-3 gap-3">
     <div class="md:col-span-2 flex gap-2">
       <input type="search" class="flex-1 min-h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-sm" [placeholder]="isAr() ? 'بحث برقم الطلب أو المرجع البنكي...' : 'Search order # or provider reference...'" [value]="searchQuery()" (input)="searchQuery.set($any($event.target).value)" (keyup.enter)="loadPayments()" />
@@ -19,6 +154,7 @@
     </select>
   </div>
 
+  <!-- Transactions Table -->
   <div class="rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] overflow-x-auto">
     @if (loading()) {
       <p class="p-6 text-center text-sm text-[var(--color-text-muted)]">{{ i18n.t('common.loading') }}</p>

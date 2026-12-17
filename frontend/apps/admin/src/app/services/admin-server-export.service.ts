@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { resolveApiBaseUrl } from '@frontend/platform-http';
 import { firstValueFrom } from 'rxjs';
@@ -50,15 +50,21 @@ export class AdminServerExportService {
     reportType: ServerExportReportType,
     format: ServerExportFormat,
     q = '',
-    forceAsync = false
+    forceAsync = false,
+    locale?: 'ar' | 'en'
   ): Promise<ServerExportJobDto> {
+    const headers = locale ? new HttpHeaders({ 'Accept-Language': locale }) : undefined;
     return firstValueFrom(
-      this.http.post<ServerExportJobDto>(`${API_BASE}/api/v1/admin/reports/exports`, {
-        reportType,
-        format,
-        q: q.trim() || null,
-        forceAsync,
-      })
+      this.http.post<ServerExportJobDto>(
+        `${API_BASE}/api/v1/admin/reports/exports`,
+        {
+          reportType,
+          format,
+          q: q.trim() || null,
+          forceAsync,
+        },
+        headers ? { headers } : undefined
+      )
     );
   }
 

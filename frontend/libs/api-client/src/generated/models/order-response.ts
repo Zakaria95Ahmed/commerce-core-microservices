@@ -5,6 +5,10 @@ import { OrderItemResponse } from '../models/order-item-response';
 import { OrderStatusHistoryResponse } from '../models/order-status-history-response';
 export interface OrderResponse {
   allowedNextStatuses?: Array<'PLACED' | 'PROCESSING' | 'QUALITY_CHECK' | 'DISPATCHED' | 'DELIVERED' | 'CANCELLED' | 'RETURNED'>;
+  carrierCode?: string;
+  carrierName?: string;
+  carrierTrackingNumber?: string;
+  carrierTrackingUrl?: string;
   couponCode?: string;
   createdAt?: string;
   currencyCode?: string;
@@ -14,6 +18,7 @@ export interface OrderResponse {
   deleted?: boolean;
   deletedAt?: string;
   discountAmount?: number;
+  estimatedDeliveryDays?: string;
   id?: string;
   items?: Array<OrderItemResponse>;
   orderNumber?: string;
@@ -25,6 +30,8 @@ export interface OrderResponse {
   shippingAmount?: number;
   shippingCity?: string;
   shippingNotes?: string;
+  shippingZoneCode?: string;
+  shippingZoneName?: string;
   statusHistory?: Array<OrderStatusHistoryResponse>;
   subtotalAmount?: number;
   taxAmount?: number;

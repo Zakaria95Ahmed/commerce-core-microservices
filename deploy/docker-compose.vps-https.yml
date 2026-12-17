@@ -1,0 +1,24 @@
+# Production VPS Overlay: Replaces HTTP Nginx edge-proxy with Caddy 2 Automatic Let's Encrypt HTTPS
+# Usage:
+#   docker compose -f deploy/docker-compose.prod.yml -f deploy/docker-compose.vps-https.yml --env-file deploy/.env up -d --build
+services:
+  edge-proxy:
+    image: caddy:2.8-alpine
+    container_name: ecommerce-edge
+    restart: unless-stopped
+    environment:
+      STORE_DOMAIN: ${STORE_DOMAIN:?STORE_DOMAIN must be set (e.g. shop.example.com)}
+      ADMIN_DOMAIN: ${ADMIN_DOMAIN:?ADMIN_DOMAIN must be set (e.g. admin.example.com)}
+      TLS_EMAIL: ${TLS_EMAIL:?TLS_EMAIL must be set for Let's Encrypt}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  caddy_data:
+  caddy_config:

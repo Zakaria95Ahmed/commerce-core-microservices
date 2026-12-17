@@ -113,7 +113,8 @@ public class OrderService {
             ObjectProvider<CurrentUserPasswordVerifier> passwordVerifierProvider,
             ObjectProvider<OrderHardDeleteHook> hardDeleteHookProvider
     ) {
-        this(orderRepository, catalogPort, pricingConfigPort, couponPort, paymentPort, notificationPort, outboxRepository, passwordVerifierProvider, hardDeleteHookProvider, null);
+        this(orderRepository, catalogPort, pricingConfigPort, couponPort, paymentPort, notificationPort,
+                outboxRepository, passwordVerifierProvider, hardDeleteHookProvider, null);
     }
 
     public OrderService(
@@ -124,7 +125,7 @@ public class OrderService {
             OrderPaymentPort paymentPort,
             OrderNotificationPort notificationPort
     ) {
-        this(orderRepository, catalogPort, pricingConfigPort, couponPort, paymentPort, notificationPort, null, null, null);
+        this(orderRepository, catalogPort, pricingConfigPort, couponPort, paymentPort, notificationPort, null, null, null, null);
     }
 
     @Transactional
@@ -162,14 +163,6 @@ public class OrderService {
 
         String currencyCode = null;
         BigDecimal subtotal = BigDecimal.ZERO;
-        if (shippingQuote != null) {
-            order.applyShippingMetadata(
-                    shippingQuote.zoneCode(),
-                    shippingQuote.zoneName(),
-                    shippingQuote.estimatedDeliveryDays()
-            );
-        }
-
         for (Map.Entry<UUID, Integer> entry : requestedQtyByProduct.entrySet()) {
             OrderableProductSnapshot snap = snapshots.get(entry.getKey());
             if (currencyCode == null) {

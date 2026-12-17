@@ -134,6 +134,44 @@
         },
         "type": "object"
       },
+      "AssignOrderShipmentRequest": {
+        "properties": {
+          "carrierCode": {
+            "maxLength": 40,
+            "minLength": 0,
+            "type": "string"
+          },
+          "carrierName": {
+            "maxLength": 160,
+            "minLength": 0,
+            "type": "string"
+          },
+          "estimatedDeliveryDays": {
+            "maxLength": 40,
+            "minLength": 0,
+            "type": "string"
+          },
+          "markDispatched": {
+            "type": "boolean"
+          },
+          "note": {
+            "maxLength": 500,
+            "minLength": 0,
+            "type": "string"
+          },
+          "trackingNumber": {
+            "maxLength": 120,
+            "minLength": 0,
+            "type": "string"
+          },
+          "trackingUrl": {
+            "maxLength": 500,
+            "minLength": 0,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "AuditLogPageResponse": {
         "properties": {
           "items": {
@@ -1579,6 +1617,18 @@
             },
             "type": "array"
           },
+          "carrierCode": {
+            "type": "string"
+          },
+          "carrierName": {
+            "type": "string"
+          },
+          "carrierTrackingNumber": {
+            "type": "string"
+          },
+          "carrierTrackingUrl": {
+            "type": "string"
+          },
           "couponCode": {
             "type": "string"
           },
@@ -1607,6 +1657,9 @@
           },
           "discountAmount": {
             "type": "number"
+          },
+          "estimatedDeliveryDays": {
+            "type": "string"
           },
           "id": {
             "format": "uuid",
@@ -1663,6 +1716,12 @@
             "type": "string"
           },
           "shippingNotes": {
+            "type": "string"
+          },
+          "shippingZoneCode": {
+            "type": "string"
+          },
+          "shippingZoneName": {
             "type": "string"
           },
           "statusHistory": {
@@ -2701,6 +2760,91 @@
         ],
         "type": "object"
       },
+      "SaveShippingCarrierRequest": {
+        "properties": {
+          "active": {
+            "type": "boolean"
+          },
+          "code": {
+            "maxLength": 40,
+            "minLength": 0,
+            "type": "string"
+          },
+          "contactPhone": {
+            "maxLength": 40,
+            "minLength": 0,
+            "type": "string"
+          },
+          "nameAr": {
+            "maxLength": 120,
+            "minLength": 0,
+            "type": "string"
+          },
+          "nameEn": {
+            "maxLength": 120,
+            "minLength": 0,
+            "type": "string"
+          },
+          "trackingUrlTemplate": {
+            "maxLength": 500,
+            "minLength": 0,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "SaveShippingZoneRequest": {
+        "properties": {
+          "active": {
+            "type": "boolean"
+          },
+          "citiesCsv": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "code": {
+            "maxLength": 40,
+            "minLength": 0,
+            "type": "string"
+          },
+          "estimatedDaysMax": {
+            "format": "int32",
+            "minimum": 1,
+            "type": "integer"
+          },
+          "estimatedDaysMin": {
+            "format": "int32",
+            "minimum": 1,
+            "type": "integer"
+          },
+          "freeShippingThreshold": {
+            "minimum": 0,
+            "type": "number"
+          },
+          "nameAr": {
+            "maxLength": 120,
+            "minLength": 0,
+            "type": "string"
+          },
+          "nameEn": {
+            "maxLength": 120,
+            "minLength": 0,
+            "type": "string"
+          },
+          "shippingFee": {
+            "minimum": 0,
+            "type": "number"
+          },
+          "sortOrder": {
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "shippingFee"
+        ],
+        "type": "object"
+      },
       "SaveSupplierRequest": {
         "properties": {
           "active": {
@@ -2773,6 +2917,130 @@
         "required": [
           "channel"
         ],
+        "type": "object"
+      },
+      "ShippingCarrierResponse": {
+        "properties": {
+          "active": {
+            "type": "boolean"
+          },
+          "code": {
+            "type": "string"
+          },
+          "contactPhone": {
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "nameAr": {
+            "type": "string"
+          },
+          "nameEn": {
+            "type": "string"
+          },
+          "trackingUrlTemplate": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "ShippingQuoteResponse": {
+        "properties": {
+          "baseFee": {
+            "type": "number"
+          },
+          "city": {
+            "type": "string"
+          },
+          "estimatedDeliveryDays": {
+            "type": "string"
+          },
+          "freeShippingApplied": {
+            "type": "boolean"
+          },
+          "freeShippingThreshold": {
+            "type": "number"
+          },
+          "matchedZone": {
+            "type": "boolean"
+          },
+          "shippingFee": {
+            "type": "number"
+          },
+          "zoneCode": {
+            "type": "string"
+          },
+          "zoneName": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "ShippingZoneResponse": {
+        "properties": {
+          "active": {
+            "type": "boolean"
+          },
+          "cities": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "citiesCsv": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "estimatedDaysMax": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "estimatedDaysMin": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "estimatedDeliveryDays": {
+            "type": "string"
+          },
+          "freeShippingThreshold": {
+            "type": "number"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "nameAr": {
+            "type": "string"
+          },
+          "nameEn": {
+            "type": "string"
+          },
+          "shippingFee": {
+            "type": "number"
+          },
+          "sortOrder": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
         "type": "object"
       },
       "SseEmitter": {
@@ -6302,6 +6570,55 @@
         ]
       }
     },
+    "/api/v1/admin/orders/{id}/shipment": {
+      "patch": {
+        "operationId": "assignShipment",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Accept-Language",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssignOrderShipmentRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "order-admin-controller"
+        ]
+      }
+    },
     "/api/v1/admin/orders/{id}/status": {
       "patch": {
         "operationId": "updateStatus",
@@ -6906,6 +7223,290 @@
         },
         "tags": [
           "store-settings-controller"
+        ]
+      }
+    },
+    "/api/v1/admin/shipping/carriers": {
+      "get": {
+        "operationId": "listAdminCarriers",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Accept-Language",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ShippingCarrierResponse"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "shipping-controller"
+        ]
+      },
+      "post": {
+        "operationId": "createCarrier",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Accept-Language",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveShippingCarrierRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShippingCarrierResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "shipping-controller"
+        ]
+      }
+    },
+    "/api/v1/admin/shipping/carriers/{id}": {
+      "delete": {
+        "operationId": "deleteCarrier",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "shipping-controller"
+        ]
+      },
+      "put": {
+        "operationId": "updateCarrier",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Accept-Language",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveShippingCarrierRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShippingCarrierResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "shipping-controller"
+        ]
+      }
+    },
+    "/api/v1/admin/shipping/zones": {
+      "get": {
+        "operationId": "listAdminZones",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Accept-Language",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ShippingZoneResponse"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "shipping-controller"
+        ]
+      },
+      "post": {
+        "operationId": "createZone",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Accept-Language",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveShippingZoneRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShippingZoneResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "shipping-controller"
+        ]
+      }
+    },
+    "/api/v1/admin/shipping/zones/{id}": {
+      "delete": {
+        "operationId": "deleteZone",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "shipping-controller"
+        ]
+      },
+      "put": {
+        "operationId": "updateZone",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Accept-Language",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveShippingZoneRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShippingZoneResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "shipping-controller"
         ]
       }
     },
@@ -8471,6 +9072,86 @@
         },
         "tags": [
           "store-settings-controller"
+        ]
+      }
+    },
+    "/api/v1/shipping/quote": {
+      "get": {
+        "operationId": "quoteShipping",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "city",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "subtotal",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "type": "number"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Accept-Language",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShippingQuoteResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "shipping-controller"
+        ]
+      }
+    },
+    "/api/v1/shipping/zones": {
+      "get": {
+        "operationId": "listPublicZones",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Accept-Language",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ShippingZoneResponse"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "shipping-controller"
         ]
       }
     },

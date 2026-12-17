@@ -1,0 +1,70 @@
+<section class="space-y-4 text-start">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <h1 class="text-xl font-bold">{{ isAr() ? 'سجل المدفوعات والاسترداد' : 'Payments & Refunds Ledger' }}</h1>
+    <span class="text-xs text-[var(--color-text-muted)] numeric-isolate">{{ transactions().length }}</span>
+  </div>
+
+  <div class="p-4 rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] grid grid-cols-1 md:grid-cols-3 gap-3">
+    <div class="md:col-span-2 flex gap-2">
+      <input type="search" class="flex-1 min-h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-sm" [placeholder]="isAr() ? 'بحث برقم الطلب أو المرجع البنكي...' : 'Search order # or provider reference...'" [value]="searchQuery()" (input)="searchQuery.set($any($event.target).value)" (keyup.enter)="loadPayments()" />
+      <button type="button" class="min-h-10 px-4 rounded-lg bg-[var(--color-primary)] text-[var(--color-primary-fg)] text-sm font-semibold cursor-pointer" (click)="loadPayments()">{{ i18n.t('common.confirm') }}</button>
+    </div>
+    <select class="min-h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-sm" [value]="statusFilter()" (change)="statusFilter.set($any($event.target).value); loadPayments()">
+      <option value="">{{ i18n.t('common.viewAll') }}</option>
+      <option value="PAID">PAID</option>
+      <option value="COD_PENDING">COD_PENDING</option>
+      <option value="PENDING">PENDING</option>
+      <option value="REFUNDED">REFUNDED</option>
+      <option value="FAILED">FAILED</option>
+    </select>
+  </div>
+
+  <div class="rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] overflow-x-auto">
+    @if (loading()) {
+      <p class="p-6 text-center text-sm text-[var(--color-text-muted)]">{{ i18n.t('common.loading') }}</p>
+    } @else if (transactions().length === 0) {
+      <p class="p-6 text-center text-sm text-[var(--color-text-muted)]">{{ i18n.t('common.emptyState') }}</p>
+    } @else {
+      <table class="w-full border-collapse text-xs text-start">
+        <thead>
+          <tr class="border-b border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-muted)]">
+            <th class="p-3 text-start">{{ isAr() ? 'المرجع' : 'Reference' }}</th>
+            <th class="p-3 text-start">{{ isAr() ? 'رقم الطلب' : 'Order #' }}</th>
+            <th class="p-3 text-start">{{ isAr() ? 'الوسيلة' : 'Method' }}</th>
+            <th class="p-3 text-start">{{ isAr() ? 'المبلغ' : 'Amount' }}</th>
+            <th class="p-3 text-start">{{ isAr() ? 'الحالة' : 'Status' }}</th>
+            <th class="p-3 text-start">{{ isAr() ? 'التاريخ' : 'Date' }}</th>
+            <th class="p-3 text-end">{{ isAr() ? 'إجراء' : 'Action' }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (tx of transactions(); track tx.id) {
+            <tr class="border-b border-[var(--color-border)] hover:bg-[var(--color-surface)]">
+              <td class="p-3 font-mono font-bold numeric-isolate">{{ tx.providerReference }}</td>
+              <td class="p-3 font-mono numeric-isolate">{{ tx.orderNumber }}</td>
+              <td class="p-3">{{ tx.paymentMethod }}</td>
+              <td class="p-3 font-bold numeric-isolate">{{ i18n.formatMoney(tx.amount, tx.currencyCode) }}</td>
+              <td class="p-3">
+                <span class="px-2 py-0.5 rounded-full font-bold" [class.bg-emerald-600/15]="tx.status === 'PAID'" [class.text-emerald-700]="tx.status === 'PAID'" [class.bg-amber-600/15]="tx.status === 'COD_PENDING' || tx.status === 'PENDING'" [class.text-amber-700]="tx.status === 'COD_PENDING' || tx.status === 'PENDING'" [class.bg-red-600/15]="tx.status === 'REFUNDED' || tx.status === 'FAILED'" [class.text-red-700]="tx.status === 'REFUNDED' || tx.status === 'FAILED'">
+                  {{ tx.status }}
+                </span>
+              </td>
+              <td class="p-3 numeric-isolate">{{ i18n.formatDate(tx.createdAt) }}</td>
+              <td class="p-3 text-end">
+                @if (tx.status === 'PAID' && auth.hasPermission('order:status:update')) {
+                  <button type="button" [disabled]="busyId() === tx.id" class="px-3 py-1 rounded-md bg-red-600 text-white font-bold cursor-pointer disabled:opacity-50" (click)="onRefund(tx)">
+                    {{ isAr() ? 'استرداد' : 'Refund' }}
+                  </button>
+                } @else if (tx.refundReason) {
+                  <span class="text-[var(--color-text-muted)]">{{ tx.refundReason }}</span>
+                } @else {
+                  <span class="text-[var(--color-text-muted)]">—</span>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </div>
+</section>

@@ -1,0 +1,254 @@
+<!-- Dark Navy Page Title Banner (Matching frame_0004.jpg & frame_0008.jpg) -->
+<div class="bg-[var(--color-navy)] text-white pt-8 pb-24">
+  <div class="max-w-7xl mx-auto px-4 space-y-5">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <h1 class="text-2xl sm:text-3xl font-bold">
+        {{
+          onPromoOnly()
+            ? (isAr() ? 'عروض هذا الأسبوع' : 'Promo this week')
+            : (isAr() ? 'المنتجات' : 'Products')
+        }}
+      </h1>
+      <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-xs text-white/75">
+        <a routerLink="/" class="hover:text-white">{{ isAr() ? 'الرئيسية' : 'Home' }}</a>
+        <span>›</span>
+        <span>{{ onPromoOnly() ? (isAr() ? 'العروض' : 'Promotion') : (isAr() ? 'المتجر' : 'Shop') }}</span>
+      </nav>
+    </div>
+
+    <!-- Toolbar inside Dark Banner (Sort + Count + Grid/List Toggle) -->
+    @if (!onPromoOnly()) {
+      <div class="flex flex-wrap items-center justify-between gap-4 pt-2 lg:ps-72 text-xs">
+        <div class="flex items-center gap-3">
+          <label for="shop-sort" class="text-white/80">{{ isAr() ? 'ترتيب حسب:' : 'Sort by:' }}</label>
+          <select
+            id="shop-sort"
+            class="h-9 px-3 rounded-md bg-white text-slate-800 font-medium cursor-pointer"
+            [value]="sortBy()"
+            (change)="sortBy.set($any($event.target).value)"
+          >
+            <option value="default">{{ isAr() ? 'الافتراضي' : 'Featured' }}</option>
+            <option value="priceAsc">{{ isAr() ? 'السعر: من الأقل للأعلى' : 'Price: Low to High' }}</option>
+            <option value="priceDesc">{{ isAr() ? 'السعر: من الأعلى للأقل' : 'Price: High to Low' }}</option>
+          </select>
+          <span class="text-white/75 numeric-isolate">
+            {{ isAr() ? 'من أصل ' + displayedProducts().length + ' منتج' : 'of ' + displayedProducts().length + ' products' }}
+          </span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            class="w-9 h-9 rounded-md flex items-center justify-center cursor-pointer"
+            [class.bg-white]="viewMode() === 'grid'"
+            [class.text-slate-900]="viewMode() === 'grid'"
+            [class.text-white/75]="viewMode() !== 'grid'"
+            (click)="viewMode.set('grid')"
+          >
+            ⊞
+          </button>
+          <button
+            type="button"
+            class="w-9 h-9 rounded-md flex items-center justify-center cursor-pointer"
+            [class.bg-white]="viewMode() === 'list'"
+            [class.text-slate-900]="viewMode() === 'list'"
+            [class.text-white/75]="viewMode() !== 'list'"
+            (click)="viewMode.set('list')"
+          >
+            ☰
+          </button>
+        </div>
+      </div>
+    }
+  </div>
+</div>
+
+<!-- Overlapping Content Section -->
+<section class="max-w-7xl mx-auto px-4 -mt-16 pb-12">
+  <div class="flex flex-col lg:flex-row items-start gap-8">
+    <!-- Floating White Sidebar (Categories + Price Min/Max — Matching frame_0004.jpg) -->
+    @if (!onPromoOnly()) {
+      <aside class="w-full lg:w-64 shrink-0 cz-card p-6 space-y-6 text-start">
+        <div class="space-y-3">
+          <h2 class="text-base font-bold text-[var(--color-text)]">{{ isAr() ? 'الأقسام' : 'Categories' }}</h2>
+          <ul class="space-y-2 text-sm">
+            <li>
+              <button
+                type="button"
+                class="w-full text-start py-1 hover:text-[var(--color-primary)] cursor-pointer"
+                [class.text-[var(--color-primary)]]="selectedCategory() === ''"
+                [class.font-bold]="selectedCategory() === ''"
+                (click)="selectCategory('')"
+              >
+                {{ isAr() ? 'جميع الأقسام' : 'All Categories' }}
+              </button>
+            </li>
+            @for (cat of categories(); track cat.id) {
+              <li>
+                <button
+                  type="button"
+                  class="w-full text-start py-1 hover:text-[var(--color-primary)] cursor-pointer"
+                  [class.text-[var(--color-primary)]]="selectedCategory() === cat.slug"
+                  [class.font-bold]="selectedCategory() === cat.slug"
+                  (click)="selectCategory(cat.slug)"
+                >
+                  {{ cat.name }}
+                </button>
+              </li>
+            }
+          </ul>
+        </div>
+
+        <div class="pt-5 border-t border-[var(--color-border)] space-y-3">
+          <h2 class="text-base font-bold text-[var(--color-text)]">{{ isAr() ? 'السعر' : 'Price' }}</h2>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label for="min-price" class="block text-[11px] text-[var(--color-text-muted)] mb-1">{{ isAr() ? 'الأدنى' : 'Min' }}</label>
+              <input
+                id="min-price"
+                type="number"
+                min="0"
+                class="w-full h-9 px-2.5 rounded border border-[var(--color-border)] bg-[var(--color-surface)] text-xs numeric-isolate"
+                placeholder="0"
+                [value]="minPrice()"
+                (input)="minPrice.set($any($event.target).value)"
+              />
+            </div>
+            <div>
+              <label for="max-price" class="block text-[11px] text-[var(--color-text-muted)] mb-1">{{ isAr() ? 'الأقصى' : 'Max' }}</label>
+              <input
+                id="max-price"
+                type="number"
+                min="0"
+                class="w-full h-9 px-2.5 rounded border border-[var(--color-border)] bg-[var(--color-surface)] text-xs numeric-isolate"
+                placeholder="10000"
+                [value]="maxPrice()"
+                (input)="maxPrice.set($any($event.target).value)"
+              />
+            </div>
+          </div>
+        </div>
+      </aside>
+    }
+
+    <!-- Product Grid / List -->
+    <div class="flex-1 w-full space-y-8" [class.pt-16]="!onPromoOnly()">
+      @if (loading()) {
+        <p class="p-12 text-center text-sm text-[var(--color-text-muted)] cz-card">{{ i18n.t('common.loading') }}</p>
+      } @else if (displayedProducts().length === 0) {
+        <p class="p-12 text-center text-sm text-[var(--color-text-muted)] cz-card">{{ i18n.t('common.emptyState') }}</p>
+      } @else {
+        <div
+          [class.grid]="true"
+          [class.grid-cols-1]="true"
+          [class.sm:grid-cols-2]="viewMode() === 'grid'"
+          [class.xl:grid-cols-3]="viewMode() === 'grid'"
+          [class.gap-6]="true"
+        >
+          @for (product of displayedProducts(); track product.id) {
+            <article
+              class="cz-product-card border border-[var(--color-border)] p-4 flex text-start"
+              [class.flex-col]="viewMode() === 'grid'"
+              [class.justify-between]="viewMode() === 'grid'"
+              [class.items-center]="viewMode() === 'list'"
+              [class.gap-5]="viewMode() === 'list'"
+            >
+              <div [class.w-44]="viewMode() === 'list'" [class.shrink-0]="viewMode() === 'list'">
+                <div class="flex items-center justify-between mb-2">
+                  @if (product.onPromo) {
+                    <span class="px-2 py-0.5 rounded cz-badge-mint text-[11px] font-bold">
+                      {{ isAr() ? 'عرض' : 'Promo' }}
+                    </span>
+                  } @else {
+                    <span></span>
+                  }
+                  <a [routerLink]="['/products', product.slug]" class="w-8 h-8 rounded-full bg-[var(--color-surface-soft)] flex items-center justify-center text-[var(--color-text-muted)] hover:text-[var(--color-primary)]">
+                    ♡
+                  </a>
+                </div>
+
+                <a [routerLink]="['/products', product.slug]" class="h-44 flex items-center justify-center overflow-hidden">
+                  @if (catalogApi.resolveMediaUrl(product.primaryImageUrl); as imgUrl) {
+                    <img [src]="imgUrl" [alt]="product.name" class="max-h-40 w-auto object-contain" />
+                  } @else {
+                    <div class="w-full h-full rounded bg-[var(--color-surface-soft)] flex items-center justify-center text-xs font-mono text-[var(--color-text-muted)]">
+                      {{ product.sku }}
+                    </div>
+                  }
+                </a>
+              </div>
+
+              <div class="flex-1 w-full mt-3 space-y-2">
+                <p class="text-[11px] text-[var(--color-text-muted)]">{{ product.categoryName }}</p>
+                <a [routerLink]="['/products', product.slug]" class="block text-sm font-bold text-[var(--color-text)] hover:text-[var(--color-primary)]">
+                  {{ product.name }}
+                </a>
+                <div class="flex items-baseline gap-2 numeric-isolate">
+                  <span class="text-sm font-bold text-[var(--color-price)]">
+                    {{ config.formatFromBase(product.effectivePrice) }}
+                  </span>
+                  @if (product.onPromo && product.promoPrice !== null) {
+                    <span class="text-xs text-[var(--color-text-muted)] line-through">
+                      {{ config.formatFromBase(product.originalPrice) }}
+                    </span>
+                  }
+                </div>
+
+                <div class="pt-3 space-y-1.5">
+                  <button
+                    type="button"
+                    [disabled]="!product.inStock"
+                    class="w-full h-9 rounded-md cz-btn-coral text-xs font-bold disabled:opacity-50 cursor-pointer"
+                    (click)="addToCart(product)"
+                  >
+                    {{ product.inStock ? (isAr() ? 'أضف إلى السلة' : 'Add to Cart') : (isAr() ? 'نفذت الكمية' : 'Out of Stock') }}
+                  </button>
+                  <a [routerLink]="['/products', product.slug]" class="block text-center text-[11px] text-[var(--color-text-muted)] hover:text-[var(--color-primary)]">
+                    {{ isAr() ? 'معاينة سريعة' : 'Quick view' }}
+                  </a>
+                </div>
+              </div>
+            </article>
+          }
+        </div>
+
+        <!-- Cartzilla Coral Pagination (Matching frame_0004.jpg & frame_0008.jpg) -->
+        <div class="pt-6 border-t border-[var(--color-border)] flex items-center justify-between text-xs">
+          <button
+            type="button"
+            class="px-3 py-1.5 font-semibold text-[var(--color-text-muted)] hover:text-[var(--color-primary)] disabled:opacity-40 cursor-pointer"
+            [disabled]="currentPage() === 0"
+            (click)="goToPage(currentPage() - 1)"
+          >
+            {{ isAr() ? '‹ السابق' : '‹ Prev' }}
+          </button>
+
+          <div class="flex items-center gap-1.5 numeric-isolate">
+            @for (idx of pageNumbers(); track idx) {
+              <button
+                type="button"
+                class="w-8 h-8 rounded-md font-bold cursor-pointer"
+                [class.bg-[var(--color-primary)]]="currentPage() === idx"
+                [class.text-white]="currentPage() === idx"
+                [class.shadow-md]="currentPage() === idx"
+                [class.hover:bg-[var(--color-surface-soft)]]="currentPage() !== idx"
+                (click)="goToPage(idx)"
+              >
+                {{ idx + 1 }}
+              </button>
+            }
+          </div>
+
+          <button
+            type="button"
+            class="px-3 py-1.5 font-semibold text-[var(--color-text-muted)] hover:text-[var(--color-primary)] disabled:opacity-40 cursor-pointer"
+            [disabled]="currentPage() + 1 >= totalPages()"
+            (click)="goToPage(currentPage() + 1)"
+          >
+            {{ isAr() ? 'التالي ›' : 'Next ›' }}
+          </button>
+        </div>
+      }
+    </div>
+  </div>
+</section>

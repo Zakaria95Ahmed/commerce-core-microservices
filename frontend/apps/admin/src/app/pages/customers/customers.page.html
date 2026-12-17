@@ -1,0 +1,769 @@
+<section class="space-y-5 text-start">
+  <!-- CRM Page Header -->
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <h1 class="text-xl sm:text-2xl font-extrabold text-[var(--color-text)]">
+        {{ isAr() ? 'نظام إدارة علاقات العملاء (CRM)' : 'E-Commerce CRM Dashboard' }}
+      </h1>
+      <p class="text-xs text-[var(--color-text-muted)]">
+        {{ isAr()
+          ? 'رؤية شاملة 360° للعملاء، تقسيم RFM التلقائي، سجل التفاعلات، ومهام المتابعة'
+          : '360° customer intelligence, automated RFM segmentation, interaction timeline & follow-up tasks' }}
+      </p>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <button
+        type="button"
+        class="h-10 px-3.5 rounded-lg border border-[var(--color-border)] bg-[var(--color-card)] text-xs font-bold hover:border-[#5254e8] cursor-pointer"
+        (click)="loadOverview()"
+      >
+        ↻ {{ isAr() ? 'تحديث البيانات' : 'Refresh' }}
+      </button>
+      @if (auth.hasPermission('crm:manage')) {
+        <button
+          type="button"
+          class="cz-action-btn h-10 px-4 rounded-lg bg-[#16b57c] hover:bg-[#119c6a] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+          (click)="openAddLeadModal()"
+        >
+          <span>+</span>
+          <span>{{ isAr() ? 'إضافة عميل / Lead' : 'Add Lead' }}</span>
+        </button>
+      }
+    </div>
+  </div>
+
+  <!-- Executive CRM KPI Cards -->
+  @if (overview()?.kpis; as kpi) {
+    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+      <article class="cz-admin-card rounded-2xl p-4 space-y-1.5">
+        <div class="flex items-center justify-between text-xs text-[var(--color-text-muted)]">
+          <span class="font-semibold">{{ isAr() ? 'إجمالي العملاء' : 'Total Customers' }}</span>
+          <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 text-[10px] font-bold numeric-isolate">
+            +{{ kpi.newCustomersLast30Days }} {{ isAr() ? 'آخر 30 يومًا' : '30d' }}
+          </span>
+        </div>
+        <p class="text-2xl font-black text-[var(--color-text)] numeric-isolate">{{ kpi.totalCustomers }}</p>
+        <p class="text-[11px] text-[var(--color-text-muted)]">
+          {{ isAr() ? 'يشمل المسجّلين، المشترين كزوار، والعملاء المحتملين' : 'Includes registered, guest buyers & leads' }}
+        </p>
+      </article>
+
+      <article class="cz-admin-card rounded-2xl p-4 space-y-1.5">
+        <div class="flex items-center justify-between text-xs text-[var(--color-text-muted)]">
+          <span class="font-semibold">{{ isAr() ? 'إجمالي قيمة العملاء (CLV)' : 'Total Lifetime Value' }}</span>
+          <span class="text-emerald-500 font-bold text-xs">CLV</span>
+        </div>
+        <p class="text-2xl font-black text-[#16b57c] numeric-isolate">
+          {{ i18n.formatMoney(kpi.totalLifetimeValue, kpi.currencyCode) }}
+        </p>
+        <p class="text-[11px] text-[var(--color-text-muted)] numeric-isolate">
+          {{ isAr() ? 'متوسط قيمة الطلب (AOV):' : 'Avg. Order Value:' }}
+          <strong class="text-[var(--color-text)]">{{ i18n.formatMoney(kpi.averageOrderValue, kpi.currencyCode) }}</strong>
+        </p>
+      </article>
+
+      <article class="cz-admin-card rounded-2xl p-4 space-y-1.5">
+        <div class="flex items-center justify-between text-xs text-[var(--color-text-muted)]">
+          <span class="font-semibold">{{ isAr() ? 'معدل الشراء المتكرر' : 'Repeat Purchase Rate' }}</span>
+          <span class="px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-500 text-[10px] font-bold numeric-isolate">
+            {{ kpi.repeatCustomers }} {{ isAr() ? 'عميل متكرر' : 'repeat' }}
+          </span>
+        </div>
+        <p class="text-2xl font-black text-[#5254e8] dark:text-sky-300 numeric-isolate">{{ kpi.repeatPurchaseRate }}%</p>
+        <p class="text-[11px] text-[var(--color-text-muted)]">
+          {{ isAr() ? 'نسبة المشترين بأكثر من طلب واحد' : 'Buyers with 2+ orders' }}
+        </p>
+      </article>
+
+      <article class="cz-admin-card rounded-2xl p-4 space-y-1.5">
+        <div class="flex items-center justify-between text-xs text-[var(--color-text-muted)]">
+          <span class="font-semibold">{{ isAr() ? 'مهام المتابعة المفتوحة' : 'Open Follow-up Tasks' }}</span>
+          @if (kpi.overdueTasksCount > 0) {
+            <span class="px-2 py-0.5 rounded-full bg-red-500/15 text-red-600 dark:text-red-300 text-[10px] font-bold numeric-isolate">
+              {{ kpi.overdueTasksCount }} {{ isAr() ? 'متأخرة' : 'overdue' }}
+            </span>
+          }
+        </div>
+        <p class="text-2xl font-black text-[var(--color-text)] numeric-isolate">{{ kpi.openTasksCount }}</p>
+        <button
+          type="button"
+          class="text-[11px] font-bold text-[#5254e8] dark:text-sky-300 hover:underline cursor-pointer"
+          (click)="viewTab.set('tasks')"
+        >
+          {{ isAr() ? 'عرض لوحة المهام ←' : 'View Tasks Board →' }}
+        </button>
+      </article>
+    </div>
+  }
+
+  <!-- RFM Segment Filter Pills -->
+  <div class="flex flex-wrap items-center gap-2">
+    @for (seg of segmentOptions(); track seg.id) {
+      <button
+        type="button"
+        class="h-9 px-3.5 rounded-full border text-xs font-bold inline-flex items-center gap-2 transition-colors cursor-pointer"
+        [class.bg-[#5254e8]]="segmentFilter() === seg.id"
+        [class.border-[#5254e8]]="segmentFilter() === seg.id"
+        [class.text-white]="segmentFilter() === seg.id"
+        [class.bg-[var(--color-card)]]="segmentFilter() !== seg.id"
+        [class.border-[var(--color-border)]]="segmentFilter() !== seg.id"
+        [class.text-[var(--color-text)]]="segmentFilter() !== seg.id"
+        (click)="segmentFilter.set(seg.id); viewTab() === 'tasks' && viewTab.set('table')"
+      >
+        <span>{{ seg.label }}</span>
+        <span
+          class="px-1.5 py-0.5 rounded-full text-[10px] numeric-isolate"
+          [class.bg-white/20]="segmentFilter() === seg.id"
+          [class.bg-[var(--color-surface)]]="segmentFilter() !== seg.id"
+        >
+          {{ seg.count }}
+        </span>
+      </button>
+    }
+  </div>
+
+  <!-- Unified Executive Toolbar -->
+  <div class="cz-admin-card rounded-xl p-3.5 flex flex-wrap items-center gap-2.5">
+    <div class="flex flex-wrap items-center gap-2 flex-1 min-w-64">
+      <div class="relative flex-1 min-w-52">
+        <span class="pointer-events-none absolute inset-y-0 start-3 flex items-center text-[var(--color-text-muted)]" aria-hidden="true">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+        </span>
+        <input
+          type="search"
+          class="w-full h-10 ps-9 pe-3.5 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-xs text-start focus:outline-none focus:border-[#5254e8]"
+          [placeholder]="isAr() ? 'ابحث باسم العميل، البريد، الهاتف، المدينة، أو الوسم...' : 'Search by name, email, phone, city, or tag...'"
+          [value]="searchQuery()"
+          (input)="searchQuery.set($any($event.target).value)"
+        />
+      </div>
+
+      <select
+        aria-label="Sort"
+        class="h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-xs font-semibold cursor-pointer"
+        [value]="sortMode()"
+        (change)="sortMode.set($any($event.target).value)"
+      >
+        <option value="clvDesc">{{ isAr() ? 'الفرز: الأعلى إنفاقًا (CLV)' : 'Sort: Highest CLV' }}</option>
+        <option value="ordersDesc">{{ isAr() ? 'الفرز: الأكثر طلبًا' : 'Sort: Most Orders' }}</option>
+        <option value="healthDesc">{{ isAr() ? 'الفرز: أعلى درجة ولاء' : 'Sort: Health Score' }}</option>
+        <option value="recentOrder">{{ isAr() ? 'الفرز: أحدث طلب' : 'Sort: Most Recent Order' }}</option>
+        <option value="inactiveDesc">{{ isAr() ? 'الفرز: الأطول غيابًا (At-Risk)' : 'Sort: Longest Inactive' }}</option>
+        <option value="nameAsc">{{ isAr() ? 'الفرز: الاسم (أ ← ي)' : 'Sort: Name (A–Z)' }}</option>
+      </select>
+    </div>
+
+    <!-- 4 Export Buttons + View Switcher -->
+    <div class="flex flex-wrap items-center gap-2">
+      <div class="flex items-center gap-1.5">
+        <button type="button" class="cz-action-btn h-10 px-3 rounded-lg bg-[#168a52] hover:bg-[#127344] text-white text-xs font-bold cursor-pointer" (click)="exportXlsx()">XLSX</button>
+        <button type="button" class="cz-action-btn h-10 px-3 rounded-lg bg-[#f3902c] hover:bg-[#dc7c1b] text-white text-xs font-bold cursor-pointer" (click)="exportCsv()">CSV</button>
+        <button type="button" class="cz-action-btn h-10 px-3 rounded-lg bg-[#e93d5d] hover:bg-[#d12c4b] text-white text-xs font-bold cursor-pointer" (click)="exportPdf()">PDF</button>
+        <button type="button" class="cz-action-btn h-10 px-3 rounded-lg bg-[#2d6cdf] hover:bg-[#1f59c5] text-white text-xs font-bold cursor-pointer" (click)="exportDocx()">DOCX</button>
+      </div>
+
+      <div class="inline-flex p-1 rounded-lg bg-[var(--color-surface)] border border-[var(--color-border)] text-xs font-bold">
+        <button
+          type="button"
+          class="h-8 px-3 rounded-md cursor-pointer"
+          [class.bg-[#5254e8]]="viewTab() === 'table'"
+          [class.text-white]="viewTab() === 'table'"
+          (click)="viewTab.set('table')"
+        >
+          {{ isAr() ? 'جدول' : 'Table' }}
+        </button>
+        <button
+          type="button"
+          class="h-8 px-3 rounded-md cursor-pointer"
+          [class.bg-[#5254e8]]="viewTab() === 'cards'"
+          [class.text-white]="viewTab() === 'cards'"
+          (click)="viewTab.set('cards')"
+        >
+          {{ isAr() ? 'بطاقات' : 'Cards' }}
+        </button>
+        <button
+          type="button"
+          class="h-8 px-3 rounded-md cursor-pointer inline-flex items-center gap-1"
+          [class.bg-[#5254e8]]="viewTab() === 'tasks'"
+          [class.text-white]="viewTab() === 'tasks'"
+          (click)="viewTab.set('tasks')"
+        >
+          <span>{{ isAr() ? 'المهام' : 'Tasks' }}</span>
+          <span class="px-1.5 rounded-full text-[10px] numeric-isolate bg-black/15">{{ upcomingTasks().length }}</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main CRM Content Area -->
+  @if (loading()) {
+    <p class="p-10 text-center text-sm text-[var(--color-text-muted)] cz-admin-card rounded-xl">{{ i18n.t('common.loading') }}</p>
+  } @else if (viewTab() === 'tasks') {
+    <!-- Upcoming Follow-up Tasks Board -->
+    <div class="cz-admin-card rounded-xl p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-base font-extrabold">{{ isAr() ? 'مهام المتابعة المفتوحة' : 'Open Follow-up Tasks' }}</h2>
+        <span class="text-xs text-[var(--color-text-muted)] numeric-isolate">{{ upcomingTasks().length }}</span>
+      </div>
+
+      @if (upcomingTasks().length === 0) {
+        <p class="p-8 text-center text-sm text-[var(--color-text-muted)]">
+          {{ isAr() ? 'لا توجد مهام متابعة مفتوحة حاليًا — يمكنك إضافة مهمة من داخل ملف أي عميل 360°.' : 'No open follow-up tasks — open any customer 360° profile to create one.' }}
+        </p>
+      } @else {
+        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5">
+          @for (t of upcomingTasks(); track t.id) {
+            <article class="p-4 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)]/70 flex flex-col justify-between gap-3">
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold" [class]="priorityBadgeClass(t.priority)">{{ t.priority }}</span>
+                  @if (t.dueDate) {
+                    <span class="text-[11px] font-mono numeric-isolate" [class.text-red-500]="t.overdue" [class.font-bold]="t.overdue">
+                      {{ t.dueDate }} {{ t.overdue ? (isAr() ? '(متأخرة)' : '(Overdue)') : '' }}
+                    </span>
+                  }
+                </div>
+                <h3 class="text-sm font-bold text-[var(--color-text)]">{{ t.title }}</h3>
+                @if (t.description) {
+                  <p class="text-xs text-[var(--color-text-muted)] line-clamp-2">{{ t.description }}</p>
+                }
+                <button type="button" class="text-[11px] font-mono text-[#5254e8] dark:text-sky-300 hover:underline cursor-pointer" (click)="openCustomer360(t.customerEmail, 'tasks')">
+                  {{ t.customerEmail }} ↗
+                </button>
+              </div>
+              <div class="flex items-center justify-end gap-2 pt-2 border-t border-[var(--color-border)]">
+                <button type="button" class="h-8 px-3 rounded-lg bg-[#16b57c] hover:bg-[#119c6a] text-white text-xs font-bold cursor-pointer" (click)="updateTaskStatus(t, 'DONE')">
+                  ✓ {{ isAr() ? 'إنجاز' : 'Mark Done' }}
+                </button>
+                <button type="button" class="h-8 px-3 rounded-lg bg-[#0284c7] text-white text-xs font-bold cursor-pointer" (click)="openCustomer360(t.customerEmail, 'tasks')">
+                  {{ isAr() ? 'ملف 360°' : '360°' }}
+                </button>
+              </div>
+            </article>
+          }
+        </div>
+      }
+    </div>
+  } @else if (filteredCustomers().length === 0) {
+    <p class="p-10 text-center text-sm text-[var(--color-text-muted)] cz-admin-card rounded-xl">{{ i18n.t('common.emptyState') }}</p>
+  } @else if (viewTab() === 'cards') {
+    <!-- Cards Grid View -->
+    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+      @for (c of filteredCustomers(); track c.email) {
+        <article class="cz-admin-card rounded-2xl p-5 flex flex-col justify-between gap-4 hover:shadow-md transition-shadow">
+          <div class="space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <h2 class="text-sm font-extrabold text-[var(--color-text)] truncate">{{ c.fullName }}</h2>
+                <p class="text-[11px] font-mono text-[var(--color-text-muted)] truncate numeric-isolate">{{ c.email }}</p>
+                @if (c.phone || c.city) {
+                  <p class="text-[11px] text-[var(--color-text-muted)] mt-0.5 numeric-isolate">{{ c.phone || '—' }} · {{ c.city || '—' }}</p>
+                }
+              </div>
+              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold shrink-0" [class]="segmentBadgeClass(c.rfmSegment)">
+                {{ segmentLabel(c.rfmSegment) }}
+              </span>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 text-center p-2.5 rounded-xl bg-[var(--color-surface)] border border-[var(--color-border)] text-xs numeric-isolate">
+              <div>
+                <p class="text-[10px] text-[var(--color-text-muted)]">{{ isAr() ? 'الطلبات' : 'Orders' }}</p>
+                <p class="font-extrabold">{{ c.ordersCount }}</p>
+              </div>
+              <div>
+                <p class="text-[10px] text-[var(--color-text-muted)]">CLV</p>
+                <p class="font-extrabold text-[#16b57c]">{{ i18n.formatMoney(c.totalSpent, c.currencyCode) }}</p>
+              </div>
+              <div>
+                <p class="text-[10px] text-[var(--color-text-muted)]">{{ isAr() ? 'الولاء' : 'Health' }}</p>
+                <p class="font-extrabold">{{ c.healthScore }}%</p>
+              </div>
+            </div>
+
+            @if (c.tags.length > 0) {
+              <div class="flex flex-wrap gap-1.5">
+                @for (tag of c.tags; track tag) {
+                  <span class="px-2 py-0.5 rounded-md bg-[var(--color-surface)] border border-[var(--color-border)] text-[10px] font-semibold">{{ tag }}</span>
+                }
+              </div>
+            }
+          </div>
+
+          <div class="flex items-center gap-2 pt-3 border-t border-[var(--color-border)]">
+            <button type="button" class="cz-action-btn flex-1 h-9 px-3 rounded-lg bg-[#0284c7] hover:bg-[#0369a1] text-white text-xs font-bold cursor-pointer" (click)="openCustomer360(c.email, 'overview')">
+              {{ isAr() ? 'ملف العميل 360°' : '360° Profile' }}
+            </button>
+            <button type="button" class="cz-action-btn h-9 px-3 rounded-lg cz-btn-indigo text-xs font-bold cursor-pointer" (click)="openCustomer360(c.email, 'timeline')">
+              {{ isAr() ? 'ملاحظة' : 'Note' }}
+            </button>
+          </div>
+        </article>
+      }
+    </div>
+  } @else {
+    <!-- Details Table View -->
+    <div class="cz-admin-card rounded-xl overflow-x-auto">
+      <table class="w-full border-collapse text-xs text-start">
+        <thead>
+          <tr class="border-b border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-muted)] font-bold">
+            <th class="py-3.5 px-4 text-start">{{ isAr() ? 'العميل' : 'Customer' }}</th>
+            <th class="py-3.5 px-4 text-start">{{ isAr() ? 'التواصل والمدينة' : 'Contact & City' }}</th>
+            <th class="py-3.5 px-4 text-center">{{ isAr() ? 'الشريحة (RFM)' : 'Segment' }}</th>
+            <th class="py-3.5 px-4 text-center">{{ isAr() ? 'الطلبات' : 'Orders' }}</th>
+            <th class="py-3.5 px-4 text-start">{{ isAr() ? 'قيمة العميل (CLV)' : 'Lifetime Value' }}</th>
+            <th class="py-3.5 px-4 text-center">{{ isAr() ? 'درجة الولاء' : 'Health' }}</th>
+            <th class="py-3.5 px-4 text-start">{{ isAr() ? 'الوسوم والمتابعة' : 'Tags & Follow-up' }}</th>
+            <th class="py-3.5 px-4 text-end">{{ isAr() ? 'إجراءات' : 'Actions' }}</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-[var(--color-border)]">
+          @for (c of filteredCustomers(); track c.email) {
+            <tr class="hover:bg-[var(--color-surface)]/70 transition-colors">
+              <td class="py-3 px-4">
+                <div class="flex items-center gap-2.5">
+                  <span class="w-9 h-9 rounded-full bg-[#5254e8]/15 text-[#5254e8] dark:text-sky-300 font-black text-xs flex items-center justify-center shrink-0">
+                    {{ c.fullName.slice(0, 2).toUpperCase() }}
+                  </span>
+                  <div class="min-w-0">
+                    <p class="font-bold text-[var(--color-text)] truncate max-w-44">{{ c.fullName }}</p>
+                    <p class="text-[10px] text-[var(--color-text-muted)]">
+                      {{ c.registeredAccount ? (isAr() ? 'حساب مسجّل' : 'Registered') : (c.ordersCount > 0 ? (isAr() ? 'شراء كزائر' : 'Guest Buyer') : (isAr() ? 'عميل محتمل' : 'CRM Lead')) }}
+                    </p>
+                  </div>
+                </div>
+              </td>
+
+              <td class="py-3 px-4">
+                <p class="font-mono text-[11px] numeric-isolate">{{ c.email }}</p>
+                <p class="text-[11px] text-[var(--color-text-muted)] numeric-isolate">{{ c.phone || '—' }} · {{ c.city || '—' }}</p>
+              </td>
+
+              <td class="py-3 px-4 text-center">
+                <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold" [class]="segmentBadgeClass(c.rfmSegment)">
+                  {{ segmentLabel(c.rfmSegment) }}
+                </span>
+              </td>
+
+              <td class="py-3 px-4 text-center numeric-isolate">
+                <span class="inline-flex items-center justify-center min-w-8 px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-500 font-bold">
+                  {{ c.ordersCount }}
+                </span>
+              </td>
+
+              <td class="py-3 px-4 numeric-isolate">
+                <p class="font-extrabold text-[var(--color-text)]">{{ i18n.formatMoney(c.totalSpent, c.currencyCode) }}</p>
+                <p class="text-[10px] text-[var(--color-text-muted)]">AOV: {{ i18n.formatMoney(c.averageOrderValue, c.currencyCode) }}</p>
+              </td>
+
+              <td class="py-3 px-4 text-center numeric-isolate">
+                <div class="w-16 mx-auto space-y-1">
+                  <div class="h-1.5 rounded-full bg-[var(--color-border)] overflow-hidden">
+                    <div
+                      class="h-full rounded-full"
+                      [style.width.%]="c.healthScore"
+                      [class.bg-emerald-500]="c.healthScore >= 70"
+                      [class.bg-amber-500]="c.healthScore >= 40 && c.healthScore < 70"
+                      [class.bg-red-500]="c.healthScore < 40"
+                    ></div>
+                  </div>
+                  <p class="text-[10px] font-bold">{{ c.healthScore }}%</p>
+                </div>
+              </td>
+
+              <td class="py-3 px-4">
+                <div class="flex flex-wrap items-center gap-1 max-w-44">
+                  @for (tag of c.tags.slice(0, 2); track tag) {
+                    <span class="px-2 py-0.5 rounded bg-[var(--color-surface)] border border-[var(--color-border)] text-[10px] font-semibold">{{ tag }}</span>
+                  }
+                  @if (c.openTasksCount > 0) {
+                    <span class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-600 text-[10px] font-bold numeric-isolate">{{ c.openTasksCount }} {{ isAr() ? 'مهمة' : 'tasks' }}</span>
+                  }
+                  @if (c.openTicketsCount > 0) {
+                    <span class="px-2 py-0.5 rounded bg-red-500/15 text-red-600 text-[10px] font-bold numeric-isolate">{{ c.openTicketsCount }} {{ isAr() ? 'تذكرة' : 'tickets' }}</span>
+                  }
+                </div>
+              </td>
+
+              <td class="py-3 px-4 text-end">
+                <div class="inline-flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    class="cz-action-btn h-8 px-3 rounded-lg bg-[#0284c7] hover:bg-[#0369a1] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                    (click)="openCustomer360(c.email, 'overview')"
+                  >
+                    <span>{{ isAr() ? 'ملف 360°' : '360° View' }}</span>
+                  </button>
+                  <button
+                    type="button"
+                    class="cz-action-btn h-8 px-2.5 rounded-lg cz-btn-indigo text-xs font-bold cursor-pointer"
+                    [title]="isAr() ? 'تسجيل تفاعل / ملاحظة' : 'Log interaction'"
+                    (click)="openCustomer360(c.email, 'timeline')"
+                  >
+                    + {{ isAr() ? 'تفاعل' : 'Log' }}
+                  </button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+  <!-- Customer 360° Deep-Dive Modal -->
+  @if (detail360(); as d) {
+    <div class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4" role="dialog" aria-modal="true" (click)="closeCustomer360()">
+      <div class="w-full max-w-4xl max-h-[92dvh] overflow-y-auto rounded-2xl border border-[var(--color-border)] bg-[var(--color-card)] shadow-2xl text-start" (click)="$event.stopPropagation()">
+        <!-- Sticky 360 Header -->
+        <div class="sticky top-0 z-10 bg-[var(--color-card)] border-b border-[var(--color-border)] px-6 py-4 flex flex-wrap items-start justify-between gap-4">
+          <div class="flex items-center gap-3.5 min-w-0">
+            <div class="w-12 h-12 rounded-2xl bg-[#5254e8]/15 text-[#5254e8] dark:text-sky-300 font-black text-base flex items-center justify-center shrink-0">
+              {{ d.summary.fullName.slice(0, 2).toUpperCase() }}
+            </div>
+            <div class="min-w-0 space-y-0.5">
+              <div class="flex flex-wrap items-center gap-2">
+                <h2 class="text-base sm:text-lg font-extrabold text-[var(--color-text)] truncate">{{ d.summary.fullName }}</h2>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold" [class]="segmentBadgeClass(d.summary.rfmSegment)">
+                  {{ segmentLabel(d.summary.rfmSegment) }}
+                </span>
+              </div>
+              <p class="text-xs font-mono text-[var(--color-text-muted)] numeric-isolate">
+                {{ d.summary.email }} @if (d.summary.phone) { · {{ d.summary.phone }} } @if (d.summary.city) { · {{ d.summary.city }} }
+              </p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2">
+            @if (whatsappLink(d.summary.phone); as wa) {
+              <a [href]="wa" target="_blank" rel="noopener noreferrer" class="h-8 px-3 rounded-lg bg-[#16b57c] text-white text-xs font-bold inline-flex items-center">
+                WhatsApp ↗
+              </a>
+            }
+            <a [href]="'mailto:' + d.summary.email" class="h-8 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-xs font-bold inline-flex items-center">
+              Email
+            </a>
+            <button type="button" class="w-8 h-8 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] flex items-center justify-center cursor-pointer" (click)="closeCustomer360()">✕</button>
+          </div>
+        </div>
+
+        <!-- 360 KPI Strip -->
+        <div class="px-6 pt-5 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs numeric-isolate">
+          <div class="p-3 rounded-xl bg-[var(--color-surface)] border border-[var(--color-border)]">
+            <p class="text-[10px] text-[var(--color-text-muted)]">{{ isAr() ? 'إجمالي الإنفاق (CLV)' : 'Lifetime Value' }}</p>
+            <p class="text-base font-extrabold text-[#16b57c] mt-0.5">{{ i18n.formatMoney(d.summary.totalSpent, d.summary.currencyCode) }}</p>
+          </div>
+          <div class="p-3 rounded-xl bg-[var(--color-surface)] border border-[var(--color-border)]">
+            <p class="text-[10px] text-[var(--color-text-muted)]">{{ isAr() ? 'الطلبات / AOV' : 'Orders / AOV' }}</p>
+            <p class="text-base font-extrabold mt-0.5">{{ d.summary.ordersCount }} · {{ i18n.formatMoney(d.summary.averageOrderValue, d.summary.currencyCode) }}</p>
+          </div>
+          <div class="p-3 rounded-xl bg-[var(--color-surface)] border border-[var(--color-border)]">
+            <p class="text-[10px] text-[var(--color-text-muted)]">{{ isAr() ? 'درجة الولاء' : 'Health Score' }}</p>
+            <p class="text-base font-extrabold mt-0.5">{{ d.summary.healthScore }} / 100</p>
+          </div>
+          <div class="p-3 rounded-xl bg-[var(--color-surface)] border border-[var(--color-border)]">
+            <p class="text-[10px] text-[var(--color-text-muted)]">{{ isAr() ? 'آخر طلب' : 'Last Order' }}</p>
+            <p class="text-sm font-bold mt-1">{{ d.summary.lastOrderAt ? i18n.formatDate(d.summary.lastOrderAt) : (isAr() ? 'لا يوجد' : 'None') }}</p>
+          </div>
+        </div>
+
+        <!-- 360 Internal Tabs -->
+        <div class="px-6 pt-4">
+          <div class="flex flex-wrap gap-1.5 border-b border-[var(--color-border)] pb-3 text-xs font-bold">
+            <button type="button" class="h-9 px-4 rounded-lg cursor-pointer" [class.bg-[#5254e8]]="profileTab() === 'overview'" [class.text-white]="profileTab() === 'overview'" [class.bg-[var(--color-surface)]]="profileTab() !== 'overview'" (click)="profileTab.set('overview')">
+              {{ isAr() ? 'الوسوم والملف والعناوين' : 'Profile, Tags & Addresses' }}
+            </button>
+            <button type="button" class="h-9 px-4 rounded-lg cursor-pointer" [class.bg-[#5254e8]]="profileTab() === 'timeline'" [class.text-white]="profileTab() === 'timeline'" [class.bg-[var(--color-surface)]]="profileTab() !== 'timeline'" (click)="profileTab.set('timeline')">
+              {{ isAr() ? 'سجل التفاعلات' : 'Timeline' }} ({{ d.interactions.length }})
+            </button>
+            <button type="button" class="h-9 px-4 rounded-lg cursor-pointer" [class.bg-[#5254e8]]="profileTab() === 'tasks'" [class.text-white]="profileTab() === 'tasks'" [class.bg-[var(--color-surface)]]="profileTab() !== 'tasks'" (click)="profileTab.set('tasks')">
+              {{ isAr() ? 'مهام المتابعة' : 'Follow-up Tasks' }} ({{ d.tasks.length }})
+            </button>
+            <button type="button" class="h-9 px-4 rounded-lg cursor-pointer" [class.bg-[#5254e8]]="profileTab() === 'orders'" [class.text-white]="profileTab() === 'orders'" [class.bg-[var(--color-surface)]]="profileTab() !== 'orders'" (click)="profileTab.set('orders')">
+              {{ isAr() ? 'الطلبات والدعم' : 'Orders & Tickets' }} ({{ d.orders.length + d.tickets.length }})
+            </button>
+          </div>
+        </div>
+
+        <!-- 360 Tab Content -->
+        <div class="p-6 space-y-5 text-xs">
+          @switch (profileTab()) {
+            @case ('overview') {
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="space-y-1">
+                  <label class="block font-bold">{{ isAr() ? 'الاسم الكامل' : 'Full Name' }}</label>
+                  <input type="text" class="w-full h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)]" [value]="editFullName()" (input)="editFullName.set($any($event.target).value)" />
+                </div>
+                <div class="space-y-1">
+                  <label class="block font-bold">{{ isAr() ? 'رقم الهاتف' : 'Phone' }}</label>
+                  <input type="tel" dir="ltr" class="w-full h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] numeric-isolate" [value]="editPhone()" (input)="editPhone.set($any($event.target).value)" />
+                </div>
+                <div class="space-y-1">
+                  <label class="block font-bold">{{ isAr() ? 'المدينة' : 'City' }}</label>
+                  <input type="text" class="w-full h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)]" [value]="editCity()" (input)="editCity.set($any($event.target).value)" />
+                </div>
+                <div class="space-y-1">
+                  <label class="block font-bold">{{ isAr() ? 'مرحلة العميل (RFM / يدوي)' : 'Lifecycle Stage' }}</label>
+                  <select class="w-full h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] font-semibold" [value]="editLifecycle()" (change)="editLifecycle.set($any($event.target).value)">
+                    <option value="AUTO">{{ isAr() ? 'تلقائي حسب خوارزمية RFM' : 'Auto (RFM Algorithm)' }}</option>
+                    <option value="VIP">{{ isAr() ? 'كبار العملاء (VIP)' : 'VIP' }}</option>
+                    <option value="LOYAL">{{ isAr() ? 'عميل دائم' : 'Loyal' }}</option>
+                    <option value="NEW">{{ isAr() ? 'عميل جديد' : 'New' }}</option>
+                    <option value="REGULAR">{{ isAr() ? 'منتظم' : 'Regular' }}</option>
+                    <option value="AT_RISK">{{ isAr() ? 'معرّض للفقد' : 'At-Risk' }}</option>
+                    <option value="WINBACK">{{ isAr() ? 'حملة استعادة' : 'Win-back' }}</option>
+                    <option value="LEAD">{{ isAr() ? 'عميل محتمل (Lead)' : 'Lead' }}</option>
+                  </select>
+                </div>
+                <div class="space-y-1">
+                  <label class="block font-bold">{{ isAr() ? 'مصدر الاكتساب' : 'Acquisition Source' }}</label>
+                  <select class="w-full h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] font-semibold" [value]="editSource()" (change)="editSource.set($any($event.target).value)">
+                    <option value="STOREFRONT">{{ isAr() ? 'المتجر الإلكتروني' : 'Storefront' }}</option>
+                    <option value="WHATSAPP">{{ isAr() ? 'واتساب' : 'WhatsApp' }}</option>
+                    <option value="SOCIAL">{{ isAr() ? 'منصات التواصل' : 'Social Media' }}</option>
+                    <option value="REFERRAL">{{ isAr() ? 'توصية عميل' : 'Referral' }}</option>
+                    <option value="PHONE">{{ isAr() ? 'اتصال هاتفي' : 'Phone Sales' }}</option>
+                  </select>
+                </div>
+                <div class="space-y-1">
+                  <label class="block font-bold">{{ isAr() ? 'مسؤول الحساب' : 'Account Owner' }}</label>
+                  <input type="text" class="w-full h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)]" [placeholder]="isAr() ? 'اسم الموظف المسؤول' : 'Assigned staff'" [value]="editOwner()" (input)="editOwner.set($any($event.target).value)" />
+                </div>
+              </div>
+
+              <!-- Tags Editor -->
+              <div class="space-y-2 pt-2">
+                <label class="block font-bold">{{ isAr() ? 'وسوم العميل (CRM Tags)' : 'Customer Tags' }}</label>
+                <div class="flex flex-wrap gap-1.5">
+                  @for (tag of editTags(); track tag) {
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#5254e8]/15 text-[#5254e8] dark:text-sky-300 font-bold">
+                      <span>{{ tag }}</span>
+                      <button type="button" class="hover:text-red-500 cursor-pointer" (click)="removeTag(tag)">✕</button>
+                    </span>
+                  }
+                </div>
+                <div class="flex gap-2">
+                  <input type="text" class="flex-1 h-9 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)]" [placeholder]="isAr() ? 'أضف وسمًا مخصصًا واضغط إضافة...' : 'Type custom tag...'" [value]="newTagInput()" (input)="newTagInput.set($any($event.target).value)" (keyup.enter)="addTag(newTagInput())" />
+                  <button type="button" class="h-9 px-4 rounded-lg bg-[#2563eb] text-white font-bold cursor-pointer" (click)="addTag(newTagInput())">{{ isAr() ? 'إضافة وسم' : 'Add Tag' }}</button>
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5 pt-1">
+                  <span class="text-[11px] text-[var(--color-text-muted)]">{{ isAr() ? 'وسوم جاهزة:' : 'Quick tags:' }}</span>
+                  @for (pt of presetTags; track pt) {
+                    <button type="button" class="px-2 py-0.5 rounded-md border border-[var(--color-border)] bg-[var(--color-surface)] hover:border-[#5254e8] text-[11px] cursor-pointer" (click)="addTag(pt)">+ {{ pt }}</button>
+                  }
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[var(--color-border)]">
+                <label class="inline-flex items-center gap-2 font-semibold cursor-pointer">
+                  <input type="checkbox" [checked]="editMarketingOptIn()" (change)="editMarketingOptIn.set($any($event.target).checked)" />
+                  <span>{{ isAr() ? 'موافق على رسائل العروض والتسويق' : 'Subscribed to marketing & offers' }}</span>
+                </label>
+
+                <button type="button" [disabled]="savingProfile()" class="h-10 px-6 rounded-lg bg-[#16b57c] hover:bg-[#119c6a] text-white font-bold cursor-pointer disabled:opacity-50" (click)="saveCustomerMetadata()">
+                  {{ savingProfile() ? i18n.t('common.loading') : (isAr() ? 'حفظ بيانات CRM' : 'Save CRM Profile') }}
+                </button>
+              </div>
+
+              @if (d.addresses.length > 0) {
+                <div class="pt-4 border-t border-[var(--color-border)] space-y-2">
+                  <p class="font-bold">{{ isAr() ? 'عناوين الشحن المسجلة' : 'Saved Shipping Addresses' }}</p>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    @for (addr of d.addresses; track addr.id) {
+                      <div class="p-3 rounded-xl bg-[var(--color-surface)] border border-[var(--color-border)] space-y-0.5">
+                        <p class="font-bold">{{ addr.label }} — {{ addr.recipientName }}</p>
+                        <p class="text-[var(--color-text-muted)]">{{ addr.city }} — {{ addr.streetAddress }}</p>
+                        <p class="numeric-isolate">{{ addr.phone }}</p>
+                      </div>
+                    }
+                  </div>
+                </div>
+              }
+            }
+
+            @case ('timeline') {
+              <div class="p-4 rounded-xl bg-[var(--color-surface)] border border-[var(--color-border)] space-y-3">
+                <p class="font-bold">{{ isAr() ? 'تسجيل تفاعل أو ملاحظة جديدة' : 'Log New Interaction / Note' }}</p>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                  <select class="h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-card)] font-semibold" [value]="noteChannel()" (change)="noteChannel.set($any($event.target).value)">
+                    <option value="CALL">{{ isAr() ? 'مكالمة هاتفية' : 'Phone Call' }}</option>
+                    <option value="WHATSAPP">{{ isAr() ? 'محادثة واتساب' : 'WhatsApp' }}</option>
+                    <option value="EMAIL">{{ isAr() ? 'بريد إلكتروني' : 'Email' }}</option>
+                    <option value="MEETING">{{ isAr() ? 'اجتماع' : 'Meeting' }}</option>
+                    <option value="RETENTION">{{ isAr() ? 'عرض استبقاء' : 'Retention Offer' }}</option>
+                    <option value="NOTE">{{ isAr() ? 'ملاحظة داخلية' : 'Internal Note' }}</option>
+                  </select>
+                  <input type="text" class="sm:col-span-2 h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-card)]" [placeholder]="isAr() ? 'ملخص التفاعل *' : 'Interaction summary *'" [value]="noteSummary()" (input)="noteSummary.set($any($event.target).value)" />
+                </div>
+                <textarea rows="2" class="w-full p-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-card)]" [placeholder]="isAr() ? 'تفاصيل إضافية (اختياري)...' : 'Additional details (optional)...'" [value]="noteDetails()" (input)="noteDetails.set($any($event.target).value)"></textarea>
+                <div class="flex justify-end">
+                  <button type="button" [disabled]="savingNote() || !noteSummary().trim()" class="h-9 px-5 rounded-lg bg-[#5254e8] text-white font-bold cursor-pointer disabled:opacity-50" (click)="submitInteraction()">
+                    {{ isAr() ? 'إضافة للسجل' : 'Add to Timeline' }}
+                  </button>
+                </div>
+              </div>
+
+              @if (d.interactions.length === 0) {
+                <p class="p-6 text-center text-[var(--color-text-muted)]">{{ isAr() ? 'لا توجد تفاعلات مسجلة لهذا العميل بعد.' : 'No interactions logged yet.' }}</p>
+              } @else {
+                <ul class="space-y-2.5">
+                  @for (item of d.interactions; track item.id) {
+                    <li class="p-3.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)]/60 flex items-start justify-between gap-3">
+                      <div class="space-y-1">
+                        <div class="flex flex-wrap items-center gap-2">
+                          <span class="px-2 py-0.5 rounded-md bg-[#5254e8]/15 text-[#5254e8] dark:text-sky-300 text-[10px] font-bold">{{ channelLabel(item.channel) }}</span>
+                          <span class="font-bold text-[var(--color-text)]">{{ item.summary }}</span>
+                        </div>
+                        @if (item.details) {
+                          <p class="text-[var(--color-text-muted)] leading-relaxed">{{ item.details }}</p>
+                        }
+                        <p class="text-[10px] text-[var(--color-text-muted)] numeric-isolate">{{ item.createdBy }} · {{ i18n.formatDate(item.createdAt) }}</p>
+                      </div>
+                      <button type="button" class="text-red-500 hover:underline text-[11px] font-bold cursor-pointer shrink-0" (click)="deleteInteraction(item.id)">
+                        {{ isAr() ? 'حذف' : 'Delete' }}
+                      </button>
+                    </li>
+                  }
+                </ul>
+              }
+            }
+
+            @case ('tasks') {
+              <div class="p-4 rounded-xl bg-[var(--color-surface)] border border-[var(--color-border)] space-y-3">
+                <p class="font-bold">{{ isAr() ? 'إضافة مهمة متابعة جديدة' : 'Create Follow-up Task' }}</p>
+                <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+                  <input type="text" class="sm:col-span-2 h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-card)]" [placeholder]="isAr() ? 'عنوان المهمة (مثال: التواصل لعرض VIP) *' : 'Task title *'" [value]="taskTitle()" (input)="taskTitle.set($any($event.target).value)" />
+                  <select class="h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-card)] font-semibold" [value]="taskPriority()" (change)="taskPriority.set($any($event.target).value)">
+                    <option value="LOW">{{ isAr() ? 'أولوية منخفضة' : 'Low' }}</option>
+                    <option value="NORMAL">{{ isAr() ? 'أولوية عادية' : 'Normal' }}</option>
+                    <option value="HIGH">{{ isAr() ? 'أولوية عالية' : 'High' }}</option>
+                    <option value="URGENT">{{ isAr() ? 'عاجلة' : 'Urgent' }}</option>
+                  </select>
+                  <input type="date" class="h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-card)] numeric-isolate" [value]="taskDueDate()" (input)="taskDueDate.set($any($event.target).value)" />
+                </div>
+                <input type="text" class="w-full h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-card)]" [placeholder]="isAr() ? 'ملاحظات المهمة (اختياري)' : 'Task notes (optional)'" [value]="taskDesc()" (input)="taskDesc.set($any($event.target).value)" />
+                <div class="flex justify-end">
+                  <button type="button" [disabled]="savingTask() || !taskTitle().trim()" class="h-9 px-5 rounded-lg bg-[#16b57c] text-white font-bold cursor-pointer disabled:opacity-50" (click)="submitTask()">
+                    + {{ isAr() ? 'إضافة المهمة' : 'Add Task' }}
+                  </button>
+                </div>
+              </div>
+
+              @if (d.tasks.length === 0) {
+                <p class="p-6 text-center text-[var(--color-text-muted)]">{{ isAr() ? 'لا توجد مهام متابعة لهذا العميل.' : 'No follow-up tasks for this customer.' }}</p>
+              } @else {
+                <ul class="space-y-2.5">
+                  @for (t of d.tasks; track t.id) {
+                    <li class="p-3.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)]/60 flex flex-wrap items-center justify-between gap-3">
+                      <div class="space-y-0.5">
+                        <div class="flex flex-wrap items-center gap-2">
+                          <span class="px-2 py-0.5 rounded-full text-[10px] font-bold" [class]="priorityBadgeClass(t.priority)">{{ t.priority }}</span>
+                          <span class="font-bold" [class.line-through]="t.status === 'DONE'" [class.text-[var(--color-text-muted)]]="t.status === 'DONE'">{{ t.title }}</span>
+                        </div>
+                        @if (t.description) {
+                          <p class="text-[var(--color-text-muted)]">{{ t.description }}</p>
+                        }
+                        <p class="text-[10px] text-[var(--color-text-muted)] numeric-isolate">
+                          {{ t.dueDate ? ((isAr() ? 'الاستحقاق: ' : 'Due: ') + t.dueDate) : '' }} {{ t.overdue ? (isAr() ? '• متأخرة' : '• Overdue') : '' }}
+                        </p>
+                      </div>
+                      <div class="flex items-center gap-2">
+                        @if (t.status !== 'DONE') {
+                          <button type="button" class="h-8 px-3 rounded-lg bg-[#16b57c] text-white font-bold cursor-pointer" (click)="updateTaskStatus(t, 'DONE')">✓ {{ isAr() ? 'إنجاز' : 'Done' }}</button>
+                        } @else {
+                          <button type="button" class="h-8 px-3 rounded-lg border border-[var(--color-border)] font-bold cursor-pointer" (click)="updateTaskStatus(t, 'OPEN')">{{ isAr() ? 'إعادة فتح' : 'Reopen' }}</button>
+                        }
+                        <button type="button" class="h-8 px-2.5 rounded-lg text-red-500 font-bold cursor-pointer" (click)="deleteTask(t.id)">{{ isAr() ? 'حذف' : 'Delete' }}</button>
+                      </div>
+                    </li>
+                  }
+                </ul>
+              }
+            }
+
+            @case ('orders') {
+              <div class="space-y-4">
+                <div class="space-y-2">
+                  <div class="flex items-center justify-between">
+                    <p class="font-bold">{{ isAr() ? 'سجل الطلبات' : 'Order History' }}</p>
+                    <a routerLink="/orders" class="text-[#5254e8] dark:text-sky-300 font-bold hover:underline" (click)="closeCustomer360()">{{ isAr() ? 'فتح صفحة الطلبات ↗' : 'Go to Orders ↗' }}</a>
+                  </div>
+                  @if (d.orders.length === 0) {
+                    <p class="p-4 rounded-xl bg-[var(--color-surface)] text-center text-[var(--color-text-muted)]">{{ isAr() ? 'لا توجد طلبات مسجلة لهذا العميل.' : 'No orders found.' }}</p>
+                  } @else {
+                    <ul class="divide-y divide-[var(--color-border)] rounded-xl border border-[var(--color-border)] px-4">
+                      @for (ord of d.orders; track ord.id) {
+                        <li class="py-2.5 flex flex-wrap items-center justify-between gap-2 numeric-isolate">
+                          <div>
+                            <p class="font-mono font-bold">{{ ord.orderNumber }}</p>
+                            <p class="text-[10px] text-[var(--color-text-muted)]">{{ i18n.formatDate(ord.createdAt) }} · {{ ord.orderStatus }} · {{ ord.paymentStatus }}</p>
+                          </div>
+                          <span class="font-extrabold">{{ i18n.formatMoney(ord.totalAmount, ord.currencyCode) }}</span>
+                        </li>
+                      }
+                    </ul>
+                  }
+                </div>
+
+                <div class="space-y-2 pt-2 border-t border-[var(--color-border)]">
+                  <p class="font-bold">{{ isAr() ? 'تذاكر الدعم الفني' : 'Support Tickets' }}</p>
+                  @if (d.tickets.length === 0) {
+                    <p class="p-4 rounded-xl bg-[var(--color-surface)] text-center text-[var(--color-text-muted)]">{{ isAr() ? 'لا توجد تذاكر دعم فني.' : 'No support tickets.' }}</p>
+                  } @else {
+                    <ul class="divide-y divide-[var(--color-border)] rounded-xl border border-[var(--color-border)] px-4">
+                      @for (tk of d.tickets; track tk.id) {
+                        <li class="py-2.5 flex flex-wrap items-center justify-between gap-2">
+                          <div>
+                            <p class="font-bold">{{ tk.subject }}</p>
+                            <p class="text-[10px] font-mono text-[var(--color-text-muted)] numeric-isolate">{{ tk.ticketNumber }} · {{ i18n.formatDate(tk.createdAt) }}</p>
+                          </div>
+                          <span class="px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-500 font-bold">{{ tk.status }}</span>
+                        </li>
+                      }
+                    </ul>
+                  }
+                </div>
+              </div>
+            }
+          }
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Add New CRM Lead Modal -->
+  @if (leadModalOpen()) {
+    <div class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4" role="dialog" aria-modal="true" (click)="leadModalOpen.set(false)">
+      <form class="w-full max-w-md rounded-2xl border border-[var(--color-border)] bg-[var(--color-card)] p-6 space-y-4 text-start shadow-2xl" (click)="$event.stopPropagation()" (submit)="$event.preventDefault(); submitLead()">
+        <div class="flex items-center justify-between">
+          <h2 class="text-base font-extrabold">{{ isAr() ? 'إضافة عميل محتمل (CRM Lead)' : 'Add New CRM Lead' }}</h2>
+          <button type="button" class="w-8 h-8 rounded-lg border border-[var(--color-border)] cursor-pointer" (click)="leadModalOpen.set(false)">✕</button>
+        </div>
+
+        <div class="space-y-3 text-xs">
+          <input type="text" class="w-full h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)]" [placeholder]="isAr() ? 'الاسم الكامل *' : 'Full Name *'" [value]="leadFullName()" (input)="leadFullName.set($any($event.target).value)" required />
+          <input type="email" dir="ltr" class="w-full h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] numeric-isolate" [placeholder]="isAr() ? 'البريد الإلكتروني *' : 'Email *'" [value]="leadEmail()" (input)="leadEmail.set($any($event.target).value)" required />
+          <div class="grid grid-cols-2 gap-2.5">
+            <input type="tel" dir="ltr" class="w-full h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] numeric-isolate" [placeholder]="isAr() ? 'رقم الهاتف' : 'Phone'" [value]="leadPhone()" (input)="leadPhone.set($any($event.target).value)" />
+            <input type="text" class="w-full h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)]" [placeholder]="isAr() ? 'المدينة' : 'City'" [value]="leadCity()" (input)="leadCity.set($any($event.target).value)" />
+          </div>
+          <select class="w-full h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] font-semibold" [value]="leadSource()" (change)="leadSource.set($any($event.target).value)">
+            <option value="WHATSAPP">{{ isAr() ? 'المصدر: واتساب' : 'Source: WhatsApp' }}</option>
+            <option value="SOCIAL">{{ isAr() ? 'المصدر: منصات التواصل' : 'Source: Social Media' }}</option>
+            <option value="PHONE">{{ isAr() ? 'المصدر: اتصال هاتفي' : 'Source: Phone' }}</option>
+            <option value="REFERRAL">{{ isAr() ? 'المصدر: توصية عميل' : 'Source: Referral' }}</option>
+            <option value="STOREFRONT">{{ isAr() ? 'المصدر: المتجر' : 'Source: Storefront' }}</option>
+          </select>
+          <input type="text" class="w-full h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)]" [placeholder]="isAr() ? 'وسوم مفصولة بفاصلة (مثال: VIP, جملة)' : 'Comma-separated tags (e.g. VIP, Wholesale)'" [value]="leadTagsText()" (input)="leadTagsText.set($any($event.target).value)" />
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" class="h-10 px-4 rounded-lg border border-[var(--color-border)] text-xs font-bold cursor-pointer" (click)="leadModalOpen.set(false)">{{ i18n.t('common.cancel') }}</button>
+          <button type="submit" [disabled]="savingLead()" class="h-10 px-5 rounded-lg bg-[#16b57c] hover:bg-[#119c6a] text-white text-xs font-bold cursor-pointer disabled:opacity-50">
+            {{ savingLead() ? i18n.t('common.loading') : i18n.t('common.save') }}
+          </button>
+        </div>
+      </form>
+    </div>
+  }
+</section>

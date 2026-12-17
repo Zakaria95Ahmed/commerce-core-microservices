@@ -1,0 +1,143 @@
+@if (loading()) {
+  <p class="p-10 text-center text-sm text-[var(--color-text-muted)]">{{ i18n.t('common.loading') }}</p>
+} @else if (product(); as p) {
+  <!-- Two-Column Layout: Form Start + Light Blue Preview Card End (Exact Match to frame_0002.jpg) -->
+  <section class="grid grid-cols-1 xl:grid-cols-12 gap-8 items-start text-start pt-2">
+    <!-- Form Column -->
+    <div class="xl:col-span-6 space-y-5">
+      <h1 class="text-2xl font-bold text-[var(--color-text)]">
+        {{ isAr() ? 'تعديل سعر العرض للمنتج :' : 'Edit Product Promo :' }}
+      </h1>
+
+      @if (validationError()) {
+        <p role="alert" class="p-3 rounded-md bg-red-600/10 border border-red-300 text-red-700 text-xs font-semibold">
+          {{ validationError() }}
+        </p>
+      }
+
+      <form (ngSubmit)="onSavePromo()" class="space-y-4">
+        <div class="space-y-1.5">
+          <label for="edit-origin-price" class="block text-xs font-semibold text-[var(--color-text)]">
+            {{ isAr() ? 'سعر المنتج الأصلي' : 'Product Price' }}
+          </label>
+          <input
+            id="edit-origin-price"
+            name="originalPrice"
+            type="number"
+            step="0.01"
+            min="0.01"
+            class="w-full h-11 px-3.5 rounded-md border border-[var(--color-border)] bg-[var(--color-card)] text-sm numeric-isolate focus:outline-none focus:border-[var(--color-indigo)]"
+            [value]="originalPriceInput()"
+            (input)="originalPriceInput.set($any($event.target).value)"
+            required
+          />
+        </div>
+
+        <div class="space-y-1.5">
+          <label for="edit-promo-price" class="block text-xs font-semibold text-[var(--color-text)]">
+            {{ isAr() ? 'سعر العرض (اتركه فارغًا لإلغاء العرض)' : 'Promo Price (leave empty to remove)' }}
+          </label>
+          <input
+            id="edit-promo-price"
+            name="promoPrice"
+            type="number"
+            step="0.01"
+            min="0"
+            class="w-full h-11 px-3.5 rounded-md border border-[var(--color-border)] bg-[var(--color-card)] text-sm numeric-isolate focus:outline-none focus:border-[var(--color-accent)]"
+            [placeholder]="isAr() ? 'أدخل سعر العرض الجديد...' : 'Enter new promo price...'"
+            [value]="promoPriceInput()"
+            (input)="promoPriceInput.set($any($event.target).value)"
+          />
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3 pt-2">
+          <button
+            type="submit"
+            [disabled]="saving()"
+            class="h-10 px-6 rounded-md cz-btn-mint text-sm font-bold cursor-pointer disabled:opacity-50"
+          >
+            {{ saving() ? i18n.t('common.loading') : (isAr() ? 'تعديل' : 'Update') }}
+          </button>
+
+          @if (p.onPromo) {
+            <button
+              type="button"
+              [disabled]="saving()"
+              class="h-10 px-4 rounded-md border border-red-300 text-red-600 text-xs font-bold hover:bg-red-50 cursor-pointer disabled:opacity-50"
+              (click)="onClearPromo()"
+            >
+              {{ isAr() ? 'إلغاء العرض' : 'Remove Promo' }}
+            </button>
+          }
+        </div>
+      </form>
+    </div>
+
+    <!-- Light Blue Product Preview Card (Matching right panel of frame_0002.jpg) -->
+    <div class="xl:col-span-6 xl:pt-8">
+      <article class="rounded-xl bg-[var(--color-preview-sky)] p-7 sm:p-9 flex flex-col sm:flex-row items-center justify-between gap-6 border border-[var(--color-border)]/60">
+        <div class="space-y-3 text-start flex-1 min-w-0">
+          <!-- Status Pill -->
+          <span
+            class="inline-block px-2.5 py-0.5 rounded text-[11px] font-bold text-white"
+            [class.bg-[var(--color-accent)]]="previewIsOnPromo()"
+            [class.bg-[#69b3fe]]="!previewIsOnPromo()"
+          >
+            {{
+              previewIsOnPromo()
+                ? (isAr() ? 'في عرض' : 'On promotion')
+                : (isAr() ? 'بالسعر الأصلي' : 'Original price')
+            }}
+          </span>
+
+          <div class="space-y-0.5">
+            <p class="text-base text-[var(--color-text-muted)] truncate">{{ p.categoryName }}</p>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-[var(--color-text)] leading-snug">
+              {{ p.name }}
+            </h2>
+          </div>
+
+          <div class="flex items-baseline gap-2.5 numeric-isolate">
+            @if (previewIsOnPromo() && parsedPromoPrice() !== null) {
+              <span class="text-lg font-extrabold text-[var(--color-accent)]">
+                {{ i18n.formatMoney(parsedPromoPrice()!, p.currencyCode) }}
+              </span>
+              <span class="text-xs text-[var(--color-text-muted)] line-through">
+                {{ i18n.formatMoney(parsedOriginalPrice(), p.currencyCode) }}
+              </span>
+            } @else {
+              <span class="text-lg font-bold text-[var(--color-text)]">
+                {{ i18n.formatMoney(parsedOriginalPrice(), p.currencyCode) }}
+              </span>
+            }
+          </div>
+
+          <p class="text-xs text-[var(--color-text-muted)] numeric-isolate">
+            {{ i18n.formatDate(p.updatedAt) }}
+          </p>
+
+          <div class="pt-2">
+            <a
+              routerLink="/promo-pricing"
+              class="inline-flex items-center gap-1.5 h-10 px-5 rounded-md cz-btn-indigo text-xs font-bold shadow-xs"
+            >
+              <span>{{ isAr() ? 'رجوع' : 'Back' }}</span>
+              <span aria-hidden="true">{{ isAr() ? '‹' : '›' }}</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Product Image -->
+        <div class="w-44 h-44 sm:w-52 sm:h-52 shrink-0 flex items-center justify-center">
+          @if (catalogApi.resolveMediaUrl(p.primaryImageUrl); as imgUrl) {
+            <img [src]="imgUrl" [alt]="p.name" class="max-h-48 w-auto object-contain drop-shadow-md" />
+          } @else {
+            <div class="w-full h-full rounded-xl bg-white/70 border border-[var(--color-border)] flex items-center justify-center text-xs font-mono text-[var(--color-text-muted)]">
+              {{ p.sku }}
+            </div>
+          }
+        </div>
+      </article>
+    </div>
+  </section>
+}

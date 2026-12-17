@@ -1,0 +1,70 @@
+{
+  "compileOnSave": false,
+  "compilerOptions": {
+    "rootDir": ".",
+    "sourceMap": true,
+    "declaration": false,
+    "moduleResolution": "bundler",
+    "emitDecoratorMetadata": true,
+    "experimentalDecorators": true,
+    "importHelpers": true,
+    "target": "es2022",
+    "module": "esnext",
+    "lib": [
+      "es2022",
+      "dom"
+    ],
+    "skipLibCheck": true,
+    "skipDefaultLibCheck": true,
+    "strict": true,
+    "noImplicitOverride": true,
+    "noPropertyAccessFromIndexSignature": true,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
+    "paths": {
+      "@frontend/ui": [
+        "./libs/shared/ui/src/index.ts"
+      ],
+      "@frontend/i18n": [
+        "./libs/shared/i18n/src/index.ts"
+      ],
+      "@frontend/util": [
+        "./libs/shared/util/src/index.ts"
+      ],
+      "@frontend/platform-auth": [
+        "./libs/platform/auth/src/index.ts"
+      ],
+      "@frontend/platform-http": [
+        "./libs/platform/http/src/index.ts"
+      ],
+      "@frontend/api-client": [
+        "./libs/api-client/src/index.ts"
+      ],
+      "@frontend/storefront-shell": [
+        "./libs/storefront/shell/src/index.ts"
+      ],
+      "@frontend/admin-shell": [
+        "./libs/admin/shell/src/index.ts"
+      ],
+      "@frontend/storefront-home": [
+        "./libs/storefront/home/src/index.ts"
+      ],
+      "@frontend/storefront-catalog": [
+        "./libs/storefront/catalog/src/index.ts"
+      ],
+      "@frontend/admin-dashboard": [
+        "./libs/admin/dashboard/src/index.ts"
+      ],
+      "@frontend/admin-products": [
+        "./libs/admin/products/src/index.ts"
+      ],
+      "@frontend/storefront-cart-state": [
+        "./libs/storefront/cart-state/src/index.ts"
+      ]
+    }
+  },
+  "exclude": [
+    "node_modules",
+    "tmp"
+  ]
+}

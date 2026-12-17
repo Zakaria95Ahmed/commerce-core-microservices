@@ -1,0 +1,804 @@
+<section class="space-y-5 text-start">
+  <!-- Unified Executive Toolbar (Matching Products Page) -->
+  <div class="cz-admin-card rounded-xl p-3.5 flex flex-wrap items-center gap-2.5">
+    <!-- Search & Status Filter Group -->
+    <div class="flex flex-wrap items-center gap-2 flex-1 min-w-64">
+      <div class="relative flex-1 min-w-48">
+        <span class="pointer-events-none absolute inset-y-0 start-3 flex items-center text-[var(--color-text-muted)]" aria-hidden="true">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-3.5-3.5" />
+          </svg>
+        </span>
+        <input
+          type="search"
+          class="w-full h-10 ps-9 pe-3.5 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-xs text-start focus:outline-none focus:border-[var(--color-indigo)] transition-colors"
+          [placeholder]="isAr() ? 'بحث برقم الطلب أو العميل أو UUID...' : 'Search order #, customer, or UUID...'"
+          [value]="searchQuery()"
+          (input)="searchQuery.set($any($event.target).value)"
+          (keyup.enter)="loadOrders()"
+        />
+      </div>
+
+      <div class="relative min-w-40">
+        <span class="pointer-events-none absolute inset-y-0 start-3 flex items-center text-[var(--color-text-muted)]" aria-hidden="true">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" />
+          </svg>
+        </span>
+        <select
+          aria-label="Filter by status"
+          class="w-full h-10 ps-8 pe-7 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-xs font-medium cursor-pointer focus:outline-none focus:border-[var(--color-indigo)] transition-colors"
+          [value]="statusFilter()"
+          (change)="onStatusFilterChange($event)"
+        >
+          <option value="">{{ isAr() ? 'كل الحالات' : 'All Statuses' }}</option>
+          <option value="PLACED">{{ statusLabel('PLACED') }}</option>
+          <option value="PROCESSING">{{ statusLabel('PROCESSING') }}</option>
+          <option value="QUALITY_CHECK">{{ statusLabel('QUALITY_CHECK') }}</option>
+          <option value="DISPATCHED">{{ statusLabel('DISPATCHED') }}</option>
+          <option value="DELIVERED">{{ statusLabel('DELIVERED') }}</option>
+          <option value="CANCELLED">{{ statusLabel('CANCELLED') }}</option>
+          <option value="RETURNED">{{ statusLabel('RETURNED') }}</option>
+        </select>
+      </div>
+
+      <button
+        type="button"
+        class="cz-action-btn h-10 px-4 rounded-lg bg-[#2563eb] hover:bg-[#1d4ed8] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+        (click)="loadOrders()"
+      >
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7" />
+          <path d="m20 20-3.5-3.5" />
+        </svg>
+        <span>{{ isAr() ? 'بحث' : 'Search' }}</span>
+      </button>
+    </div>
+
+    <span class="hidden xl:block w-px h-7 bg-[var(--color-border)]" aria-hidden="true"></span>
+
+    <!-- Export Buttons + Sort & 8-Mode View Dropdowns -->
+    <div class="flex flex-wrap items-center gap-2">
+      <div class="flex flex-wrap items-center gap-1.5" role="group" [attr.aria-label]="isAr() ? 'تصدير الطلبات' : 'Export Orders'">
+        <button
+          type="button"
+          class="cz-action-btn h-10 px-3 rounded-lg bg-[#168a52] hover:bg-[#127344] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+          (click)="exportOrdersXlsx()"
+        >
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+            <polyline points="14 2 14 8 20 8" />
+            <path d="m9.5 12.5 5 5" />
+            <path d="m14.5 12.5-5 5" />
+          </svg>
+          <span>XLSX</span>
+        </button>
+
+        <button
+          type="button"
+          class="cz-action-btn h-10 px-3 rounded-lg bg-[#f3902c] hover:bg-[#dc7c1b] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+          (click)="exportOrdersCsv()"
+        >
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+            <polyline points="14 2 14 8 20 8" />
+            <line x1="8" y1="13" x2="16" y2="13" />
+            <line x1="8" y1="17" x2="16" y2="17" />
+          </svg>
+          <span>CSV</span>
+        </button>
+
+        <button
+          type="button"
+          class="cz-action-btn h-10 px-3 rounded-lg bg-[#e93d5d] hover:bg-[#d12c4b] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+          (click)="exportOrdersPdf()"
+        >
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+            <polyline points="14 2 14 8 20 8" />
+            <path d="M9 15h6" />
+            <path d="M12 12v6" />
+          </svg>
+          <span>PDF</span>
+        </button>
+
+        <button
+          type="button"
+          class="cz-action-btn h-10 px-3 rounded-lg bg-[#2d6cdf] hover:bg-[#1f59c5] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+          (click)="exportOrdersDocx()"
+        >
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+            <polyline points="14 2 14 8 20 8" />
+            <path d="M8 13l1.5 5 2.5-4 2.5 4L16 13" />
+          </svg>
+          <span>DOCX</span>
+        </button>
+      </div>
+
+      <!-- Sort Dropdown -->
+      <div #sortMenuContainer class="relative">
+        <button
+          type="button"
+          class="h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] hover:border-[var(--color-indigo)] text-xs font-semibold text-[var(--color-text)] inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+          [attr.aria-expanded]="sortMenuOpen()"
+          (click)="toggleSortMenu()"
+        >
+          <svg class="w-3.5 h-3.5 text-[#2563eb]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M7 15V4" />
+            <path d="m3 8 4-4 4 4" />
+            <path d="M17 9v11" />
+            <path d="m13 16 4 4 4-4" />
+          </svg>
+          <span>{{ isAr() ? 'فرز' : 'Sort' }}</span>
+          <svg class="w-3 h-3 text-[var(--color-text-muted)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <polyline points="6 9 12 15 18 9" />
+          </svg>
+        </button>
+
+        @if (sortMenuOpen()) {
+          <div role="menu" class="cz-explorer-menu absolute top-full end-0 mt-1.5 w-52 rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] shadow-xl p-1.5 z-40">
+            @for (opt of sortOptions; track opt.id) {
+              <button
+                type="button"
+                role="menuitemradio"
+                [attr.aria-checked]="sortMode() === opt.id"
+                class="w-full h-9 px-2.5 rounded-lg text-xs flex items-center gap-2.5 text-start transition-colors cursor-pointer hover:bg-[var(--color-surface)]"
+                [class.font-bold]="sortMode() === opt.id"
+                [class.bg-[var(--color-surface)]]="sortMode() === opt.id"
+                (click)="selectSortMode(opt.id)"
+              >
+                <span class="w-3 flex items-center justify-center shrink-0">
+                  @if (sortMode() === opt.id) {
+                    <span class="w-1.5 h-1.5 rounded-full bg-[var(--color-primary)]"></span>
+                  }
+                </span>
+                <span class="flex-1 truncate">{{ isAr() ? opt.labelAr : opt.labelEn }}</span>
+              </button>
+            }
+          </div>
+        }
+      </div>
+
+      <!-- 8-Mode View Dropdown -->
+      <div #viewMenuContainer class="relative">
+        <button
+          type="button"
+          class="h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] hover:border-[var(--color-indigo)] text-xs font-semibold text-[var(--color-text)] inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+          [attr.aria-expanded]="viewMenuOpen()"
+          [title]="activeViewLabel()"
+          (click)="toggleViewMenu()"
+        >
+          <svg class="w-4 h-4 text-[var(--color-text-muted)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="12" rx="2" />
+            <line x1="7" y1="20" x2="17" y2="20" />
+          </svg>
+          <span>{{ isAr() ? 'عرض' : 'View' }}</span>
+          <svg class="w-3 h-3 text-[var(--color-text-muted)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <polyline points="6 9 12 15 18 9" />
+          </svg>
+        </button>
+
+        @if (viewMenuOpen()) {
+          <div role="menu" class="cz-explorer-menu absolute top-full end-0 mt-1.5 w-56 rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] shadow-xl p-1.5 z-40">
+            @for (opt of viewOptions; track opt.id) {
+              <button
+                type="button"
+                role="menuitemradio"
+                [attr.aria-checked]="viewMode() === opt.id"
+                class="w-full h-9 px-2.5 rounded-lg text-xs flex items-center gap-2.5 text-start transition-colors cursor-pointer hover:bg-[var(--color-surface)]"
+                [class.font-bold]="viewMode() === opt.id"
+                [class.bg-[var(--color-surface)]]="viewMode() === opt.id"
+                (click)="selectViewMode(opt.id)"
+              >
+                <span class="w-3 flex items-center justify-center shrink-0">
+                  @if (viewMode() === opt.id) {
+                    <span class="w-1.5 h-1.5 rounded-full bg-[var(--color-primary)]"></span>
+                  }
+                </span>
+                <span class="w-4 h-4 flex items-center justify-center shrink-0 text-[var(--color-text-muted)]" aria-hidden="true">
+                  @switch (opt.id) {
+                    @case ('extra-large') { <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="18" height="14" rx="2" /><line x1="6" y1="20" x2="18" y2="20" /></svg> }
+                    @case ('large') { <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="5" y="4" width="14" height="12" rx="2" /><line x1="7" y1="19" x2="17" y2="19" /></svg> }
+                    @case ('medium') { <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="7" y="5" width="10" height="9" rx="1.5" /><line x1="7" y1="18" x2="17" y2="18" /></svg> }
+                    @case ('small') { <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="4" y="4" width="6" height="6" rx="1" /><rect x="14" y="4" width="6" height="6" rx="1" /><rect x="4" y="14" width="6" height="6" rx="1" /><rect x="14" y="14" width="6" height="6" rx="1" /></svg> }
+                    @case ('list') { <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><line x1="4" y1="6" x2="10" y2="6" /><line x1="4" y1="12" x2="10" y2="12" /><line x1="4" y1="18" x2="10" y2="18" /><line x1="14" y1="6" x2="20" y2="6" /><line x1="14" y1="12" x2="20" y2="12" /><line x1="14" y1="18" x2="20" y2="18" /></svg> }
+                    @case ('details') { <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><line x1="4" y1="6" x2="20" y2="6" /><line x1="4" y1="10" x2="20" y2="10" /><line x1="4" y1="14" x2="20" y2="14" /><line x1="4" y1="18" x2="20" y2="18" /></svg> }
+                    @case ('tiles') { <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="4" width="6" height="6" rx="1" /><line x1="12" y1="6" x2="21" y2="6" /><line x1="12" y1="9" x2="18" y2="9" /><rect x="3" y="14" width="6" height="6" rx="1" /><line x1="12" y1="16" x2="21" y2="16" /><line x1="12" y1="19" x2="18" y2="19" /></svg> }
+                    @case ('content') { <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="4" width="4" height="4" rx="0.8" /><line x1="10" y1="6" x2="21" y2="6" /><rect x="3" y="10" width="4" height="4" rx="0.8" /><line x1="10" y1="12" x2="21" y2="12" /><rect x="3" y="16" width="4" height="4" rx="0.8" /><line x1="10" y1="18" x2="21" y2="18" /></svg> }
+                  }
+                </span>
+                <span class="flex-1 truncate">{{ isAr() ? opt.labelAr : opt.labelEn }}</span>
+              </button>
+            }
+          </div>
+        }
+      </div>
+      @if (auth.hasPermission('order:status:update')) {
+        <a
+          routerLink="/orders/new"
+          class="cz-action-btn h-10 px-4 rounded-lg bg-[#16b57c] hover:bg-[#119c6a] text-white text-xs font-bold inline-flex items-center gap-1.5"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+            <line x1="12" y1="5" x2="12" y2="19" />
+            <line x1="5" y1="12" x2="19" y2="12" />
+          </svg>
+          <span>{{ isAr() ? 'إضافة طلب' : 'Add Order' }}</span>
+        </a>
+      }
+    </div>
+  </div>
+
+  <!-- Orders Display Area -->
+  @if (loading()) {
+    <p class="p-10 text-center text-sm text-[var(--color-text-muted)] cz-admin-card rounded-xl">{{ i18n.t('common.loading') }}</p>
+  } @else if (sortedOrders().length === 0) {
+    <p class="p-10 text-center text-sm text-[var(--color-text-muted)] cz-admin-card rounded-xl">{{ i18n.t('common.emptyState') }}</p>
+  } @else {
+    @switch (viewMode()) {
+
+      <!-- 1. EXTRA LARGE ICONS -->
+      @case ('extra-large') {
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          @for (order of sortedOrders(); track order.id) {
+            <article class="cz-admin-card rounded-2xl p-6 flex flex-col justify-between space-y-5 hover:shadow-lg transition-shadow">
+              <div class="space-y-4">
+                <div class="flex items-start justify-between gap-3">
+                  <div>
+                    <p class="text-xs font-mono text-[var(--color-text-muted)] numeric-isolate">{{ order.orderNumber }}</p>
+                    <h2 class="text-lg font-extrabold text-[var(--color-text)] mt-0.5">{{ order.customerName }}</h2>
+                    <p class="text-xs text-[var(--color-text-muted)]">{{ order.customerEmail }} · <span dir="ltr" class="inline-block numeric-isolate">{{ order.customerPhone }}</span></p>
+                  </div>
+                  <span class="px-3 py-1 rounded-full text-xs font-bold shrink-0" [class]="statusBadgeClass(order.orderStatus)">
+                    {{ statusLabel(order.orderStatus) }}
+                  </span>
+                </div>
+
+                <div class="grid grid-cols-3 gap-2.5 text-xs numeric-isolate">
+                  <div class="p-3 rounded-xl bg-[var(--color-surface)] border border-[var(--color-border)]">
+                    <p class="text-[10px] text-[var(--color-text-muted)]">{{ isAr() ? 'الإجمالي' : 'Total' }}</p>
+                    <p class="font-extrabold text-sm text-[var(--color-text)] mt-0.5">{{ i18n.formatMoney(order.totalAmount, order.currencyCode) }}</p>
+                  </div>
+                  <div class="p-3 rounded-xl bg-[var(--color-surface)] border border-[var(--color-border)]">
+                    <p class="text-[10px] text-[var(--color-text-muted)]">{{ isAr() ? 'عدد القطع' : 'Items' }}</p>
+                    <p class="font-extrabold text-sm text-[var(--color-text)] mt-0.5">{{ order.totalItemsCount }}</p>
+                  </div>
+                  <div class="p-3 rounded-xl bg-[var(--color-surface)] border border-[var(--color-border)]">
+                    <p class="text-[10px] text-[var(--color-text-muted)]">{{ isAr() ? 'الدفع' : 'Payment' }}</p>
+                    <p class="font-bold text-xs text-[var(--color-text)] mt-0.5">{{ order.paymentMethod }}</p>
+                  </div>
+                </div>
+
+                <p class="text-[11px] font-mono text-[var(--color-text-muted)] truncate numeric-isolate">
+                  UUID: {{ order.trackingCode }} · {{ i18n.formatDate(order.createdAt) }}
+                </p>
+              </div>
+
+              <div class="flex items-center gap-2 pt-4 border-t border-[var(--color-border)]">
+                <button
+                  type="button"
+                  class="cz-action-btn flex-1 h-10 px-4 rounded-lg bg-[#0284c7] hover:bg-[#0369a1] text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                  (click)="selectOrder(order)"
+                >
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" /><circle cx="12" cy="12" r="3" /></svg>
+                  <span>{{ isAr() ? 'معاينة وإدارة' : 'View & Manage' }}</span>
+                </button>
+                <button
+                  type="button"
+                  class="cz-action-btn h-10 px-4 rounded-lg cz-btn-indigo text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                  (click)="printSelectedOrderInvoice(order)"
+                >
+                  <span>🖨</span>
+                  <span>PDF</span>
+                </button>
+              </div>
+            </article>
+          }
+        </div>
+      }
+
+      <!-- 2. LARGE ICONS (3-Column Cards) -->
+      @case ('large') {
+        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+          @for (order of sortedOrders(); track order.id) {
+            <article class="cz-admin-card rounded-xl p-5 flex flex-col justify-between space-y-4 hover:shadow-md transition-shadow">
+              <div class="space-y-3">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="min-w-0">
+                    <p class="text-[11px] font-mono text-[var(--color-text-muted)] numeric-isolate">{{ order.orderNumber }}</p>
+                    <h2 class="text-base font-bold text-[var(--color-text)] truncate mt-0.5">{{ order.customerName }}</h2>
+                  </div>
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold shrink-0" [class]="statusBadgeClass(order.orderStatus)">
+                    {{ statusLabel(order.orderStatus) }}
+                  </span>
+                </div>
+
+                <div class="flex items-baseline justify-between text-sm numeric-isolate">
+                  <span class="font-extrabold text-[var(--color-text)]">{{ i18n.formatMoney(order.totalAmount, order.currencyCode) }}</span>
+                  <span class="text-xs text-[var(--color-text-muted)]">{{ isAr() ? 'القطع:' : 'Items:' }} <strong>{{ order.totalItemsCount }}</strong></span>
+                </div>
+
+                <p class="text-[11px] text-[var(--color-text-muted)] truncate">{{ order.shippingCity }} · {{ order.paymentMethod }}</p>
+                <p class="text-[10px] font-mono text-[var(--color-text-muted)] truncate numeric-isolate">{{ order.trackingCode }}</p>
+              </div>
+
+              <div class="space-y-2 pt-3 border-t border-[var(--color-border)]">
+                <div class="flex items-center gap-2">
+                  <button
+                    type="button"
+                    class="cz-action-btn flex-1 h-9 px-3 rounded-lg bg-[#0284c7] hover:bg-[#0369a1] text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                    (click)="selectOrder(order)"
+                  >
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" /><circle cx="12" cy="12" r="3" /></svg>
+                    <span>{{ isAr() ? 'معاينة' : 'View' }}</span>
+                  </button>
+                  <button
+                    type="button"
+                    class="cz-action-btn h-9 px-3.5 rounded-lg cz-btn-indigo text-xs font-bold inline-flex items-center justify-center gap-1 cursor-pointer"
+                    (click)="printSelectedOrderInvoice(order)"
+                  >
+                    <span>🖨</span>
+                    <span>PDF</span>
+                  </button>
+                </div>
+                <p class="text-[11px] text-[var(--color-text-muted)] numeric-isolate">{{ i18n.formatDate(order.createdAt) }}</p>
+              </div>
+            </article>
+          }
+        </div>
+      }
+
+      <!-- 3. MEDIUM ICONS (4-Column Compact Cards) -->
+      @case ('medium') {
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+          @for (order of sortedOrders(); track order.id) {
+            <article class="cz-admin-card rounded-xl p-3.5 flex flex-col justify-between space-y-3 hover:shadow-md transition-shadow">
+              <div class="space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[10px] font-mono text-[var(--color-text-muted)] numeric-isolate truncate">{{ order.orderNumber }}</span>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0" [class]="statusBadgeClass(order.orderStatus)">
+                    {{ statusLabel(order.orderStatus) }}
+                  </span>
+                </div>
+                <h2 class="text-xs font-bold text-[var(--color-text)] truncate">{{ order.customerName }}</h2>
+                <p class="text-xs font-extrabold text-[var(--color-text)] numeric-isolate">{{ i18n.formatMoney(order.totalAmount, order.currencyCode) }}</p>
+                <p class="text-[11px] text-[var(--color-text-muted)] numeric-isolate">{{ i18n.formatDate(order.createdAt) }} · {{ order.totalItemsCount }}</p>
+              </div>
+              <div class="flex items-center gap-1.5 pt-2 border-t border-[var(--color-border)]">
+                <button
+                  type="button"
+                  class="cz-action-btn flex-1 h-8 px-2.5 rounded-md bg-[#0284c7] hover:bg-[#0369a1] text-white text-[11px] font-bold inline-flex items-center justify-center gap-1 cursor-pointer"
+                  (click)="selectOrder(order)"
+                >
+                  <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" /><circle cx="12" cy="12" r="3" /></svg>
+                  <span>{{ isAr() ? 'معاينة' : 'View' }}</span>
+                </button>
+                <button
+                  type="button"
+                  class="cz-action-btn h-8 px-2.5 rounded-md cz-btn-indigo text-[11px] font-bold cursor-pointer"
+                  [title]="isAr() ? 'طباعة الفاتورة PDF' : 'Print Invoice PDF'"
+                  (click)="printSelectedOrderInvoice(order)"
+                >
+                  🖨
+                </button>
+              </div>
+            </article>
+          }
+        </div>
+      }
+
+      <!-- 4. SMALL ICONS (6-Column Dense Grid) -->
+      @case ('small') {
+        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3">
+          @for (order of sortedOrders(); track order.id) {
+            <article class="cz-admin-card rounded-xl p-2.5 flex flex-col justify-between space-y-2 text-center hover:shadow-md transition-shadow">
+              <div class="space-y-1">
+                <span class="inline-block px-2 py-0.5 rounded-full text-[9px] font-bold" [class]="statusBadgeClass(order.orderStatus)">
+                  {{ statusLabel(order.orderStatus) }}
+                </span>
+                <h2 class="text-[11px] font-bold text-[var(--color-text)] truncate" [title]="order.customerName">{{ order.customerName }}</h2>
+                <p class="text-[11px] font-extrabold text-[var(--color-primary)] numeric-isolate">
+                  {{ i18n.formatMoney(order.totalAmount, order.currencyCode) }}
+                </p>
+              </div>
+              <div class="flex items-center justify-center gap-1.5 pt-1.5 border-t border-[var(--color-border)]">
+                <button
+                  type="button"
+                  class="cz-action-btn w-7 h-7 rounded-md bg-[#0284c7] hover:bg-[#0369a1] text-white inline-flex items-center justify-center cursor-pointer"
+                  [title]="isAr() ? 'معاينة' : 'View'"
+                  (click)="selectOrder(order)"
+                >
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" /><circle cx="12" cy="12" r="3" /></svg>
+                </button>
+                <button
+                  type="button"
+                  class="cz-action-btn w-7 h-7 rounded-md cz-btn-indigo inline-flex items-center justify-center text-[11px] cursor-pointer"
+                  [title]="isAr() ? 'طباعة PDF' : 'Print PDF'"
+                  (click)="printSelectedOrderInvoice(order)"
+                >
+                  🖨
+                </button>
+              </div>
+            </article>
+          }
+        </div>
+      }
+
+      <!-- 5. LIST (Compact Quick-Scan Rows) -->
+      @case ('list') {
+        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2.5">
+          @for (order of sortedOrders(); track order.id) {
+            <article class="cz-admin-card rounded-lg px-3 py-2.5 flex items-center justify-between gap-2.5 hover:bg-[var(--color-surface)]/70 transition-colors">
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-2">
+                  <p class="text-xs font-bold text-[var(--color-text)] truncate">{{ order.customerName }}</p>
+                  <span class="px-2 py-0.5 rounded-full text-[9px] font-bold shrink-0" [class]="statusBadgeClass(order.orderStatus)">
+                    {{ statusLabel(order.orderStatus) }}
+                  </span>
+                </div>
+                <p class="text-[11px] text-[var(--color-text-muted)] numeric-isolate truncate">
+                  {{ order.orderNumber }} · {{ i18n.formatMoney(order.totalAmount, order.currencyCode) }}
+                </p>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <button
+                  type="button"
+                  class="w-7 h-7 rounded-md bg-[#0284c7] hover:bg-[#0369a1] text-white inline-flex items-center justify-center cursor-pointer"
+                  [title]="isAr() ? 'معاينة' : 'View'"
+                  (click)="selectOrder(order)"
+                >
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" /><circle cx="12" cy="12" r="3" /></svg>
+                </button>
+                <button
+                  type="button"
+                  class="w-7 h-7 rounded-md cz-btn-indigo inline-flex items-center justify-center text-[11px] cursor-pointer"
+                  [title]="isAr() ? 'طباعة PDF' : 'Print PDF'"
+                  (click)="printSelectedOrderInvoice(order)"
+                >
+                  🖨
+                </button>
+              </div>
+            </article>
+          }
+        </div>
+      }
+
+      <!-- 6. DETAILS (Full Table View — Matching Products Table) -->
+      @case ('details') {
+        <div class="cz-admin-card rounded-xl overflow-x-auto">
+          <table class="w-full border-collapse text-xs text-start">
+            <thead>
+              <tr class="border-b border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-muted)] font-bold">
+                <th class="py-3.5 px-4 text-start">{{ isAr() ? 'المعرف' : 'ID' }}</th>
+                <th class="py-3.5 px-4 text-start">{{ isAr() ? 'العميل' : 'Customer' }}</th>
+                <th class="py-3.5 px-4 text-start">{{ isAr() ? 'التاريخ' : 'Date' }}</th>
+                <th class="py-3.5 px-4 text-center">{{ isAr() ? 'القطع' : 'Items' }}</th>
+                <th class="py-3.5 px-4 text-start">{{ isAr() ? 'الإجمالي' : 'Total' }}</th>
+                <th class="py-3.5 px-4 text-start">{{ isAr() ? 'رمز التتبع' : 'Tracking UUID' }}</th>
+                <th class="py-3.5 px-4 text-center">{{ isAr() ? 'الحالة' : 'Status' }}</th>
+                <th class="py-3.5 px-4 text-end">{{ isAr() ? 'إجراءات' : 'Actions' }}</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[var(--color-border)]">
+              @for (order of sortedOrders(); track order.id; let idx = $index) {
+                <tr
+                  class="hover:bg-[var(--color-surface)]/70 transition-colors"
+                  [class.bg-[var(--color-surface)]]="selectedOrder()?.id === order.id"
+                >
+                  <td class="py-3 px-4 font-mono text-[var(--color-text-muted)] numeric-isolate">{{ idx + 1 }}</td>
+                  <td class="py-3 px-4">
+                    <p class="font-bold text-[var(--color-text)]">{{ order.customerName }}</p>
+                    <p class="text-[10px] font-mono text-[var(--color-text-muted)] numeric-isolate">{{ order.orderNumber }}</p>
+                  </td>
+                  <td class="py-3 px-4 text-[var(--color-text-muted)] numeric-isolate">{{ i18n.formatDate(order.createdAt) }}</td>
+                  <td class="py-3 px-4 text-center numeric-isolate">
+                    <span class="inline-flex items-center justify-center min-w-7 px-2 py-0.5 rounded-full bg-[var(--color-surface)] border border-[var(--color-border)] font-bold">
+                      {{ order.totalItemsCount }}
+                    </span>
+                  </td>
+                  <td class="py-3 px-4 font-bold numeric-isolate">{{ i18n.formatMoney(order.totalAmount, order.currencyCode) }}</td>
+                  <td class="py-3 px-4 font-mono text-[11px] text-[var(--color-text-muted)] numeric-isolate">{{ order.trackingCode }}</td>
+                  <td class="py-3 px-4 text-center">
+                    <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold" [class]="statusBadgeClass(order.orderStatus)">
+                      {{ statusLabel(order.orderStatus) }}
+                    </span>
+                  </td>
+                  <td class="py-3 px-4 text-end">
+                    <div class="inline-flex items-center gap-2">
+                      <button
+                        type="button"
+                        class="cz-action-btn h-8 px-3 rounded-lg bg-[#0284c7] hover:bg-[#0369a1] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                        (click)="selectOrder(order)"
+                      >
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" /><circle cx="12" cy="12" r="3" /></svg>
+                        <span>{{ isAr() ? 'معاينة' : 'View' }}</span>
+                      </button>
+                      <button
+                        type="button"
+                        class="cz-action-btn h-8 px-3 rounded-lg cz-btn-indigo text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
+                        [title]="isAr() ? 'طباعة فاتورة الدفع PDF' : 'Print Invoice PDF'"
+                        (click)="printSelectedOrderInvoice(order)"
+                      >
+                        <span>🖨</span>
+                        <span>PDF</span>
+                      </button>
+                      @if (auth.hasPermission('order:delete:soft')) {
+                        <button
+                          type="button"
+                          [disabled]="deletingId() === order.id"
+                          class="cz-action-btn h-8 px-3 rounded-lg bg-[#e93d5d] hover:bg-[#d12c4b] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                          (click)="openSoftDeleteDialog(order)"
+                        >
+                          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><polyline points="3 6 5 6 21 6" /><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" /></svg>
+                          <span>{{ isAr() ? 'حذف' : 'Delete' }}</span>
+                        </button>
+                      }
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+
+      <!-- 7. TILES -->
+      @case ('tiles') {
+        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+          @for (order of sortedOrders(); track order.id) {
+            <article class="cz-admin-card rounded-xl p-3.5 flex items-center gap-3.5 hover:shadow-md transition-shadow">
+              <div class="w-14 h-14 rounded-xl bg-[var(--color-surface)] border border-[var(--color-border)] shrink-0 flex flex-col items-center justify-center numeric-isolate">
+                <span class="text-base font-extrabold text-[var(--color-text)]">{{ order.totalItemsCount }}</span>
+                <span class="text-[9px] text-[var(--color-text-muted)]">{{ isAr() ? 'قطعة' : 'items' }}</span>
+              </div>
+              <div class="min-w-0 flex-1 space-y-1">
+                <div class="flex items-center justify-between gap-2">
+                  <h2 class="text-xs font-bold text-[var(--color-text)] truncate">{{ order.customerName }}</h2>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0" [class]="statusBadgeClass(order.orderStatus)">
+                    {{ statusLabel(order.orderStatus) }}
+                  </span>
+                </div>
+                <p class="text-[11px] font-mono text-[var(--color-text-muted)] truncate numeric-isolate">{{ order.orderNumber }}</p>
+                <p class="text-xs font-extrabold text-[var(--color-text)] numeric-isolate">{{ i18n.formatMoney(order.totalAmount, order.currencyCode) }}</p>
+                <div class="flex items-center gap-1.5 pt-1">
+                  <button
+                    type="button"
+                    class="cz-action-btn h-7 px-2.5 rounded-md bg-[#0284c7] hover:bg-[#0369a1] text-white text-[11px] font-bold cursor-pointer"
+                    (click)="selectOrder(order)"
+                  >
+                    {{ isAr() ? 'معاينة' : 'View' }}
+                  </button>
+                  <button
+                    type="button"
+                    class="cz-action-btn h-7 px-2.5 rounded-md cz-btn-indigo text-[11px] font-bold cursor-pointer"
+                    (click)="printSelectedOrderInvoice(order)"
+                  >
+                    PDF
+                  </button>
+                </div>
+              </div>
+            </article>
+          }
+        </div>
+      }
+
+      <!-- 8. CONTENT (Full-Width Rich Rows) -->
+      @case ('content') {
+        <div class="space-y-3">
+          @for (order of sortedOrders(); track order.id) {
+            <article class="cz-admin-card rounded-xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4 hover:shadow-md transition-shadow">
+              <div class="min-w-0 flex-1 space-y-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <h2 class="text-sm font-extrabold text-[var(--color-text)]">{{ order.customerName }}</h2>
+                  <span class="text-xs font-mono text-[var(--color-text-muted)] numeric-isolate">{{ order.orderNumber }}</span>
+                  <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold" [class]="statusBadgeClass(order.orderStatus)">
+                    {{ statusLabel(order.orderStatus) }}
+                  </span>
+                  <span class="px-2 py-0.5 rounded-full bg-[var(--color-surface)] border border-[var(--color-border)] text-[10px] font-semibold">
+                    {{ order.paymentMethod }} · {{ order.paymentStatus }}
+                  </span>
+                </div>
+                <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-[var(--color-text-muted)] numeric-isolate">
+                  <span>{{ order.shippingCity }} — {{ order.shippingAddress }}</span>
+                  <span>UUID: {{ order.trackingCode }}</span>
+                  <span>{{ i18n.formatDate(order.createdAt) }}</span>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center justify-between lg:justify-end gap-4 shrink-0 border-t lg:border-t-0 border-[var(--color-border)] pt-3 lg:pt-0">
+                <div class="text-start lg:text-end numeric-isolate">
+                  <p class="text-sm font-extrabold text-[var(--color-text)]">{{ i18n.formatMoney(order.totalAmount, order.currencyCode) }}</p>
+                  <p class="text-[11px] text-[var(--color-text-muted)]">{{ isAr() ? 'عدد القطع:' : 'Items:' }} {{ order.totalItemsCount }}</p>
+                </div>
+                <div class="flex items-center gap-2">
+                  <button
+                    type="button"
+                    class="cz-action-btn h-9 px-3.5 rounded-lg bg-[#0284c7] hover:bg-[#0369a1] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                    (click)="selectOrder(order)"
+                  >
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" /><circle cx="12" cy="12" r="3" /></svg>
+                    <span>{{ isAr() ? 'معاينة' : 'View' }}</span>
+                  </button>
+                  <button
+                    type="button"
+                    class="cz-action-btn h-9 px-3.5 rounded-lg cz-btn-indigo text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                    (click)="printSelectedOrderInvoice(order)"
+                  >
+                    <span>🖨</span>
+                    <span>PDF</span>
+                  </button>
+                </div>
+              </div>
+            </article>
+          }
+        </div>
+      }
+    }
+  }
+
+  <!-- Quick-View Order Consult & Status Transition Modal -->
+  @if (selectedOrder(); as ord) {
+    <div
+      class="fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center p-4"
+      role="dialog"
+      aria-modal="true"
+      (click)="closeConsult()"
+    >
+      <div
+        class="w-full max-w-3xl max-h-[90dvh] overflow-y-auto rounded-2xl border border-[var(--color-border)] bg-[var(--color-card)] shadow-2xl text-start"
+        (click)="$event.stopPropagation()"
+      >
+        <div class="sticky top-0 z-10 bg-[var(--color-card)] border-b border-[var(--color-border)] px-6 py-4 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base font-extrabold text-[var(--color-text)] numeric-isolate">
+              {{ isAr() ? 'تفاصيل الطلب:' : 'Order Details:' }} {{ ord.orderNumber }}
+            </h2>
+            <p class="text-xs font-mono text-[var(--color-text-muted)] numeric-isolate">UUID: {{ ord.trackingCode }}</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              class="cz-action-btn h-8 px-3.5 rounded-lg cz-btn-indigo text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+              (click)="printSelectedOrderInvoice(ord)"
+            >
+              <span>🖨</span>
+              <span>{{ isAr() ? 'طباعة الفاتورة (PDF)' : 'Print Invoice (PDF)' }}</span>
+            </button>
+            @if (auth.hasPermission('order:delete:soft')) {
+              <button
+                type="button"
+                class="cz-action-btn h-8 px-3 rounded-lg bg-[#e93d5d] hover:bg-[#d12c4b] text-white text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
+                (click)="openSoftDeleteDialog(ord)"
+              >
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><polyline points="3 6 5 6 21 6" /><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" /></svg>
+                <span>{{ isAr() ? 'حذف' : 'Delete' }}</span>
+              </button>
+            }
+            <span class="px-3 py-1 rounded-full text-xs font-bold" [class]="statusBadgeClass(ord.orderStatus)">
+              {{ statusLabel(ord.orderStatus) }}
+            </span>
+            <button
+              type="button"
+              class="w-8 h-8 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-muted)] hover:text-[var(--color-text)] flex items-center justify-center cursor-pointer"
+              [attr.aria-label]="isAr() ? 'إغلاق' : 'Close'"
+              (click)="closeConsult()"
+            >
+              ✕
+            </button>
+          </div>
+        </div>
+
+        <div class="p-6 space-y-5">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+            <div class="p-4 rounded-xl bg-[var(--color-surface)] border border-[var(--color-border)] space-y-1">
+              <p class="font-bold text-[var(--color-text)]">{{ isAr() ? 'بيانات العميل' : 'Customer' }}</p>
+              <p>{{ ord.customerName }}</p>
+              <p>{{ ord.customerEmail }}</p>
+              <p dir="ltr" class="inline-block numeric-isolate">{{ ord.customerPhone }}</p>
+            </div>
+            <div class="p-4 rounded-xl bg-[var(--color-surface)] border border-[var(--color-border)] space-y-1">
+              <p class="font-bold text-[var(--color-text)]">{{ isAr() ? 'عنوان الشحن' : 'Shipping' }}</p>
+              <p>{{ ord.shippingCity }}</p>
+              <p>{{ ord.shippingAddress }}</p>
+              @if (ord.shippingNotes) {
+                <p class="text-[var(--color-text-muted)]">{{ ord.shippingNotes }}</p>
+              }
+            </div>
+            <div class="p-4 rounded-xl bg-[var(--color-surface)] border border-[var(--color-border)] space-y-1 numeric-isolate">
+              <p class="font-bold text-[var(--color-text)]">{{ isAr() ? 'الدفع والإجمالي' : 'Payment & Totals' }}</p>
+              <p>{{ ord.paymentMethod }} — <strong>{{ ord.paymentStatus }}</strong></p>
+              <p>{{ isAr() ? 'المجموع:' : 'Subtotal:' }} {{ i18n.formatMoney(ord.subtotalAmount, ord.currencyCode) }}</p>
+              <p>{{ isAr() ? 'الشحن:' : 'Shipping:' }} {{ i18n.formatMoney(ord.shippingAmount, ord.currencyCode) }}</p>
+              <p>{{ isAr() ? 'الضريبة:' : 'Tax:' }} {{ i18n.formatMoney(ord.taxAmount, ord.currencyCode) }}</p>
+              <p class="font-extrabold text-sm text-[var(--color-primary)]">
+                {{ isAr() ? 'الإجمالي:' : 'Total:' }} {{ i18n.formatMoney(ord.totalAmount, ord.currencyCode) }}
+              </p>
+            </div>
+          </div>
+
+          @if (ord.items.length > 0) {
+            <div class="space-y-2">
+              <h3 class="text-xs font-bold text-[var(--color-text-muted)]">{{ isAr() ? 'المنتجات' : 'Items' }}</h3>
+              <ul class="divide-y divide-[var(--color-border)] text-xs rounded-xl border border-[var(--color-border)] px-4">
+                @for (item of ord.items; track item.id) {
+                  <li class="py-2.5 flex items-center justify-between gap-2">
+                    <span>{{ item.productName }} × <strong class="numeric-isolate">{{ item.quantity }}</strong></span>
+                    <span class="font-bold numeric-isolate">{{ i18n.formatMoney(item.lineTotal, ord.currencyCode) }}</span>
+                  </li>
+                }
+              </ul>
+            </div>
+          }
+
+          @if (auth.hasPermission('order:status:update') && ord.allowedNextStatuses.length > 0) {
+            <div class="pt-4 border-t border-[var(--color-border)] space-y-3">
+              <label for="order-status-note" class="block text-xs font-bold">
+                {{ isAr() ? 'تحديث حالة الطلب' : 'Transition Order Status' }}
+              </label>
+              <input
+                id="order-status-note"
+                type="text"
+                class="w-full h-10 px-3.5 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-xs"
+                [placeholder]="isAr() ? 'ملاحظة اختيارية لسجل التتبع...' : 'Optional note for status history...'"
+                [value]="statusNote()"
+                (input)="statusNote.set($any($event.target).value)"
+              />
+              <div class="flex flex-wrap items-center gap-2">
+                @for (nextSt of ord.allowedNextStatuses; track nextSt) {
+                  <button
+                    type="button"
+                    [disabled]="updating()"
+                    class="cz-action-btn h-9 px-4 rounded-lg text-xs font-bold cursor-pointer disabled:opacity-50"
+                    [class.bg-[#16b57c]]="nextSt !== 'CANCELLED' && nextSt !== 'RETURNED'"
+                    [class.hover:bg-[#119c6a]]="nextSt !== 'CANCELLED' && nextSt !== 'RETURNED'"
+                    [class.bg-[#e93d5d]]="nextSt === 'CANCELLED' || nextSt === 'RETURNED'"
+                    [class.hover:bg-[#d12c4b]]="nextSt === 'CANCELLED' || nextSt === 'RETURNED'"
+                    [class.text-white]="true"
+                    (click)="transitionSelected(nextSt)"
+                  >
+                    → {{ statusLabel(nextSt) }}
+                  </button>
+                }
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Sleek Soft-Delete Order Confirmation Dialog -->
+  @if (softDeleteTarget(); as target) {
+    <div class="fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center p-4" role="dialog" aria-modal="true" (click)="closeSoftDeleteDialog()">
+      <div class="w-full max-w-md rounded-2xl border border-[var(--color-border)] bg-[var(--color-card)] p-6 space-y-4 text-start shadow-2xl" (click)="$event.stopPropagation()">
+        <div class="flex items-start gap-3">
+          <div class="w-10 h-10 rounded-xl bg-amber-500/15 text-amber-600 shrink-0 flex items-center justify-center" aria-hidden="true">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><polyline points="3 6 5 6 21 6" /><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" /></svg>
+          </div>
+          <div class="space-y-1">
+            <h2 class="text-base font-extrabold text-[var(--color-text)]">{{ isAr() ? 'نقل الطلب إلى سلة المهملات' : 'Move Order to Trash' }}</h2>
+            <p class="text-xs leading-relaxed text-[var(--color-text-muted)]">
+              {{ isAr()
+                ? 'سيتم نقل هذا الطلب إلى سلة المهملات وإخفاؤه من قائمة الطلبات النشطة وتتبع العملاء. عند استرجاعه سيعود للظهور مرة أخرى تلقائيًا.'
+                : 'This order will be moved to trash and hidden from active orders and customer tracking. Once restored, it will appear again automatically.' }}
+            </p>
+          </div>
+        </div>
+        <div class="p-3 rounded-xl bg-[var(--color-surface)] border border-[var(--color-border)] flex items-center justify-between gap-2 text-xs">
+          <div>
+            <p class="font-mono font-bold numeric-isolate">{{ target.orderNumber }}</p>
+            <p class="text-[var(--color-text-muted)]">{{ target.customerName }}</p>
+          </div>
+          <span class="font-extrabold numeric-isolate">{{ i18n.formatMoney(target.totalAmount, target.currencyCode) }}</span>
+        </div>
+        <div class="flex items-center justify-end gap-2.5 pt-1">
+          <button type="button" [disabled]="deletingId() === target.id" class="h-10 px-4 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-xs font-bold cursor-pointer disabled:opacity-50" (click)="closeSoftDeleteDialog()">{{ i18n.t('common.cancel') }}</button>
+          <button type="button" [disabled]="deletingId() === target.id" class="cz-action-btn h-10 px-5 rounded-lg bg-[#e93d5d] hover:bg-[#d12c4b] text-white text-xs font-bold cursor-pointer disabled:opacity-50" (click)="confirmSoftDelete()">
+            {{ deletingId() === target.id ? i18n.t('common.loading') : (isAr() ? 'نقل إلى سلة المهملات' : 'Move to Trash') }}
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+</section>

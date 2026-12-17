@@ -1,0 +1,1 @@
+export * from './lib/storefront-catalog/storefront-catalog';

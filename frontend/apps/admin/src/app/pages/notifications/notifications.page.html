@@ -1,0 +1,53 @@
+<section class="space-y-6 text-start">
+  <h1 class="text-xl font-bold">{{ isAr() ? 'سجل الإشعارات' : 'Notifications Log' }}</h1>
+
+  @if (auth.hasPermission('settings:manage')) {
+    <form (ngSubmit)="onSendTest()" class="p-5 rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] space-y-3">
+      <h2 class="text-sm font-bold">{{ isAr() ? 'إرسال إشعار تجريبي' : 'Send Test Notification' }}</h2>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <select name="channel" class="min-h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-sm" [value]="channel()" (change)="channel.set($any($event.target).value)">
+          <option value="EMAIL">EMAIL</option>
+          <option value="WHATSAPP">WHATSAPP</option>
+          <option value="IN_APP">IN_APP</option>
+        </select>
+        <input type="text" name="recipient" class="min-h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-sm" [placeholder]="isAr() ? 'المستلم (بريد أو هاتف) *' : 'Recipient *'" [value]="recipient()" (input)="recipient.set($any($event.target).value)" required />
+        <input type="text" name="subject" class="min-h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-sm" [placeholder]="isAr() ? 'العنوان *' : 'Subject *'" [value]="subject()" (input)="subject.set($any($event.target).value)" required />
+      </div>
+      <div class="flex gap-2">
+        <input type="text" name="body" class="flex-1 min-h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-sm" [placeholder]="isAr() ? 'نص الرسالة *' : 'Message Body *'" [value]="body()" (input)="body.set($any($event.target).value)" required />
+        <button type="submit" [disabled]="sending()" class="min-h-10 px-5 rounded-lg bg-[var(--color-accent)] text-white text-sm font-bold cursor-pointer disabled:opacity-50">{{ isAr() ? 'إرسال' : 'Send' }}</button>
+      </div>
+    </form>
+  }
+
+  <div class="rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] overflow-x-auto">
+    @if (loading()) {
+      <p class="p-6 text-center text-sm text-[var(--color-text-muted)]">{{ i18n.t('common.loading') }}</p>
+    } @else if (logs().length === 0) {
+      <p class="p-6 text-center text-sm text-[var(--color-text-muted)]">{{ i18n.t('common.emptyState') }}</p>
+    } @else {
+      <table class="w-full border-collapse text-xs text-start">
+        <thead>
+          <tr class="border-b border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-muted)]">
+            <th class="p-3 text-start">{{ isAr() ? 'التاريخ' : 'Date' }}</th>
+            <th class="p-3 text-start">{{ isAr() ? 'القناة' : 'Channel' }}</th>
+            <th class="p-3 text-start">{{ isAr() ? 'المستلم' : 'Recipient' }}</th>
+            <th class="p-3 text-start">{{ isAr() ? 'العنوان' : 'Subject' }}</th>
+            <th class="p-3 text-start">{{ isAr() ? 'الحالة' : 'Status' }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (n of logs(); track n.id) {
+            <tr class="border-b border-[var(--color-border)]">
+              <td class="p-3 numeric-isolate">{{ i18n.formatDate(n.createdAt) }}</td>
+              <td class="p-3 font-mono font-bold">{{ n.channel }}</td>
+              <td class="p-3">{{ n.recipient }}</td>
+              <td class="p-3">{{ n.subject }}</td>
+              <td class="p-3"><span class="px-2 py-0.5 rounded-full bg-emerald-600/15 text-emerald-700 font-bold">{{ n.status }}</span></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </div>
+</section>

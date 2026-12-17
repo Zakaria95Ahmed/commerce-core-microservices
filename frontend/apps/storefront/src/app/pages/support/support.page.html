@@ -1,0 +1,57 @@
+<section class="max-w-5xl mx-auto space-y-6 text-start">
+  <h1 class="text-2xl font-extrabold">{{ isAr() ? 'الدعم الفني والمساعدة' : 'Customer Support & Help' }}</h1>
+
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+    <!-- Open New Ticket -->
+    <form (ngSubmit)="onSubmitTicket()" class="p-6 rounded-2xl border border-[var(--color-border)] bg-[var(--color-card)] space-y-4">
+      <h2 class="text-lg font-bold">{{ isAr() ? 'فتح تذكرة دعم جديدة' : 'Open a Support Ticket' }}</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <input type="text" name="customerName" class="min-h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-sm" [placeholder]="isAr() ? 'الاسم الكامل *' : 'Full Name *'" [value]="customerName()" (input)="customerName.set($any($event.target).value)" required />
+        <input type="email" name="customerEmail" class="min-h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-sm" [placeholder]="isAr() ? 'البريد الإلكتروني *' : 'Email *'" [value]="customerEmail()" (input)="customerEmail.set($any($event.target).value)" required />
+        <input type="tel" name="customerPhone" class="min-h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-sm numeric-isolate" [placeholder]="isAr() ? 'الهاتف (اختياري)' : 'Phone (Optional)'" [value]="customerPhone()" (input)="customerPhone.set($any($event.target).value)" />
+        <input type="text" name="orderNumber" class="min-h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-sm font-mono numeric-isolate" [placeholder]="isAr() ? 'رقم الطلب (اختياري)' : 'Order # (Optional)'" [value]="orderNumber()" (input)="orderNumber.set($any($event.target).value)" />
+      </div>
+      <input type="text" name="subject" class="w-full min-h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-sm" [placeholder]="isAr() ? 'الموضوع *' : 'Subject *'" [value]="subject()" (input)="subject.set($any($event.target).value)" required />
+      <textarea name="message" rows="4" class="w-full p-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-sm" [placeholder]="isAr() ? 'اكتب تفاصيل استفسارك... *' : 'Describe your issue... *'" [value]="message()" (input)="message.set($any($event.target).value)" required></textarea>
+      <button type="submit" [disabled]="submitting()" class="w-full min-h-11 rounded-xl bg-[var(--color-accent)] text-white font-bold text-sm cursor-pointer disabled:opacity-50">
+        {{ submitting() ? i18n.t('common.loading') : (isAr() ? 'إرسال التذكرة' : 'Submit Ticket') }}
+      </button>
+    </form>
+
+    <!-- Track Existing Ticket -->
+    <div class="p-6 rounded-2xl border border-[var(--color-border)] bg-[var(--color-card)] space-y-4">
+      <h2 class="text-lg font-bold">{{ isAr() ? 'متابعة تذكرة سابقة' : 'Track Existing Ticket' }}</h2>
+      <div class="flex gap-2">
+        <input type="text" class="flex-1 min-h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-xs font-mono numeric-isolate" [placeholder]="isAr() ? 'أدخل رمز تتبع التذكرة (UUID)...' : 'Enter Ticket UUID...'" [value]="trackingInput()" (input)="trackingInput.set($any($event.target).value)" (keyup.enter)="lookupTicket()" />
+        <button type="button" class="min-h-10 px-4 rounded-lg cz-btn-coral text-xs font-bold cursor-pointer" (click)="lookupTicket()">{{ isAr() ? 'بحث' : 'Lookup' }}</button>
+      </div>
+
+      @if (trackingError()) {
+        <p role="alert" class="text-xs text-red-600 font-medium">{{ trackingError() }}</p>
+      }
+
+      @if (trackedTicket(); as t) {
+        <article class="p-4 rounded-xl bg-[var(--color-surface)] space-y-3 text-sm">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-mono font-bold numeric-isolate">{{ t.ticketNumber }}</span>
+            <span class="px-2.5 py-0.5 rounded-full bg-blue-600/15 text-blue-700 text-xs font-bold">{{ t.status }}</span>
+          </div>
+          <p class="font-bold">{{ t.subject }}</p>
+          <p class="text-xs text-[var(--color-text-muted)]">{{ t.message }}</p>
+
+          @if (t.replies.length > 0) {
+            <div class="pt-2 border-t border-[var(--color-border)] space-y-2">
+              <p class="text-xs font-bold">{{ isAr() ? 'ردود فريق الدعم' : 'Support Replies' }}</p>
+              @for (r of t.replies; track r.id) {
+                <div class="p-2.5 rounded-lg bg-[var(--color-card)] border border-[var(--color-border)] text-xs">
+                  <p class="font-bold">{{ r.authorName }}</p>
+                  <p class="mt-1">{{ r.message }}</p>
+                </div>
+              }
+            </div>
+          }
+        </article>
+      }
+    </div>
+  </div>
+</section>

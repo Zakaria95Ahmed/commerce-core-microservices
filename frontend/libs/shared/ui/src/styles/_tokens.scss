@@ -1,0 +1,62 @@
+:root {
+  // Typography
+  --ec-font-family-sans:
+    "Inter", "Noto Sans Arabic", "Segoe UI", Tahoma, Arial, sans-serif;
+
+  --ec-font-family-mono:
+    "Cascadia Code", Consolas, "Courier New", monospace;
+
+  --ec-font-size-xs: 0.75rem;
+  --ec-font-size-sm: 0.875rem;
+  --ec-font-size-md: 1rem;
+  --ec-font-size-lg: 1.125rem;
+  --ec-font-size-xl: 1.25rem;
+  --ec-font-size-2xl: 1.5rem;
+  --ec-font-size-3xl: 1.875rem;
+
+  --ec-line-height-body: 1.6;
+  --ec-line-height-heading: 1.25;
+
+  // Spacing
+  --ec-space-1: 0.25rem;
+  --ec-space-2: 0.5rem;
+  --ec-space-3: 0.75rem;
+  --ec-space-4: 1rem;
+  --ec-space-5: 1.25rem;
+  --ec-space-6: 1.5rem;
+  --ec-space-8: 2rem;
+  --ec-space-10: 2.5rem;
+  --ec-space-12: 3rem;
+  --ec-space-16: 4rem;
+
+  // Radius
+  --ec-radius-sm: 0.25rem;
+  --ec-radius-md: 0.5rem;
+  --ec-radius-lg: 0.75rem;
+  --ec-radius-xl: 1rem;
+  --ec-radius-2xl: 1.5rem;
+  --ec-radius-full: 9999px;
+
+  // Shadows
+  --ec-shadow-sm: 0 1px 2px rgb(15 23 42 / 5%);
+  --ec-shadow-md: 0 4px 12px rgb(15 23 42 / 8%);
+  --ec-shadow-lg: 0 12px 28px rgb(15 23 42 / 12%);
+
+  // Layout
+  --ec-container-max-width: 1280px;
+  --ec-content-max-width: 768px;
+
+  // Transitions
+  --ec-transition-fast: 150ms ease;
+  --ec-transition-normal: 200ms ease;
+  --ec-transition-slow: 300ms ease;
+
+  // Layers
+  --ec-z-dropdown: 1000;
+  --ec-z-sticky: 1020;
+  --ec-z-fixed: 1030;
+  --ec-z-modal-backdrop: 1040;
+  --ec-z-modal: 1050;
+  --ec-z-popover: 1060;
+  --ec-z-tooltip: 1070;
+}

@@ -1,0 +1,64 @@
+<section class="space-y-6 text-start">
+  <h1 class="text-xl font-bold">{{ isAr() ? 'دفتر حركات المخزون' : 'Inventory Stock Movements' }}</h1>
+
+  @if (auth.hasPermission('inventory:manage')) {
+    <form (ngSubmit)="onRecordMovement()" class="p-5 rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] space-y-4">
+      <h2 class="text-sm font-bold">{{ isAr() ? 'تسجيل حركة مخزون جديدة' : 'Record Stock Movement' }}</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+        <select name="productId" class="min-h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-sm" [value]="selectedProductId()" (change)="selectedProductId.set($any($event.target).value)">
+          @for (p of products(); track p.id) {
+            <option [value]="p.id">{{ p.name }} ({{ p.stockQuantity }})</option>
+          }
+        </select>
+        <select name="movementType" class="min-h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-sm" [value]="movementType()" (change)="movementType.set($any($event.target).value)">
+          <option value="STOCK_IN">{{ isAr() ? 'إضافة للمخزون (STOCK_IN)' : 'Stock In' }}</option>
+          <option value="STOCK_OUT">{{ isAr() ? 'صرف من المخزون (STOCK_OUT)' : 'Stock Out' }}</option>
+          <option value="ADJUSTMENT">{{ isAr() ? 'تسوية جرد (ADJUSTMENT)' : 'Adjustment' }}</option>
+        </select>
+        <input type="number" name="quantity" class="min-h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-sm numeric-isolate" [value]="quantity()" (input)="quantity.set(+$any($event.target).value)" required />
+        <input type="text" name="referenceCode" class="min-h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-sm" [placeholder]="isAr() ? 'مرجع (اختياري)' : 'Reference (Optional)'" [value]="referenceCode()" (input)="referenceCode.set($any($event.target).value)" />
+        <input type="text" name="note" class="min-h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-sm" [placeholder]="isAr() ? 'ملاحظة' : 'Note'" [value]="note()" (input)="note.set($any($event.target).value)" />
+      </div>
+      <div class="flex justify-end">
+        <button type="submit" [disabled]="saving()" class="min-h-10 px-6 rounded-lg bg-[var(--color-accent)] text-white text-sm font-bold cursor-pointer disabled:opacity-50">{{ i18n.t('common.save') }}</button>
+      </div>
+    </form>
+  }
+
+  <div class="rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] overflow-x-auto">
+    @if (loading()) {
+      <p class="p-6 text-center text-sm text-[var(--color-text-muted)]">{{ i18n.t('common.loading') }}</p>
+    } @else if (movements().length === 0) {
+      <p class="p-6 text-center text-sm text-[var(--color-text-muted)]">{{ i18n.t('common.emptyState') }}</p>
+    } @else {
+      <table class="w-full border-collapse text-xs text-start">
+        <thead>
+          <tr class="border-b border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-muted)]">
+            <th class="p-3 text-start">{{ isAr() ? 'التاريخ' : 'Date' }}</th>
+            <th class="p-3 text-start">{{ isAr() ? 'المنتج' : 'Product' }}</th>
+            <th class="p-3 text-start">{{ isAr() ? 'النوع' : 'Type' }}</th>
+            <th class="p-3 text-start">{{ isAr() ? 'التغير' : 'Delta' }}</th>
+            <th class="p-3 text-start">{{ isAr() ? 'الرصيد بعد' : 'Balance After' }}</th>
+            <th class="p-3 text-start">{{ isAr() ? 'المرجع' : 'Ref' }}</th>
+            <th class="p-3 text-start">{{ isAr() ? 'بواسطة' : 'By' }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (m of movements(); track m.id) {
+            <tr class="border-b border-[var(--color-border)]">
+              <td class="p-3 numeric-isolate">{{ i18n.formatDate(m.createdAt) }}</td>
+              <td class="p-3"><span class="font-bold">{{ m.productName }}</span> <span class="font-mono text-[var(--color-text-muted)]">({{ m.sku }})</span></td>
+              <td class="p-3 font-mono">{{ m.movementType }}</td>
+              <td class="p-3 font-bold numeric-isolate" [class.text-emerald-700]="m.quantityDelta > 0" [class.text-red-600]="m.quantityDelta < 0">
+                {{ m.quantityDelta > 0 ? '+' : '' }}{{ m.quantityDelta }}
+              </td>
+              <td class="p-3 font-bold numeric-isolate">{{ m.balanceAfter }}</td>
+              <td class="p-3 font-mono">{{ m.referenceCode || '—' }}</td>
+              <td class="p-3">{{ m.createdBy }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </div>
+</section>

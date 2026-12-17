@@ -1,0 +1,725 @@
+<section class="space-y-5 text-start">
+  <!-- Unified Executive Toolbar -->
+  <div class="cz-admin-card rounded-xl p-3.5 flex flex-wrap items-center gap-2.5">
+    <div class="flex flex-wrap items-center gap-2 flex-1 min-w-64">
+      <div class="relative flex-1 min-w-48">
+        <span class="pointer-events-none absolute inset-y-0 start-3 flex items-center text-[var(--color-text-muted)]" aria-hidden="true">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-3.5-3.5" />
+          </svg>
+        </span>
+        <input
+          type="search"
+          class="w-full h-10 ps-9 pe-3.5 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-xs text-start focus:outline-none focus:border-[var(--color-indigo)] transition-colors"
+          [placeholder]="isAr() ? 'ابحث باسم التصنيف أو Slug...' : 'Search by category name or slug...'"
+          [value]="searchQuery()"
+          (input)="searchQuery.set($any($event.target).value)"
+        />
+      </div>
+
+      <div class="relative min-w-36">
+        <span class="pointer-events-none absolute inset-y-0 start-3 flex items-center text-[var(--color-text-muted)]" aria-hidden="true">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" />
+          </svg>
+        </span>
+        <select
+          aria-label="Status"
+          class="w-full h-10 ps-8 pe-7 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-xs font-medium cursor-pointer focus:outline-none focus:border-[var(--color-indigo)] transition-colors"
+          [value]="statusFilter()"
+          (change)="onStatusFilterChange($event)"
+        >
+          <option value="all">{{ isAr() ? 'كل الحالات' : 'All Statuses' }}</option>
+          <option value="active">{{ isAr() ? 'نشط' : 'Active' }}</option>
+          <option value="inactive">{{ isAr() ? 'متوقف' : 'Inactive' }}</option>
+        </select>
+      </div>
+
+      <button
+        type="button"
+        class="cz-action-btn h-10 px-4 rounded-lg bg-[#2563eb] hover:bg-[#1d4ed8] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+        (click)="loadAll()"
+      >
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7" />
+          <path d="m20 20-3.5-3.5" />
+        </svg>
+        <span>{{ isAr() ? 'بحث' : 'Search' }}</span>
+      </button>
+    </div>
+
+    <span class="hidden xl:block w-px h-7 bg-[var(--color-border)]" aria-hidden="true"></span>
+
+    <!-- 4 Exports + Sort & 8-Mode View Menus + Add Category -->
+    <div class="flex flex-wrap items-center gap-2">
+      <div class="flex flex-wrap items-center gap-1.5" role="group" [attr.aria-label]="isAr() ? 'تصدير التصنيفات' : 'Export Categories'">
+        <button type="button" class="cz-action-btn h-10 px-3 rounded-lg bg-[#168a52] hover:bg-[#127344] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer" (click)="exportXlsx()">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><polyline points="14 2 14 8 20 8" /><path d="m9.5 12.5 5 5" /><path d="m14.5 12.5-5 5" /></svg>
+          <span>XLSX</span>
+        </button>
+        <button type="button" class="cz-action-btn h-10 px-3 rounded-lg bg-[#f3902c] hover:bg-[#dc7c1b] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer" (click)="exportCsv()">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><polyline points="14 2 14 8 20 8" /><line x1="8" y1="13" x2="16" y2="13" /><line x1="8" y1="17" x2="16" y2="17" /></svg>
+          <span>CSV</span>
+        </button>
+        <button type="button" class="cz-action-btn h-10 px-3 rounded-lg bg-[#e93d5d] hover:bg-[#d12c4b] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer" (click)="exportPdf()">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><polyline points="14 2 14 8 20 8" /><path d="M9 15h6" /><path d="M12 12v6" /></svg>
+          <span>PDF</span>
+        </button>
+        <button type="button" class="cz-action-btn h-10 px-3 rounded-lg bg-[#2d6cdf] hover:bg-[#1f59c5] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer" (click)="exportDocx()">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><polyline points="14 2 14 8 20 8" /><path d="M8 13l1.5 5 2.5-4 2.5 4L16 13" /></svg>
+          <span>DOCX</span>
+        </button>
+      </div>
+
+      <!-- Sort Dropdown -->
+      <div #sortMenuContainer class="relative">
+        <button
+          type="button"
+          class="h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] hover:border-[var(--color-indigo)] text-xs font-semibold text-[var(--color-text)] inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+          [attr.aria-expanded]="sortMenuOpen()"
+          (click)="toggleSortMenu()"
+        >
+          <svg class="w-3.5 h-3.5 text-[#2563eb]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M7 15V4" /><path d="m3 8 4-4 4 4" /><path d="M17 9v11" /><path d="m13 16 4 4 4-4" /></svg>
+          <span>{{ isAr() ? 'فرز' : 'Sort' }}</span>
+          <svg class="w-3 h-3 text-[var(--color-text-muted)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="6 9 12 15 18 9" /></svg>
+        </button>
+
+        @if (sortMenuOpen()) {
+          <div role="menu" class="cz-explorer-menu absolute top-full end-0 mt-1.5 w-52 rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] shadow-xl p-1.5 z-40">
+            @for (opt of sortOptions; track opt.id) {
+              <button
+                type="button"
+                role="menuitemradio"
+                [attr.aria-checked]="sortMode() === opt.id"
+                class="w-full h-9 px-2.5 rounded-lg text-xs flex items-center gap-2.5 text-start transition-colors cursor-pointer hover:bg-[var(--color-surface)]"
+                [class.font-bold]="sortMode() === opt.id"
+                [class.bg-[var(--color-surface)]]="sortMode() === opt.id"
+                (click)="selectSortMode(opt.id)"
+              >
+                <span class="w-3 flex items-center justify-center shrink-0">
+                  @if (sortMode() === opt.id) {
+                    <span class="w-1.5 h-1.5 rounded-full bg-[var(--color-primary)]"></span>
+                  }
+                </span>
+                <span class="flex-1 truncate">{{ isAr() ? opt.labelAr : opt.labelEn }}</span>
+              </button>
+            }
+          </div>
+        }
+      </div>
+
+      <!-- 8-Mode View Dropdown -->
+      <div #viewMenuContainer class="relative">
+        <button
+          type="button"
+          class="h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] hover:border-[var(--color-indigo)] text-xs font-semibold text-[var(--color-text)] inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+          [attr.aria-expanded]="viewMenuOpen()"
+          [title]="activeViewLabel()"
+          (click)="toggleViewMenu()"
+        >
+          <svg class="w-4 h-4 text-[var(--color-text-muted)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2" /><line x1="7" y1="20" x2="17" y2="20" /></svg>
+          <span>{{ isAr() ? 'عرض' : 'View' }}</span>
+          <svg class="w-3 h-3 text-[var(--color-text-muted)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="6 9 12 15 18 9" /></svg>
+        </button>
+
+        @if (viewMenuOpen()) {
+          <div role="menu" class="cz-explorer-menu absolute top-full end-0 mt-1.5 w-56 rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] shadow-xl p-1.5 z-40">
+            @for (opt of viewOptions; track opt.id) {
+              <button
+                type="button"
+                role="menuitemradio"
+                [attr.aria-checked]="viewMode() === opt.id"
+                class="w-full h-9 px-2.5 rounded-lg text-xs flex items-center gap-2.5 text-start transition-colors cursor-pointer hover:bg-[var(--color-surface)]"
+                [class.font-bold]="viewMode() === opt.id"
+                [class.bg-[var(--color-surface)]]="viewMode() === opt.id"
+                (click)="selectViewMode(opt.id)"
+              >
+                <span class="w-3 flex items-center justify-center shrink-0">
+                  @if (viewMode() === opt.id) {
+                    <span class="w-1.5 h-1.5 rounded-full bg-[var(--color-primary)]"></span>
+                  }
+                </span>
+                <span class="w-4 h-4 flex items-center justify-center shrink-0 text-[var(--color-text-muted)]" aria-hidden="true">
+                  @switch (opt.id) {
+                    @case ('extra-large') { <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="18" height="14" rx="2" /><line x1="6" y1="20" x2="18" y2="20" /></svg> }
+                    @case ('large') { <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="5" y="4" width="14" height="12" rx="2" /><line x1="7" y1="19" x2="17" y2="19" /></svg> }
+                    @case ('medium') { <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="7" y="5" width="10" height="9" rx="1.5" /><line x1="7" y1="18" x2="17" y2="18" /></svg> }
+                    @case ('small') { <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="4" y="4" width="6" height="6" rx="1" /><rect x="14" y="4" width="6" height="6" rx="1" /><rect x="4" y="14" width="6" height="6" rx="1" /><rect x="14" y="14" width="6" height="6" rx="1" /></svg> }
+                    @case ('list') { <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><line x1="4" y1="6" x2="10" y2="6" /><line x1="4" y1="12" x2="10" y2="12" /><line x1="4" y1="18" x2="10" y2="18" /><line x1="14" y1="6" x2="20" y2="6" /><line x1="14" y1="12" x2="20" y2="12" /><line x1="14" y1="18" x2="20" y2="18" /></svg> }
+                    @case ('details') { <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><line x1="4" y1="6" x2="20" y2="6" /><line x1="4" y1="10" x2="20" y2="10" /><line x1="4" y1="14" x2="20" y2="14" /><line x1="4" y1="18" x2="20" y2="18" /></svg> }
+                    @case ('tiles') { <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="4" width="6" height="6" rx="1" /><line x1="12" y1="6" x2="21" y2="6" /><line x1="12" y1="9" x2="18" y2="9" /><rect x="3" y="14" width="6" height="6" rx="1" /><line x1="12" y1="16" x2="21" y2="16" /><line x1="12" y1="19" x2="18" y2="19" /></svg> }
+                    @case ('content') { <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="4" width="4" height="4" rx="0.8" /><line x1="10" y1="6" x2="21" y2="6" /><rect x="3" y="10" width="4" height="4" rx="0.8" /><line x1="10" y1="12" x2="21" y2="12" /><rect x="3" y="16" width="4" height="4" rx="0.8" /><line x1="10" y1="18" x2="21" y2="18" /></svg> }
+                  }
+                </span>
+                <span class="flex-1 truncate">{{ isAr() ? opt.labelAr : opt.labelEn }}</span>
+              </button>
+            }
+          </div>
+        }
+      </div>
+
+      @if (auth.hasPermission('product:create')) {
+        <a
+          routerLink="/categories/new"
+          class="cz-action-btn h-10 px-4 rounded-lg bg-[#16b57c] hover:bg-[#119c6a] text-white text-xs font-bold inline-flex items-center gap-1.5"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+            <line x1="12" y1="5" x2="12" y2="19" />
+            <line x1="5" y1="12" x2="19" y2="12" />
+          </svg>
+          <span>{{ isAr() ? 'إضافة تصنيف' : 'Add Category' }}</span>
+        </a>
+      }
+    </div>
+  </div>
+
+  <!-- Categories Display Area (8 View Modes) -->
+  @if (loading()) {
+    <p class="p-10 text-center text-sm text-[var(--color-text-muted)] cz-admin-card rounded-xl">{{ i18n.t('common.loading') }}</p>
+  } @else if (filteredSortedCategories().length === 0) {
+    <p class="p-10 text-center text-sm text-[var(--color-text-muted)] cz-admin-card rounded-xl">{{ i18n.t('common.emptyState') }}</p>
+  } @else {
+    @switch (viewMode()) {
+
+      <!-- 1. EXTRA LARGE ICONS -->
+      @case ('extra-large') {
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          @for (cat of filteredSortedCategories(); track cat.id) {
+            <article class="cz-admin-card rounded-2xl p-6 flex flex-col justify-between space-y-5 hover:shadow-lg transition-shadow">
+              <div class="space-y-4">
+                <div class="flex items-start justify-between gap-3">
+                  <div class="space-y-1">
+                    <span class="inline-block px-2.5 py-0.5 rounded-md bg-[var(--color-surface)] border border-[var(--color-border)] text-[11px] font-mono text-[var(--color-text-muted)] numeric-isolate">
+                      #{{ cat.sortOrder }} · {{ cat.slug }}
+                    </span>
+                    <h2 class="text-xl font-extrabold text-[var(--color-text)]">{{ cat.nameAr }}</h2>
+                    <p class="text-xs text-[var(--color-text-muted)]">{{ cat.nameEn || '—' }}</p>
+                  </div>
+                  <span class="px-3 py-1 rounded-full text-xs font-bold shrink-0" [class.bg-emerald-500/15]="cat.active" [class.text-emerald-600]="cat.active" [class.bg-slate-500/15]="!cat.active" [class.text-slate-500]="!cat.active">
+                    {{ cat.active ? (isAr() ? 'نشط' : 'Active') : (isAr() ? 'متوقف' : 'Inactive') }}
+                  </span>
+                </div>
+                @if (cat.description) {
+                  <p class="text-xs text-[var(--color-text-muted)] leading-relaxed">{{ cat.description }}</p>
+                }
+                <div class="p-3.5 rounded-xl bg-[var(--color-surface)] border border-[var(--color-border)] flex items-center justify-between text-xs numeric-isolate">
+                  <span class="text-[var(--color-text-muted)]">{{ isAr() ? 'المنتجات المرتبطة' : 'Linked Products' }}</span>
+                  <span class="text-base font-extrabold text-[var(--color-text)]">{{ productCount(cat.id) }}</span>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-2 pt-4 border-t border-[var(--color-border)]">
+                <button type="button" class="cz-action-btn flex-1 h-10 px-3.5 rounded-lg bg-[#0284c7] hover:bg-[#0369a1] text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer" (click)="openPreviewDialog(cat)">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" /><circle cx="12" cy="12" r="3" /></svg>
+                  <span>{{ isAr() ? 'معاينة' : 'View' }}</span>
+                </button>
+                @if (auth.hasPermission('product:update')) {
+                  <a [routerLink]="['/categories', cat.id, 'edit']" class="cz-action-btn flex-1 h-10 px-3.5 rounded-lg cz-btn-indigo text-xs font-bold inline-flex items-center justify-center gap-1.5">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" /></svg>
+                    <span>{{ isAr() ? 'تعديل' : 'Edit' }}</span>
+                  </a>
+                }
+                @if (auth.hasPermission('product:delete:soft')) {
+                  <button type="button" [disabled]="deletingId() === cat.id" class="cz-action-btn flex-1 h-10 px-3.5 rounded-lg bg-[#e93d5d] hover:bg-[#d12c4b] text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50" (click)="openSoftDeleteDialog(cat)">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><polyline points="3 6 5 6 21 6" /><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" /></svg>
+                    <span>{{ isAr() ? 'حذف' : 'Delete' }}</span>
+                  </button>
+                }
+              </div>
+            </article>
+          }
+        </div>
+      }
+
+      <!-- 2. LARGE ICONS (3-Column Cards) -->
+      @case ('large') {
+        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+          @for (cat of filteredSortedCategories(); track cat.id) {
+            <article class="cz-admin-card rounded-xl p-5 flex flex-col justify-between space-y-4 hover:shadow-md transition-shadow">
+              <div class="space-y-3">
+                <div class="flex items-start justify-between gap-2">
+                  <span class="w-10 h-10 rounded-xl bg-[var(--color-surface)] border border-[var(--color-border)] flex items-center justify-center text-sm font-extrabold text-[var(--color-indigo)] numeric-isolate">
+                    {{ cat.sortOrder }}
+                  </span>
+                  <button
+                    type="button"
+                    role="switch" [attr.aria-checked]="cat.active"
+                    [disabled]="togglingId() === cat.id || !auth.hasPermission('product:update')"
+                    class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] font-bold transition-colors cursor-pointer disabled:opacity-60"
+                    [class.bg-emerald-500/12]="cat.active"
+                    [class.border-emerald-500/35]="cat.active"
+                    [class.text-emerald-600]="cat.active"
+                    [class.bg-slate-500/12]="!cat.active"
+                    [class.border-slate-500/30]="!cat.active"
+                    [class.text-slate-500]="!cat.active"
+                    (click)="toggleActive(cat)"
+                  >
+                    <span class="w-7 h-4 p-0.5 rounded-full inline-flex items-center shrink-0" [class.bg-emerald-500]="cat.active" [class.justify-end]="cat.active" [class.bg-slate-400]="!cat.active" [class.justify-start]="!cat.active" aria-hidden="true">
+                      <span class="w-3 h-3 rounded-full bg-white"></span>
+                    </span>
+                    <span>{{ cat.active ? (isAr() ? 'نشط' : 'Active') : (isAr() ? 'متوقف' : 'Inactive') }}</span>
+                  </button>
+                </div>
+                <div class="space-y-1">
+                  <h2 class="text-base font-bold text-[var(--color-text)] truncate">{{ cat.nameAr }}</h2>
+                  <p class="text-xs text-[var(--color-text-muted)] truncate">{{ cat.nameEn || '—' }}</p>
+                  <div class="flex items-center justify-between pt-1 text-xs">
+                    <span class="font-mono text-[11px] text-[var(--color-text-muted)] numeric-isolate">{{ cat.slug }}</span>
+                    <span class="px-2 py-0.5 rounded-full bg-[var(--color-surface)] border border-[var(--color-border)] font-bold numeric-isolate">
+                      {{ productCount(cat.id) }} {{ isAr() ? 'منتج' : 'items' }}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-2 pt-3 border-t border-[var(--color-border)]">
+                <button type="button" class="cz-action-btn flex-1 h-9 px-3 rounded-lg bg-[#0284c7] hover:bg-[#0369a1] text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer" (click)="openPreviewDialog(cat)">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" /><circle cx="12" cy="12" r="3" /></svg>
+                  <span>{{ isAr() ? 'معاينة' : 'View' }}</span>
+                </button>
+                @if (auth.hasPermission('product:update')) {
+                  <a [routerLink]="['/categories', cat.id, 'edit']" class="cz-action-btn flex-1 h-9 px-3 rounded-lg cz-btn-indigo text-xs font-bold inline-flex items-center justify-center gap-1.5">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" /></svg>
+                    <span>{{ isAr() ? 'تعديل' : 'Edit' }}</span>
+                  </a>
+                }
+                @if (auth.hasPermission('product:delete:soft')) {
+                  <button type="button" [disabled]="deletingId() === cat.id" class="cz-action-btn flex-1 h-9 px-3 rounded-lg bg-[#e93d5d] hover:bg-[#d12c4b] text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50" (click)="openSoftDeleteDialog(cat)">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><polyline points="3 6 5 6 21 6" /><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" /></svg>
+                    <span>{{ isAr() ? 'حذف' : 'Delete' }}</span>
+                  </button>
+                }
+              </div>
+            </article>
+          }
+        </div>
+      }
+
+      <!-- 3. MEDIUM ICONS -->
+      @case ('medium') {
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+          @for (cat of filteredSortedCategories(); track cat.id) {
+            <article class="cz-admin-card rounded-xl p-3.5 flex flex-col justify-between space-y-3 hover:shadow-md transition-shadow">
+              <div class="space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[11px] font-mono text-[var(--color-text-muted)] numeric-isolate">#{{ cat.sortOrder }}</span>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold" [class.bg-emerald-500/15]="cat.active" [class.text-emerald-600]="cat.active" [class.bg-slate-500/15]="!cat.active" [class.text-slate-500]="!cat.active">
+                    {{ cat.active ? (isAr() ? 'نشط' : 'Active') : (isAr() ? 'متوقف' : 'Inactive') }}
+                  </span>
+                </div>
+                <h2 class="text-xs font-bold text-[var(--color-text)] truncate">{{ cat.nameAr }}</h2>
+                <p class="text-[11px] text-[var(--color-text-muted)] truncate">{{ cat.nameEn || cat.slug }}</p>
+                <p class="text-[11px] font-bold text-[var(--color-text)] numeric-isolate">{{ isAr() ? 'المنتجات:' : 'Products:' }} {{ productCount(cat.id) }}</p>
+              </div>
+              <div class="flex items-center gap-1.5 pt-2 border-t border-[var(--color-border)]">
+                <button type="button" class="cz-action-btn h-8 px-2.5 rounded-md bg-[#0284c7] hover:bg-[#0369a1] text-white text-[11px] font-bold inline-flex items-center justify-center cursor-pointer" [title]="isAr() ? 'معاينة' : 'View'" (click)="openPreviewDialog(cat)">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" /><circle cx="12" cy="12" r="3" /></svg>
+                </button>
+                @if (auth.hasPermission('product:update')) {
+                  <a [routerLink]="['/categories', cat.id, 'edit']" class="cz-action-btn flex-1 h-8 px-2.5 rounded-md cz-btn-indigo text-[11px] font-bold inline-flex items-center justify-center gap-1">
+                    <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" /></svg>
+                    <span>{{ isAr() ? 'تعديل' : 'Edit' }}</span>
+                  </a>
+                }
+                @if (auth.hasPermission('product:delete:soft')) {
+                  <button type="button" [disabled]="deletingId() === cat.id" class="cz-action-btn h-8 px-2.5 rounded-md bg-[#e93d5d] hover:bg-[#d12c4b] text-white text-[11px] font-bold inline-flex items-center justify-center cursor-pointer disabled:opacity-50" [title]="isAr() ? 'حذف' : 'Delete'" (click)="openSoftDeleteDialog(cat)">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><polyline points="3 6 5 6 21 6" /><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" /></svg>
+                  </button>
+                }
+              </div>
+            </article>
+          }
+        </div>
+      }
+
+      <!-- 4. SMALL ICONS -->
+      @case ('small') {
+        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3">
+          @for (cat of filteredSortedCategories(); track cat.id) {
+            <article class="cz-admin-card rounded-xl p-3 flex flex-col justify-between space-y-2 text-center hover:shadow-md transition-shadow">
+              <div class="space-y-1">
+                <span class="inline-flex w-8 h-8 rounded-lg bg-[var(--color-surface)] border border-[var(--color-border)] items-center justify-center text-xs font-extrabold text-[var(--color-indigo)] numeric-isolate">
+                  {{ productCount(cat.id) }}
+                </span>
+                <h2 class="text-[11px] font-bold text-[var(--color-text)] truncate" [title]="cat.name">{{ cat.name }}</h2>
+                <p class="text-[10px] font-mono text-[var(--color-text-muted)] truncate numeric-isolate">{{ cat.slug }}</p>
+              </div>
+              <div class="flex items-center justify-center gap-1.5 pt-1.5 border-t border-[var(--color-border)]">
+                <button type="button" class="cz-action-btn w-7 h-7 rounded-md bg-[#0284c7] hover:bg-[#0369a1] text-white inline-flex items-center justify-center cursor-pointer" [title]="isAr() ? 'معاينة' : 'View'" (click)="openPreviewDialog(cat)">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" /><circle cx="12" cy="12" r="3" /></svg>
+                </button>
+                @if (auth.hasPermission('product:update')) {
+                  <a [routerLink]="['/categories', cat.id, 'edit']" class="cz-action-btn w-7 h-7 rounded-md cz-btn-indigo inline-flex items-center justify-center" [title]="isAr() ? 'تعديل' : 'Edit'">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" /></svg>
+                  </a>
+                }
+                @if (auth.hasPermission('product:delete:soft')) {
+                  <button type="button" [disabled]="deletingId() === cat.id" class="cz-action-btn w-7 h-7 rounded-md bg-[#e93d5d] hover:bg-[#d12c4b] text-white inline-flex items-center justify-center cursor-pointer disabled:opacity-50" [title]="isAr() ? 'حذف' : 'Delete'" (click)="openSoftDeleteDialog(cat)">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><polyline points="3 6 5 6 21 6" /><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" /></svg>
+                  </button>
+                }
+              </div>
+            </article>
+          }
+        </div>
+      }
+
+      <!-- 5. LIST -->
+      @case ('list') {
+        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2.5">
+          @for (cat of filteredSortedCategories(); track cat.id) {
+            <article class="cz-admin-card rounded-lg px-3 py-2.5 flex items-center justify-between gap-2.5 hover:bg-[var(--color-surface)]/70 transition-colors">
+              <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                <span class="w-8 h-8 rounded-md bg-[var(--color-surface)] border border-[var(--color-border)] shrink-0 flex items-center justify-center text-xs font-extrabold text-[var(--color-indigo)] numeric-isolate">
+                  {{ cat.sortOrder }}
+                </span>
+                <div class="min-w-0">
+                  <p class="text-xs font-bold text-[var(--color-text)] truncate">{{ cat.nameAr }}</p>
+                  <p class="text-[11px] text-[var(--color-text-muted)] truncate numeric-isolate">{{ cat.slug }} · {{ productCount(cat.id) }}</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <button type="button" class="w-7 h-7 rounded-md bg-[#0284c7] hover:bg-[#0369a1] text-white inline-flex items-center justify-center cursor-pointer" [title]="isAr() ? 'معاينة' : 'View'" (click)="openPreviewDialog(cat)">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" /><circle cx="12" cy="12" r="3" /></svg>
+                </button>
+                @if (auth.hasPermission('product:update')) {
+                  <a [routerLink]="['/categories', cat.id, 'edit']" class="w-7 h-7 rounded-md cz-btn-indigo inline-flex items-center justify-center" [title]="isAr() ? 'تعديل' : 'Edit'">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" /></svg>
+                  </a>
+                }
+                @if (auth.hasPermission('product:delete:soft')) {
+                  <button type="button" [disabled]="deletingId() === cat.id" class="w-7 h-7 rounded-md bg-[#e93d5d] hover:bg-[#d12c4b] text-white inline-flex items-center justify-center cursor-pointer disabled:opacity-50" [title]="isAr() ? 'حذف' : 'Delete'" (click)="openSoftDeleteDialog(cat)">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><polyline points="3 6 5 6 21 6" /><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" /></svg>
+                  </button>
+                }
+              </div>
+            </article>
+          }
+        </div>
+      }
+
+      <!-- 6. DETAILS (Full Table View) -->
+      @case ('details') {
+        <div class="cz-admin-card rounded-xl overflow-x-auto">
+          <table class="w-full border-collapse text-xs text-start">
+            <thead>
+              <tr class="border-b border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-muted)] font-bold">
+                <th class="py-3.5 px-4 text-start">#</th>
+                <th class="py-3.5 px-4 text-start">{{ isAr() ? 'الاسم (عربي)' : 'Name (AR)' }}</th>
+                <th class="py-3.5 px-4 text-start">{{ isAr() ? 'الاسم (إنجليزي)' : 'Name (EN)' }}</th>
+                <th class="py-3.5 px-4 text-start">Slug</th>
+                <th class="py-3.5 px-4 text-center">{{ isAr() ? 'المنتجات' : 'Products' }}</th>
+                <th class="py-3.5 px-4 text-center">{{ isAr() ? 'الحالة' : 'Status' }}</th>
+                <th class="py-3.5 px-4 text-end">{{ isAr() ? 'إجراءات' : 'Actions' }}</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[var(--color-border)]">
+              @for (cat of filteredSortedCategories(); track cat.id) {
+                <tr class="hover:bg-[var(--color-surface)]/70 transition-colors">
+                  <td class="py-3 px-4 font-mono text-[var(--color-text-muted)] numeric-isolate">{{ cat.sortOrder }}</td>
+                  <td class="py-3 px-4 font-bold text-[var(--color-text)]">{{ cat.nameAr }}</td>
+                  <td class="py-3 px-4 text-[var(--color-text-muted)]">{{ cat.nameEn || '—' }}</td>
+                  <td class="py-3 px-4 font-mono text-[11px] text-[var(--color-text-muted)] numeric-isolate">{{ cat.slug }}</td>
+                  <td class="py-3 px-4 text-center numeric-isolate">
+                    <a routerLink="/products" [queryParams]="{ category: cat.slug }" class="inline-flex items-center justify-center min-w-8 px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-500 hover:bg-indigo-500/25 font-bold">
+                      {{ productCount(cat.id) }}
+                    </a>
+                  </td>
+                  <td class="py-3 px-4 text-center">
+                    @if (auth.hasPermission('product:update')) {
+                      <button
+                        type="button"
+                        role="switch"
+                        [attr.aria-checked]="cat.active"
+                        [disabled]="togglingId() === cat.id"
+                        [title]="cat.active ? (isAr() ? 'اضغط لتعطيل التصنيف' : 'Click to deactivate') : (isAr() ? 'اضغط لتنشيط التصنيف' : 'Click to activate')"
+                        class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full border text-[11px] font-bold transition-colors cursor-pointer disabled:opacity-50"
+                        [class.bg-emerald-500/12]="cat.active"
+                        [class.border-emerald-500/35]="cat.active"
+                        [class.text-emerald-600]="cat.active"
+                        [class.bg-slate-500/12]="!cat.active"
+                        [class.border-slate-500/30]="!cat.active"
+                        [class.text-slate-500]="!cat.active"
+                        (click)="toggleActive(cat)"
+                      >
+                        <span
+                          class="w-8 h-4.5 p-0.5 rounded-full inline-flex items-center transition-colors shrink-0"
+                          [class.bg-emerald-500]="cat.active"
+                          [class.justify-end]="cat.active"
+                          [class.bg-slate-400]="!cat.active"
+                          [class.justify-start]="!cat.active"
+                          aria-hidden="true"
+                        >
+                          <span class="w-3.5 h-3.5 rounded-full bg-white shadow-xs"></span>
+                        </span>
+                        <span>{{ cat.active ? (isAr() ? 'نشط' : 'Active') : (isAr() ? 'متوقف' : 'Inactive') }}</span>
+                      </button>
+                    } @else {
+                      <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold" [class.bg-emerald-500/15]="cat.active" [class.text-emerald-600]="cat.active" [class.bg-slate-500/15]="!cat.active" [class.text-slate-500]="!cat.active">
+                        {{ cat.active ? (isAr() ? 'نشط' : 'Active') : (isAr() ? 'متوقف' : 'Inactive') }}
+                      </span>
+                    }
+                  </td>
+                  <td class="py-3 px-4 text-end">
+                    <div class="inline-flex items-center gap-2">
+                      <button type="button" class="cz-action-btn h-8 px-3 rounded-lg bg-[#0284c7] hover:bg-[#0369a1] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer" (click)="openPreviewDialog(cat)">
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" /><circle cx="12" cy="12" r="3" /></svg>
+                        <span>{{ isAr() ? 'معاينة' : 'View' }}</span>
+                      </button>
+                      @if (auth.hasPermission('product:update')) {
+                        <a [routerLink]="['/categories', cat.id, 'edit']" class="cz-action-btn h-8 px-3.5 rounded-lg cz-btn-indigo text-xs font-bold inline-flex items-center gap-1.5">
+                          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" /></svg>
+                          <span>{{ isAr() ? 'تعديل' : 'Edit' }}</span>
+                        </a>
+                      }
+                      @if (auth.hasPermission('product:delete:soft')) {
+                        <button type="button" [disabled]="deletingId() === cat.id" class="cz-action-btn h-8 px-3 rounded-lg bg-[#e93d5d] hover:bg-[#d12c4b] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50" (click)="openSoftDeleteDialog(cat)">
+                          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><polyline points="3 6 5 6 21 6" /><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" /></svg>
+                          <span>{{ isAr() ? 'حذف' : 'Delete' }}</span>
+                        </button>
+                      }
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+
+      <!-- 7. TILES -->
+      @case ('tiles') {
+        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+          @for (cat of filteredSortedCategories(); track cat.id) {
+            <article class="cz-admin-card rounded-xl p-3.5 flex items-center gap-3.5 hover:shadow-md transition-shadow">
+              <div class="w-14 h-14 rounded-xl bg-[var(--color-surface)] border border-[var(--color-border)] shrink-0 flex flex-col items-center justify-center numeric-isolate">
+                <span class="text-base font-extrabold text-[var(--color-indigo)]">{{ productCount(cat.id) }}</span>
+                <span class="text-[9px] text-[var(--color-text-muted)]">{{ isAr() ? 'منتج' : 'items' }}</span>
+              </div>
+              <div class="min-w-0 flex-1 space-y-1">
+                <div class="flex items-center justify-between gap-2">
+                  <h2 class="text-xs font-bold text-[var(--color-text)] truncate">{{ cat.nameAr }}</h2>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0" [class.bg-emerald-500/15]="cat.active" [class.text-emerald-600]="cat.active" [class.bg-slate-500/15]="!cat.active" [class.text-slate-500]="!cat.active">
+                    {{ cat.active ? (isAr() ? 'نشط' : 'Active') : (isAr() ? 'متوقف' : 'Inactive') }}
+                  </span>
+                </div>
+                <p class="text-[11px] text-[var(--color-text-muted)] truncate">{{ cat.nameEn || '—' }} · <span class="font-mono numeric-isolate">{{ cat.slug }}</span></p>
+                <div class="flex flex-wrap items-center gap-1.5 pt-1">
+                  <button type="button" class="cz-action-btn h-7 px-2.5 rounded-md bg-[#0284c7] hover:bg-[#0369a1] text-white text-[11px] font-bold cursor-pointer" (click)="openPreviewDialog(cat)">{{ isAr() ? 'معاينة' : 'View' }}</button>
+                  @if (auth.hasPermission('product:update')) {
+                    <a [routerLink]="['/categories', cat.id, 'edit']" class="cz-action-btn h-7 px-2.5 rounded-md cz-btn-indigo text-[11px] font-bold inline-flex items-center">{{ isAr() ? 'تعديل' : 'Edit' }}</a>
+                  }
+                  @if (auth.hasPermission('product:delete:soft')) {
+                    <button type="button" [disabled]="deletingId() === cat.id" class="cz-action-btn h-7 px-2.5 rounded-md bg-[#e93d5d] hover:bg-[#d12c4b] text-white text-[11px] font-bold cursor-pointer disabled:opacity-50" (click)="openSoftDeleteDialog(cat)">{{ isAr() ? 'حذف' : 'Delete' }}</button>
+                  }
+                </div>
+              </div>
+            </article>
+          }
+        </div>
+      }
+
+      <!-- 8. CONTENT -->
+      @case ('content') {
+        <div class="space-y-3">
+          @for (cat of filteredSortedCategories(); track cat.id) {
+            <article class="cz-admin-card rounded-xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4 hover:shadow-md transition-shadow">
+              <div class="flex items-start gap-3.5 min-w-0 flex-1">
+                <div class="w-12 h-12 rounded-xl bg-[var(--color-surface)] border border-[var(--color-border)] shrink-0 flex items-center justify-center text-sm font-extrabold text-[var(--color-indigo)] numeric-isolate">
+                  #{{ cat.sortOrder }}
+                </div>
+                <div class="min-w-0 space-y-1">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <h2 class="text-sm font-extrabold text-[var(--color-text)]">{{ cat.nameAr }}</h2>
+                    @if (cat.nameEn) {
+                      <span class="text-xs text-[var(--color-text-muted)]">({{ cat.nameEn }})</span>
+                    }
+                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold" [class.bg-emerald-500/15]="cat.active" [class.text-emerald-600]="cat.active" [class.bg-slate-500/15]="!cat.active" [class.text-slate-500]="!cat.active">
+                      {{ cat.active ? (isAr() ? 'نشط' : 'Active') : (isAr() ? 'متوقف' : 'Inactive') }}
+                    </span>
+                  </div>
+                  @if (cat.description) {
+                    <p class="text-xs text-[var(--color-text-muted)] line-clamp-1">{{ cat.description }}</p>
+                  }
+                  <p class="text-[11px] font-mono text-[var(--color-text-muted)] numeric-isolate">Slug: {{ cat.slug }}</p>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center justify-between lg:justify-end gap-4 shrink-0 border-t lg:border-t-0 border-[var(--color-border)] pt-3 lg:pt-0">
+                <div class="text-start lg:text-end numeric-isolate">
+                  <p class="text-sm font-extrabold text-[var(--color-text)]">{{ productCount(cat.id) }}</p>
+                  <p class="text-[11px] text-[var(--color-text-muted)]">{{ isAr() ? 'منتج مرتبط' : 'Linked products' }}</p>
+                </div>
+                <div class="flex items-center gap-2">
+                  <button type="button" class="cz-action-btn h-9 px-3.5 rounded-lg bg-[#0284c7] hover:bg-[#0369a1] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer" (click)="openPreviewDialog(cat)">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" /><circle cx="12" cy="12" r="3" /></svg>
+                    <span>{{ isAr() ? 'معاينة' : 'View' }}</span>
+                  </button>
+                  @if (auth.hasPermission('product:update')) {
+                    <a [routerLink]="['/categories', cat.id, 'edit']" class="cz-action-btn h-9 px-3.5 rounded-lg cz-btn-indigo text-xs font-bold inline-flex items-center gap-1.5">
+                      <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" /></svg>
+                      <span>{{ isAr() ? 'تعديل' : 'Edit' }}</span>
+                    </a>
+                  }
+                  @if (auth.hasPermission('product:delete:soft')) {
+                    <button type="button" [disabled]="deletingId() === cat.id" class="cz-action-btn h-9 px-3.5 rounded-lg bg-[#e93d5d] hover:bg-[#d12c4b] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50" (click)="openSoftDeleteDialog(cat)">
+                      <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><polyline points="3 6 5 6 21 6" /><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" /></svg>
+                      <span>{{ isAr() ? 'حذف' : 'Delete' }}</span>
+                    </button>
+                  }
+                </div>
+              </div>
+            </article>
+          }
+        </div>
+      }
+    }
+  }
+
+  <!-- Quick-View Category Details Modal -->
+  @if (previewTarget(); as cat) {
+    <div class="fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center p-4" role="dialog" aria-modal="true" (click)="closePreviewDialog()">
+      <div class="w-full max-w-2xl max-h-[90dvh] overflow-y-auto rounded-2xl border border-[var(--color-border)] bg-[var(--color-card)] shadow-2xl text-start" (click)="$event.stopPropagation()">
+        <div class="sticky top-0 z-10 bg-[var(--color-card)] border-b border-[var(--color-border)] px-6 py-4 flex items-start justify-between gap-4">
+          <div class="min-w-0 space-y-0.5">
+            <h2 class="text-base sm:text-lg font-extrabold text-[var(--color-text)] truncate">{{ cat.nameAr }}</h2>
+            <p class="text-xs text-[var(--color-text-muted)] truncate">{{ cat.nameEn || '—' }} · <span class="font-mono numeric-isolate">{{ cat.slug }}</span></p>
+          </div>
+          <button type="button" class="w-8 h-8 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-muted)] hover:text-[var(--color-text)] flex items-center justify-center shrink-0 cursor-pointer" [attr.aria-label]="isAr() ? 'إغلاق' : 'Close'" (click)="closePreviewDialog()">✕</button>
+        </div>
+
+        <div class="p-6 space-y-5 text-xs">
+          <div class="grid grid-cols-3 gap-3 numeric-isolate">
+            <div class="p-3 rounded-xl bg-[var(--color-surface)] border border-[var(--color-border)]">
+              <p class="text-[10px] text-[var(--color-text-muted)]">{{ isAr() ? 'ترتيب العرض' : 'Sort Order' }}</p>
+              <p class="font-extrabold text-sm text-[var(--color-text)] mt-0.5">#{{ cat.sortOrder }}</p>
+            </div>
+            <div class="p-3 rounded-xl bg-[var(--color-surface)] border border-[var(--color-border)]">
+              <p class="text-[10px] text-[var(--color-text-muted)]">{{ isAr() ? 'عدد المنتجات' : 'Products' }}</p>
+              <p class="font-extrabold text-sm text-[var(--color-text)] mt-0.5">{{ productCount(cat.id) }}</p>
+            </div>
+            <div class="p-3 rounded-xl bg-[var(--color-surface)] border border-[var(--color-border)]">
+              <p class="text-[10px] text-[var(--color-text-muted)]">{{ isAr() ? 'الحالة' : 'Status' }}</p>
+              <p class="font-extrabold text-sm mt-0.5" [class.text-emerald-600]="cat.active" [class.text-slate-500]="!cat.active">
+                {{ cat.active ? (isAr() ? 'نشط' : 'Active') : (isAr() ? 'متوقف' : 'Inactive') }}
+              </p>
+            </div>
+          </div>
+
+          @if (cat.description) {
+            <div class="space-y-1">
+              <p class="font-bold text-[var(--color-text)]">{{ isAr() ? 'الوصف' : 'Description' }}</p>
+              <p class="text-[var(--color-text-muted)] leading-relaxed">{{ cat.description }}</p>
+            </div>
+          }
+
+          <div class="space-y-2">
+            <p class="font-bold text-[var(--color-text)]">{{ isAr() ? 'المنتجات داخل هذا التصنيف' : 'Products in this Category' }}</p>
+            @if (previewCategoryProducts().length === 0) {
+              <p class="p-4 rounded-xl bg-[var(--color-surface)] border border-[var(--color-border)] text-center text-[var(--color-text-muted)]">
+                {{ isAr() ? 'لا توجد منتجات مرتبطة بهذا التصنيف حاليًا.' : 'No products currently linked to this category.' }}
+              </p>
+            } @else {
+              <ul class="divide-y divide-[var(--color-border)] rounded-xl border border-[var(--color-border)] px-4">
+                @for (prod of previewCategoryProducts(); track prod.id) {
+                  <li class="py-2.5 flex items-center justify-between gap-3">
+                    <div class="min-w-0">
+                      <p class="font-bold text-[var(--color-text)] truncate">{{ prod.name }}</p>
+                      <p class="text-[10px] font-mono text-[var(--color-text-muted)] numeric-isolate">{{ prod.sku }}</p>
+                    </div>
+                    <span class="font-bold numeric-isolate shrink-0">{{ i18n.formatMoney(prod.effectivePrice, prod.currencyCode) }}</span>
+                  </li>
+                }
+              </ul>
+            }
+          </div>
+        </div>
+
+        <div class="border-t border-[var(--color-border)] px-6 py-4 flex flex-wrap items-center justify-between gap-3 bg-[var(--color-surface)]/50">
+          <a [href]="storefrontCategoryUrl(cat.slug)" target="_blank" rel="noopener noreferrer" class="cz-action-btn h-9 px-4 rounded-lg bg-[#0284c7] hover:bg-[#0369a1] text-white text-xs font-bold inline-flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /><polyline points="15 3 21 3 21 9" /><line x1="10" y1="14" x2="21" y2="3" /></svg>
+            <span>{{ isAr() ? 'فتح في المتجر' : 'Open in Storefront' }}</span>
+          </a>
+
+          <div class="flex items-center gap-2">
+            <a routerLink="/products" [queryParams]="{ category: cat.slug }" class="cz-action-btn h-9 px-4 rounded-lg cz-btn-indigo text-xs font-bold inline-flex items-center gap-1.5" (click)="closePreviewDialog()">
+              <span>{{ isAr() ? 'منتجات التصنيف' : 'Category Products' }}</span>
+            </a>
+            @if (auth.hasPermission('product:update')) {
+              <button
+                type="button"
+                [disabled]="togglingId() === cat.id"
+                class="cz-action-btn h-9 px-4 rounded-lg text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                [class.bg-amber-600]="cat.active"
+                [class.hover:bg-amber-700]="cat.active"
+                [class.bg-[#16b57c]]="!cat.active"
+                [class.hover:bg-[#119c6a]]="!cat.active"
+                (click)="toggleActive(cat)"
+              >
+                <span>{{ cat.active ? (isAr() ? 'تعطيل' : 'Deactivate') : (isAr() ? 'تنشيط' : 'Activate') }}</span>
+              </button>
+              <a [routerLink]="['/categories', cat.id, 'edit']" class="cz-action-btn h-9 px-4 rounded-lg bg-[#16b57c] hover:bg-[#119c6a] text-white text-xs font-bold inline-flex items-center gap-1.5" (click)="closePreviewDialog()">
+                <span>{{ isAr() ? 'تعديل' : 'Edit' }}</span>
+              </a>
+            }
+            <button type="button" class="h-9 px-4 rounded-lg border border-[var(--color-border)] bg-[var(--color-card)] text-xs font-bold text-[var(--color-text)] cursor-pointer" (click)="closePreviewDialog()">
+              {{ isAr() ? 'إغلاق' : 'Close' }}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Sleek Soft-Delete Category Confirmation Dialog -->
+  @if (softDeleteTarget(); as target) {
+    <div class="fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center p-4" role="dialog" aria-modal="true" (click)="closeSoftDeleteDialog()">
+      <div class="w-full max-w-md rounded-2xl border border-[var(--color-border)] bg-[var(--color-card)] p-6 space-y-4 text-start shadow-2xl" (click)="$event.stopPropagation()">
+        <div class="flex items-start gap-3">
+          <div class="w-10 h-10 rounded-xl bg-amber-500/15 text-amber-600 shrink-0 flex items-center justify-center" aria-hidden="true">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><polyline points="3 6 5 6 21 6" /><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" /><path d="M10 11v6" /><path d="M14 11v6" /></svg>
+          </div>
+          <div class="space-y-1">
+            <h2 class="text-base font-extrabold text-[var(--color-text)]">
+              {{ isAr() ? 'نقل التصنيف إلى سلة المهملات' : 'Move Category to Trash' }}
+            </h2>
+            <p class="text-xs leading-relaxed text-[var(--color-text-muted)]">
+              {{ isAr()
+                ? 'سيتم نقل هذا التصنيف إلى سلة المهملات وإخفاؤه من المتجر. عند استرجاعه من سلة محذوفات التصنيفات سيعود للظهور تلقائيًا.'
+                : 'This category will be moved to trash and hidden from the storefront. You can restore it anytime from Categories Trash.' }}
+            </p>
+          </div>
+        </div>
+
+        <div class="p-3 rounded-xl bg-[var(--color-surface)] border border-[var(--color-border)] flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <p class="text-xs font-bold text-[var(--color-text)] truncate">{{ target.nameAr }}</p>
+            <p class="text-[11px] font-mono text-[var(--color-text-muted)] numeric-isolate">{{ target.slug }}</p>
+          </div>
+          <span class="px-2.5 py-0.5 rounded-full bg-indigo-500/15 text-indigo-500 text-xs font-bold numeric-isolate shrink-0">
+            {{ productCount(target.id) }} {{ isAr() ? 'منتج' : 'items' }}
+          </span>
+        </div>
+
+        @if (productCount(target.id) > 0) {
+          <div class="p-3 rounded-lg bg-red-500/10 border border-red-500/25 text-[11px] leading-relaxed text-red-600 dark:text-red-400">
+            {{ isAr()
+              ? 'تنبيه: هذا التصنيف يحتوي على منتجات نشطة. يجب نقل أو حذف منتجاته أولًا قبل حذفه.'
+              : 'Notice: This category still has active products. Reassign or remove them before deleting.' }}
+          </div>
+        }
+
+        <div class="flex items-center justify-end gap-2.5 pt-1">
+          <button type="button" [disabled]="deletingId() === target.id" class="h-10 px-4 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-xs font-bold text-[var(--color-text)] cursor-pointer disabled:opacity-50" (click)="closeSoftDeleteDialog()">
+            {{ i18n.t('common.cancel') }}
+          </button>
+          <button type="button" [disabled]="deletingId() === target.id" class="cz-action-btn h-10 px-5 rounded-lg bg-[#e93d5d] hover:bg-[#d12c4b] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50" (click)="confirmSoftDelete()">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><polyline points="3 6 5 6 21 6" /><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" /></svg>
+            <span>{{ deletingId() === target.id ? i18n.t('common.loading') : (isAr() ? 'نقل إلى سلة المهملات' : 'Move to Trash') }}</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+</section>

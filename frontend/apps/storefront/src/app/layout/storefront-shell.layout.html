@@ -1,0 +1,425 @@
+<div class="storefront-shell min-h-dvh flex flex-col bg-[var(--color-surface)] text-[var(--color-text)]">
+  <!-- Tier 1: Dark Navy Topbar -->
+  <div class="bg-[#373f50] text-white/90 text-xs">
+    <div class="max-w-7xl mx-auto px-4 min-h-11 py-1.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2">
+        <svg class="w-3.5 h-3.5 text-[#fe696a] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M3 18v-6a9 9 0 0 1 18 0v6" />
+          <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z" />
+        </svg>
+        <span class="text-white/75">{{ isAr() ? 'الدعم الفني' : 'Support' }}</span>
+        <span dir="ltr" class="inline-block font-semibold text-white numeric-isolate">{{ supportPhone() }}</span>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-3">
+        <a routerLink="/track" class="inline-flex items-center gap-1.5 text-white/90 hover:text-white transition-colors">
+          <svg class="w-3.5 h-3.5 text-[#fe696a] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+            <circle cx="12" cy="10" r="3" />
+          </svg>
+          <span>{{ isAr() ? 'تتبع الطلب' : 'Order tracking' }}</span>
+        </a>
+
+        <select
+          aria-label="Currency"
+          class="bg-white/10 border border-white/25 rounded px-2 py-1 text-[11px] font-bold text-white numeric-isolate cursor-pointer"
+          [value]="config.selectedCurrencyCode()"
+          (change)="onCurrencyChange($event)"
+        >
+          @for (cur of config.currencies(); track cur.code) {
+            <option class="text-slate-900" [value]="cur.code">{{ cur.code }}</option>
+          }
+        </select>
+
+        <!-- Prominent AR / EN Language Switcher -->
+        <button
+          type="button"
+          class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-white/15 hover:bg-[#fe696a] border border-white/25 text-white text-[11px] font-bold transition-colors cursor-pointer"
+          (click)="toggleLanguage()"
+        >
+          <span aria-hidden="true">🌐</span>
+          <span>{{ isAr() ? 'English' : 'العربية' }}</span>
+        </button>
+
+        <!-- Professional Sun/Moon Pill Toggle Switch -->
+        <ui-theme-toggle-switch
+          [isDark]="theme.resolvedMode() === 'dark'"
+          [locale]="i18n.locale()"
+          (toggled)="toggleTheme()"
+        />
+      </div>
+    </div>
+  </div>
+
+  <!-- Tier 2 + Tier 3: Main Sticky Header -->
+  <header class="sticky top-0 z-40 bg-[var(--color-card)] border-b border-[var(--color-border)] shadow-xs">
+    <div class="max-w-7xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-4">
+      <a routerLink="/" class="flex items-center gap-2 shrink-0">
+        <span class="relative inline-flex items-center font-black text-xl tracking-tight text-[var(--color-text)]">
+          <span class="border-t-4 border-[#fe696a] pt-0.5">{{ config.storeBrandName() }}</span>
+        </span>
+        <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-[#fe696a] text-white text-xs font-black">
+          ✓
+        </span>
+      </a>
+
+      <div class="flex-1 min-w-56 max-w-2xl">
+        <div class="relative flex items-center">
+          <input
+            type="search"
+            class="w-full h-11 ps-4 pe-11 rounded-md border border-[var(--color-border)] bg-[var(--color-surface)] text-sm text-start focus:outline-none focus:border-[#fe696a]"
+            [placeholder]="isAr() ? 'ابحث عن منتج...' : 'Search for products'"
+            [value]="searchTerm()"
+            (input)="onSearchInput($event)"
+            (keyup.enter)="submitSearch()"
+          />
+          <button
+            type="button"
+            aria-label="Search"
+            class="absolute inset-y-0 end-0 px-3.5 text-[var(--color-text-muted)] hover:text-[#fe696a] cursor-pointer"
+            (click)="submitSearch()"
+          >
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8" />
+              <line x1="21" y1="21" x2="16.65" y2="16.65" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-5 shrink-0">
+        <a
+          routerLink="/account"
+          [queryParams]="{ tab: 'wishlist' }"
+          class="hidden sm:inline-flex items-center justify-center text-[var(--color-text)] hover:text-[#fe696a]"
+          [title]="isAr() ? 'المفضلة' : 'Wishlist'"
+        >
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+          </svg>
+        </a>
+
+        <!-- Customer Account Dropdown -->
+        <div #accountMenuContainer class="relative">
+          <button
+            type="button"
+            class="flex items-center gap-2.5 group cursor-pointer"
+            [attr.aria-expanded]="accountMenuOpen()"
+            aria-haspopup="menu"
+            (click)="toggleAccountMenu()"
+          >
+            <span class="w-9 h-9 rounded-full bg-[var(--color-surface-soft)] border border-[var(--color-border)] flex items-center justify-center text-[var(--color-text)] group-hover:text-[#fe696a] group-hover:border-[#fe696a] transition-colors">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                <circle cx="12" cy="7" r="4" />
+              </svg>
+            </span>
+            <span class="hidden md:block text-start leading-tight">
+              <span class="block text-[11px] text-[var(--color-text-muted)]">
+                {{ auth.user() ? (isAr() ? 'مرحبًا، ' + auth.user()!.username : 'Hello, ' + auth.user()!.username) : (isAr() ? 'مرحبًا، تسجيل الدخول' : 'Hello, Sign in') }}
+              </span>
+              <span class="block text-xs font-bold text-[var(--color-text)] group-hover:text-[#fe696a]">
+                {{ isAr() ? 'حسابي ▾' : 'My Account ▾' }}
+              </span>
+            </span>
+          </button>
+
+          @if (accountMenuOpen()) {
+            <div
+              role="menu"
+              class="absolute top-full end-0 mt-2.5 w-72 rounded-2xl border border-[var(--color-border)] bg-[var(--color-card)] shadow-xl p-3.5 z-50 text-start space-y-3"
+            >
+              <!-- Profile Header -->
+              <div class="flex items-center gap-3 px-1">
+                <span class="w-12 h-12 rounded-full bg-slate-200/80 dark:bg-slate-700/80 text-slate-500 dark:text-slate-300 flex items-center justify-center shrink-0">
+                  <svg class="w-7 h-7" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M12 12a4.5 4.5 0 1 0-4.5-4.5A4.5 4.5 0 0 0 12 12Zm0 2c-3.87 0-7 2.02-7 4.5V20h14v-1.5c0-2.48-3.13-4.5-7-4.5Z" />
+                  </svg>
+                </span>
+                <div class="min-w-0">
+                  @if (auth.isAuthenticated()) {
+                    <p class="text-sm font-extrabold text-[var(--color-text)] truncate">{{ userDisplayName() }}</p>
+                    <p class="text-xs text-[var(--color-text-muted)] truncate numeric-isolate" dir="ltr">{{ userSubtitle() }}</p>
+                  } @else {
+                    <p class="text-sm font-extrabold text-[var(--color-text)]">
+                      {{ isAr() ? 'حساب العميل' : 'Customer Account' }}
+                    </p>
+                    <p class="text-xs text-[var(--color-text-muted)]">
+                      {{ isAr() ? 'سجّل الدخول لإدارة طلباتك' : 'Sign in to manage your orders' }}
+                    </p>
+                  }
+                </div>
+              </div>
+
+              <!-- Structured Menu Items Card (Matching Customer Profile Menu Spec) -->
+              <div class="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)]/60 divide-y divide-[var(--color-border)] overflow-hidden text-xs font-semibold">
+                <a
+                  routerLink="/account"
+                  [queryParams]="{ tab: 'orders' }"
+                  class="flex items-center gap-3 px-3.5 py-2.5 text-[var(--color-text)] hover:bg-[var(--color-card)] hover:text-[#fe696a] transition-colors"
+                  (click)="closeAccountMenu()"
+                >
+                  <svg class="w-4 h-4 text-[var(--color-text-muted)] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
+                    <path d="M3 6h18" />
+                    <path d="M16 10a4 4 0 0 1-8 0" />
+                  </svg>
+                  <span>{{ isAr() ? 'طلباتي' : 'My Orders' }}</span>
+                </a>
+
+                <a
+                  routerLink="/account"
+                  [queryParams]="{ tab: 'addresses' }"
+                  class="flex items-center gap-3 px-3.5 py-2.5 text-[var(--color-text)] hover:bg-[var(--color-card)] hover:text-[#fe696a] transition-colors"
+                  (click)="closeAccountMenu()"
+                >
+                  <svg class="w-4 h-4 text-[var(--color-text-muted)] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+                    <circle cx="12" cy="10" r="3" />
+                  </svg>
+                  <span>{{ isAr() ? 'العناوين' : 'Addresses' }}</span>
+                </a>
+
+                <a
+                  routerLink="/account"
+                  [queryParams]="{ tab: 'payments' }"
+                  class="flex items-center gap-3 px-3.5 py-2.5 text-[var(--color-text)] hover:bg-[var(--color-card)] hover:text-[#fe696a] transition-colors"
+                  (click)="closeAccountMenu()"
+                >
+                  <svg class="w-4 h-4 text-[var(--color-text-muted)] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="2" y="5" width="20" height="14" rx="2" />
+                    <line x1="2" y1="10" x2="22" y2="10" />
+                  </svg>
+                  <span>{{ isAr() ? 'طرق الدفع' : 'Payment Methods' }}</span>
+                </a>
+
+                <a
+                  routerLink="/account"
+                  [queryParams]="{ tab: 'wishlist' }"
+                  class="flex items-center gap-3 px-3.5 py-2.5 text-[var(--color-text)] hover:bg-[var(--color-card)] hover:text-[#fe696a] transition-colors"
+                  (click)="closeAccountMenu()"
+                >
+                  <svg class="w-4 h-4 text-[var(--color-text-muted)] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+                  </svg>
+                  <span>{{ isAr() ? 'المفضلة' : 'Wishlist' }}</span>
+                </a>
+
+                <a
+                  routerLink="/account"
+                  [queryParams]="{ tab: 'notifications' }"
+                  class="flex items-center gap-3 px-3.5 py-2.5 text-[var(--color-text)] hover:bg-[var(--color-card)] hover:text-[#fe696a] transition-colors"
+                  (click)="closeAccountMenu()"
+                >
+                  <svg class="w-4 h-4 text-[var(--color-text-muted)] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
+                    <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+                  </svg>
+                  <span>{{ isAr() ? 'الإشعارات' : 'Notifications' }}</span>
+                </a>
+
+                <a
+                  routerLink="/account"
+                  [queryParams]="{ tab: 'settings' }"
+                  class="flex items-center gap-3 px-3.5 py-2.5 text-[var(--color-text)] hover:bg-[var(--color-card)] hover:text-[#fe696a] transition-colors"
+                  (click)="closeAccountMenu()"
+                >
+                  <svg class="w-4 h-4 text-[var(--color-text-muted)] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="3" />
+                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.66 0-1.25.4-1.51 1Z" />
+                  </svg>
+                  <span>{{ isAr() ? 'الإعدادات' : 'Settings' }}</span>
+                </a>
+
+                <a
+                  routerLink="/support"
+                  class="flex items-center gap-3 px-3.5 py-2.5 text-[var(--color-text)] hover:bg-[var(--color-card)] hover:text-[#fe696a] transition-colors"
+                  (click)="closeAccountMenu()"
+                >
+                  <svg class="w-4 h-4 text-[var(--color-text-muted)] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10" />
+                    <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
+                    <line x1="12" y1="17" x2="12.01" y2="17" />
+                  </svg>
+                  <span>{{ isAr() ? 'المساعدة والدعم' : 'Help & Support' }}</span>
+                </a>
+              </div>
+
+              @if (auth.isAuthenticated()) {
+                @if (auth.isAdminStaff()) {
+                  <a
+                    [href]="adminDashboardUrl"
+                    class="flex items-center justify-center gap-2 w-full h-9 rounded-lg bg-[#5254e8] hover:bg-[#4648d6] text-white text-xs font-bold transition-colors"
+                  >
+                    <span>{{ isAr() ? 'لوحة التحكم الإدارية ↗' : 'Admin Dashboard ↗' }}</span>
+                  </a>
+                }
+
+                <button
+                  type="button"
+                  class="w-full flex items-center gap-3 px-3.5 py-2 rounded-lg text-xs font-bold text-orange-600 dark:text-orange-400 hover:bg-orange-500/10 transition-colors cursor-pointer"
+                  (click)="onLogout()"
+                >
+                  <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                    <polyline points="16 17 21 12 16 7" />
+                    <line x1="21" y1="12" x2="9" y2="12" />
+                  </svg>
+                  <span>{{ isAr() ? 'تسجيل الخروج' : 'Log Out' }}</span>
+                </button>
+              } @else {
+                <div class="grid grid-cols-2 gap-2">
+                  <a
+                    routerLink="/account"
+                    class="h-9 rounded-lg cz-btn-coral text-xs font-bold inline-flex items-center justify-center"
+                    (click)="closeAccountMenu()"
+                  >
+                    {{ isAr() ? 'تسجيل الدخول' : 'Sign In' }}
+                  </a>
+                  <a
+                    routerLink="/register"
+                    class="h-9 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-xs font-bold inline-flex items-center justify-center hover:border-[#fe696a]"
+                    (click)="closeAccountMenu()"
+                  >
+                    {{ isAr() ? 'إنشاء حساب' : 'Register' }}
+                  </a>
+                </div>
+              }
+            </div>
+          }
+        </div>
+
+        <a routerLink="/cart" class="flex items-center gap-2.5 group">
+          <span class="relative w-10 h-10 rounded-full bg-[var(--color-surface-soft)] border border-[var(--color-border)] flex items-center justify-center text-[var(--color-text)] group-hover:text-[#fe696a]">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <circle cx="9" cy="21" r="1" />
+              <circle cx="20" cy="21" r="1" />
+              <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
+            </svg>
+            <span class="absolute -top-1 -end-1 min-w-5 h-5 px-1 rounded-full bg-[#fe696a] text-white text-[10px] font-bold inline-flex items-center justify-center numeric-isolate">
+              {{ cart.totalItems() }}
+            </span>
+          </span>
+          <span class="hidden md:block text-start leading-tight">
+            <span class="block text-[11px] text-[var(--color-text-muted)]">{{ isAr() ? 'سلة التسوق' : 'My Cart' }}</span>
+            <span class="block text-xs font-bold text-[var(--color-text)] numeric-isolate">
+              {{ config.formatFromBase(cart.subtotal()) }} ▾
+            </span>
+          </span>
+        </a>
+      </div>
+    </div>
+
+    <nav class="border-t border-[var(--color-border)] bg-[var(--color-card)]" aria-label="Main Storefront Navigation">
+      <div class="max-w-7xl mx-auto px-4 h-12 flex items-center gap-6 text-sm font-medium">
+        <div #departmentsContainer class="relative pe-6 border-e border-[var(--color-border)]">
+          <button
+            type="button"
+            class="inline-flex items-center gap-2 text-[var(--color-text)] hover:text-[#fe696a] font-semibold cursor-pointer"
+            (click)="toggleDepartments()"
+          >
+            <svg class="w-4 h-4 text-[var(--color-text-muted)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="3" width="7" height="7" />
+              <rect x="14" y="3" width="7" height="7" />
+              <rect x="14" y="14" width="7" height="7" />
+              <rect x="3" y="14" width="7" height="7" />
+            </svg>
+            <span>{{ isAr() ? 'الأقسام' : 'Departments' }}</span>
+            <span class="text-xs">▾</span>
+          </button>
+
+          @if (departmentsOpen()) {
+            <div class="absolute top-full start-0 mt-2 w-56 rounded-lg cz-card py-2 z-50 text-start">
+              <a
+                routerLink="/shop"
+                class="block px-4 py-2 text-xs font-semibold hover:bg-[var(--color-surface-soft)] hover:text-[#fe696a]"
+                (click)="closeDepartments()"
+              >
+                {{ isAr() ? 'جميع المنتجات' : 'All Products' }}
+              </a>
+              @for (cat of categories(); track cat.id) {
+                <a
+                  routerLink="/shop"
+                  [queryParams]="{ category: cat.slug }"
+                  class="block px-4 py-2 text-xs hover:bg-[var(--color-surface-soft)] hover:text-[#fe696a]"
+                  (click)="closeDepartments()"
+                >
+                  {{ cat.name }}
+                </a>
+              }
+            </div>
+          }
+        </div>
+
+        <a
+          routerLink="/"
+          [routerLinkActiveOptions]="{ exact: true }"
+          routerLinkActive="text-[#fe696a] font-semibold"
+          class="hover:text-[#fe696a] transition-colors"
+        >
+          {{ isAr() ? 'الرئيسية' : 'Home' }}
+        </a>
+
+        <a
+          routerLink="/shop"
+          [routerLinkActiveOptions]="{ exact: true }"
+          routerLinkActive="text-[#fe696a] font-semibold"
+          class="hover:text-[#fe696a] transition-colors"
+        >
+          {{ isAr() ? 'المتجر' : 'Shop' }}
+        </a>
+
+        <a
+          routerLink="/shop"
+          [queryParams]="{ onPromo: 'true' }"
+          class="inline-flex items-center gap-1.5 hover:text-[#fe696a] transition-colors"
+        >
+          <span class="text-[#fe696a] font-bold">%</span>
+          <span>{{ isAr() ? 'العروض' : 'Promotion' }}</span>
+          @if (promoCount() > 0) {
+            <span class="min-w-5 h-5 px-1.5 rounded-full cz-badge-mint text-[11px] font-bold inline-flex items-center justify-center numeric-isolate">
+              {{ promoCount() }}
+            </span>
+          }
+        </a>
+
+        <a
+          routerLink="/support"
+          routerLinkActive="text-[#fe696a] font-semibold"
+          class="hidden sm:inline hover:text-[#fe696a] transition-colors"
+        >
+          {{ isAr() ? 'الدعم الفني' : 'Support' }}
+        </a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="flex-1 w-full">
+    <router-outlet />
+  </main>
+
+  <a
+    routerLink="/support"
+    class="fixed bottom-5 end-5 z-40 h-11 px-4 rounded-md cz-btn-coral shadow-lg inline-flex items-center gap-2 text-xs font-bold"
+  >
+    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+    </svg>
+    <span>{{ isAr() ? 'اطرح سؤالًا' : 'Ask a question' }}</span>
+  </a>
+
+  <footer class="bg-[#2b3445] text-white/80 mt-16 py-8 px-4 text-xs">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4 pb-12 sm:pb-0 sm:pe-40">
+      <p class="font-semibold text-white">
+        {{ config.storeBrandName() }} <span class="mx-2 text-white/40">•</span> <span class="numeric-isolate">2026</span>
+      </p>
+      <div class="flex items-center gap-5">
+        <a routerLink="/shop" class="hover:text-white">{{ isAr() ? 'المتجر' : 'Shop' }}</a>
+        <a routerLink="/track" class="hover:text-white">{{ isAr() ? 'تتبع الطلب' : 'Order Tracking' }}</a>
+        <a routerLink="/support" class="hover:text-white">{{ isAr() ? 'الدعم الفني' : 'Support' }}</a>
+      </div>
+    </div>
+  </footer>
+
+  <ui-toast-container />
+</div>

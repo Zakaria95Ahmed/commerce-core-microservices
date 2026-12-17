@@ -1,0 +1,25 @@
+{
+  "name": "api-client",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/api-client/src",
+  "prefix": "api",
+  "projectType": "library",
+  "tags": ["scope:api-client", "type:generated"],
+  "targets": {
+    "build": {
+      "executor": "@nx/angular:ng-packagr-lite",
+      "outputs": ["{workspaceRoot}/dist/{projectRoot}"],
+      "defaultConfiguration": "production",
+      "options": {
+        "project": "libs/api-client/ng-package.json",
+        "tsConfig": "libs/api-client/tsconfig.lib.json"
+      },
+      "configurations": {
+        "production": {
+          "tsConfig": "libs/api-client/tsconfig.lib.prod.json"
+        },
+        "development": {}
+      }
+    }
+  }
+}

@@ -1,0 +1,232 @@
+<section class="max-w-4xl space-y-4">
+  <div class="flex items-center justify-between gap-3">
+    <h1 class="text-xl font-bold text-start">
+      {{ productId() ? i18n.t('admin.products.editTitle') : i18n.t('admin.sidebar.addProduct') }}
+    </h1>
+    <a
+      routerLink="/products"
+      class="min-h-10 px-4 py-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-card)] text-sm font-medium"
+    >
+      {{ i18n.t('common.back') }}
+    </a>
+  </div>
+
+  @if (loading()) {
+    <p class="p-6 text-center text-sm text-[var(--color-text-muted)]">{{ i18n.t('common.loading') }}</p>
+  } @else {
+    <form (ngSubmit)="onSubmit()" class="p-6 rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] space-y-5 text-start">
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div>
+          <label for="prod-sku" class="block text-xs font-semibold mb-1">{{ i18n.t('storefront.sku') }} *</label>
+          <input
+            id="prod-sku"
+            name="sku"
+            type="text"
+            class="w-full min-h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-sm"
+            [disabled]="productId() !== null"
+            [value]="sku()"
+            (input)="sku.set($any($event.target).value)"
+            required
+          />
+        </div>
+
+        <div>
+          <label for="prod-slug" class="block text-xs font-semibold mb-1">Slug *</label>
+          <input
+            id="prod-slug"
+            name="slug"
+            type="text"
+            class="w-full min-h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-sm"
+            [disabled]="productId() !== null"
+            [value]="slug()"
+            (input)="slug.set($any($event.target).value)"
+            required
+          />
+        </div>
+
+        <div>
+          <label for="prod-category" class="block text-xs font-semibold mb-1">{{ i18n.t('admin.products.category') }} *</label>
+          <select
+            id="prod-category"
+            name="categoryId"
+            class="w-full min-h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-sm"
+            [value]="categoryId()"
+            (change)="categoryId.set(+$any($event.target).value)"
+          >
+            @for (cat of categories(); track cat.id) {
+              <option [value]="cat.id">{{ cat.name }}</option>
+            }
+          </select>
+        </div>
+
+        <div>
+          <label for="prod-brand" class="block text-xs font-semibold mb-1">
+            {{ isAr() ? 'الماركة (اختياري)' : 'Brand (Optional)' }}
+          </label>
+          <select
+            id="prod-brand"
+            name="brandId"
+            class="w-full min-h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-sm"
+            [value]="brandId() ?? ''"
+            (change)="onBrandChange($any($event.target).value)"
+          >
+            <option value="">{{ isAr() ? '— بدون ماركة —' : '— No Brand —' }}</option>
+            @for (brand of brands(); track brand.id) {
+              <option [value]="brand.id">
+                {{ brand.name }}{{ !brand.active ? (isAr() ? ' (متوقفة)' : ' (Inactive)') : '' }}
+              </option>
+            }
+          </select>
+        </div>
+      </div>
+
+      <!-- Bilingual Names -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label for="prod-name-ar" class="block text-xs font-semibold mb-1">اسم المنتج (عربي) *</label>
+          <input
+            id="prod-name-ar"
+            name="nameAr"
+            type="text"
+            dir="rtl"
+            class="w-full min-h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-sm"
+            [value]="nameAr()"
+            (input)="nameAr.set($any($event.target).value)"
+            required
+          />
+        </div>
+
+        <div>
+          <label for="prod-name-en" class="block text-xs font-semibold mb-1">Product Name (English)</label>
+          <input
+            id="prod-name-en"
+            name="nameEn"
+            type="text"
+            dir="ltr"
+            class="w-full min-h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-sm"
+            [value]="nameEn()"
+            (input)="nameEn.set($any($event.target).value)"
+          />
+        </div>
+      </div>
+
+      <!-- Pricing & Stock -->
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div>
+          <label for="prod-orig-price" class="block text-xs font-semibold mb-1">{{ i18n.t('admin.products.originalPrice') }} *</label>
+          <input
+            id="prod-orig-price"
+            name="originalPrice"
+            type="number"
+            step="0.01"
+            min="0.01"
+            class="w-full min-h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-sm"
+            [value]="originalPrice()"
+            (input)="originalPrice.set($any($event.target).value)"
+            required
+          />
+        </div>
+
+        <div>
+          <label for="prod-promo-price" class="block text-xs font-semibold mb-1">{{ i18n.t('admin.products.promoPrice') }}</label>
+          <input
+            id="prod-promo-price"
+            name="promoPrice"
+            type="number"
+            step="0.01"
+            min="0.01"
+            class="w-full min-h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-sm"
+            [value]="promoPrice()"
+            (input)="promoPrice.set($any($event.target).value)"
+          />
+        </div>
+
+        <div>
+          <label for="prod-currency" class="block text-xs font-semibold mb-1">ISO 4217</label>
+          <select
+            id="prod-currency"
+            name="currencyCode"
+            class="w-full min-h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-sm"
+            [value]="currencyCode()"
+            (change)="currencyCode.set($any($event.target).value)"
+          >
+            <option value="EGP">EGP</option>
+            <option value="SAR">SAR</option>
+            <option value="AED">AED</option>
+            <option value="KWD">KWD</option>
+            <option value="USD">USD</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="prod-stock" class="block text-xs font-semibold mb-1">{{ i18n.t('storefront.inStock') }}</label>
+          <input
+            id="prod-stock"
+            name="stockQuantity"
+            type="number"
+            min="0"
+            class="w-full min-h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-sm"
+            [value]="stockQuantity()"
+            (input)="stockQuantity.set(+$any($event.target).value)"
+          />
+        </div>
+      </div>
+
+      <!-- Descriptions -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label for="prod-desc-ar" class="block text-xs font-semibold mb-1">الوصف والمواصفات (عربي)</label>
+          <textarea
+            id="prod-desc-ar"
+            name="descriptionAr"
+            rows="3"
+            dir="rtl"
+            class="w-full p-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-sm"
+            [value]="descriptionAr()"
+            (input)="descriptionAr.set($any($event.target).value)"
+          ></textarea>
+        </div>
+        <div>
+          <label for="prod-desc-en" class="block text-xs font-semibold mb-1">Description &amp; Specs (English)</label>
+          <textarea
+            id="prod-desc-en"
+            name="descriptionEn"
+            rows="3"
+            dir="ltr"
+            class="w-full p-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-sm"
+            [value]="descriptionEn()"
+            (input)="descriptionEn.set($any($event.target).value)"
+          ></textarea>
+        </div>
+      </div>
+
+      <!-- Cloud Drag & Drop Media Upload (Images, Audio & Video) -->
+      <ui-cloud-file-dropzone
+        [label]="isAr() ? 'وسائط المنتج (صور متعددة الصيغ / صوت / فيديو)' : 'Product Media (Images / Audio / Video)'"
+        [locale]="i18n.locale()"
+        [previewUrl]="api.resolveMediaUrl(primaryImageUrl())"
+        [selectedFileName]="selectedFileName()"
+        [uploading]="uploading()"
+        [progress]="uploadPercent()"
+        (fileSelected)="onMediaFileSelected($event)"
+        (clearSelected)="clearPrimaryMedia()"
+      />
+
+      <div class="flex items-center justify-end gap-3 pt-2">
+        <a
+          routerLink="/products"
+          class="min-h-10 px-4 py-2 rounded-lg border border-[var(--color-border)] text-sm font-medium"
+        >
+          {{ i18n.t('common.cancel') }}
+        </a>
+        <button
+          type="submit"
+          [disabled]="saving() || uploading()"
+          class="min-h-10 px-6 py-2 rounded-lg bg-[var(--color-accent)] text-white text-sm font-semibold hover:opacity-95 disabled:opacity-60 cursor-pointer"
+        >
+          {{ saving() ? i18n.t('common.loading') : i18n.t('common.save') }}
+        </button>
+      </div>
+    </form>
+  }
+</section>

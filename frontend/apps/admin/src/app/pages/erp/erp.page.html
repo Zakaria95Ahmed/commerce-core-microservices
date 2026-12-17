@@ -1,0 +1,64 @@
+<section class="space-y-6 text-start">
+  <h1 class="text-xl font-bold">{{ isAr() ? 'إدارة الموردين وأوامر الشراء (ERP المبسط)' : 'Suppliers & Purchase Orders (Light ERP)' }}</h1>
+
+  <!-- Quick Purchase Order Form -->
+  <form (ngSubmit)="onCreatePo()" class="p-5 rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] space-y-4">
+    <h2 class="text-sm font-bold">{{ isAr() ? 'إنشاء أمر شراء جديد' : 'Create Purchase Order' }}</h2>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+      <select name="supplierId" class="min-h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-sm" [value]="selectedSupplierId()" (change)="selectedSupplierId.set($any($event.target).value)">
+        @for (s of suppliers(); track s.id) {
+          <option [value]="s.id">{{ s.name }} ({{ s.code }})</option>
+        }
+      </select>
+      <select name="productId" class="min-h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-sm" [value]="selectedProductId()" (change)="selectedProductId.set($any($event.target).value)">
+        @for (p of products(); track p.id) {
+          <option [value]="p.id">{{ p.name }}</option>
+        }
+      </select>
+      <input type="number" name="poQty" min="1" class="min-h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-sm numeric-isolate" [value]="poQty()" (input)="poQty.set(+$any($event.target).value)" required />
+      <input type="number" name="poUnitCost" step="0.01" min="0.01" class="min-h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-sm numeric-isolate" [value]="poUnitCost()" (input)="poUnitCost.set($any($event.target).value)" required />
+      <input type="text" name="poNotes" class="min-h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-sm" [placeholder]="isAr() ? 'ملاحظات' : 'Notes'" [value]="poNotes()" (input)="poNotes.set($any($event.target).value)" />
+    </div>
+    <div class="flex justify-end">
+      <button type="submit" [disabled]="busy()" class="min-h-10 px-6 rounded-lg bg-[var(--color-accent)] text-white text-sm font-bold cursor-pointer disabled:opacity-50">{{ i18n.t('common.save') }}</button>
+    </div>
+  </form>
+
+  <!-- Purchase Orders Table -->
+  <div class="rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] overflow-x-auto">
+    @if (loading()) {
+      <p class="p-6 text-center text-sm text-[var(--color-text-muted)]">{{ i18n.t('common.loading') }}</p>
+    } @else if (purchaseOrders().length === 0) {
+      <p class="p-6 text-center text-sm text-[var(--color-text-muted)]">{{ i18n.t('common.emptyState') }}</p>
+    } @else {
+      <table class="w-full border-collapse text-xs text-start">
+        <thead>
+          <tr class="border-b border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-muted)]">
+            <th class="p-3 text-start">{{ isAr() ? 'رقم أمر الشراء' : 'PO #' }}</th>
+            <th class="p-3 text-start">{{ isAr() ? 'المورد' : 'Supplier' }}</th>
+            <th class="p-3 text-start">{{ isAr() ? 'الحالة' : 'Status' }}</th>
+            <th class="p-3 text-start">{{ isAr() ? 'التكلفة الإجمالية' : 'Total Cost' }}</th>
+            <th class="p-3 text-end">{{ isAr() ? 'إجراءات' : 'Actions' }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (po of purchaseOrders(); track po.id) {
+            <tr class="border-b border-[var(--color-border)]">
+              <td class="p-3 font-mono font-bold numeric-isolate">{{ po.poNumber }}</td>
+              <td class="p-3">{{ po.supplierName }}</td>
+              <td class="p-3"><span class="px-2 py-0.5 rounded-full bg-blue-600/15 text-blue-700 font-bold">{{ po.status }}</span></td>
+              <td class="p-3 font-bold numeric-isolate">{{ i18n.formatMoney(po.totalCost, po.currencyCode) }}</td>
+              <td class="p-3 text-end">
+                <div class="inline-flex gap-2">
+                  @for (next of po.allowedNextStatuses; track next) {
+                    <button type="button" [disabled]="busy()" class="px-3 py-1 rounded-md text-white font-bold cursor-pointer disabled:opacity-50" [class.bg-red-600]="next === 'CANCELLED'" [class.bg-[var(--color-accent)]]="next !== 'CANCELLED'" (click)="transitionPo(po, next)">→ {{ next }}</button>
+                  }
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </div>
+</section>

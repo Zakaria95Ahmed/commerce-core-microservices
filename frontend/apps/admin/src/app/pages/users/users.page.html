@@ -1,0 +1,312 @@
+<section class="space-y-5 text-start">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <h1 class="text-xl font-extrabold text-[var(--color-text)]">
+        {{ isAr() ? 'إدارة المستخدمين والأدوار (RBAC)' : 'Users & Roles Management (RBAC)' }}
+      </h1>
+      <p class="text-xs text-[var(--color-text-muted)]">
+        {{ isAr() ? 'التحكم في حسابات فريق الإدارة والعملاء وتعيين الصلاحيات والأدوار' : 'Manage staff and customer accounts, role assignments, and account status' }}
+      </p>
+    </div>
+  </div>
+
+  <!-- Executive Toolbar -->
+  <div class="cz-admin-card rounded-xl p-3.5 flex flex-wrap items-center gap-2.5">
+    <div class="flex flex-wrap items-center gap-2 flex-1 min-w-64">
+      <div class="relative flex-1 min-w-48">
+        <span class="pointer-events-none absolute inset-y-0 start-3 flex items-center text-[var(--color-text-muted)]" aria-hidden="true">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+        </span>
+        <input
+          type="search"
+          class="w-full h-10 ps-9 pe-3.5 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-xs text-start focus:outline-none focus:border-[#5254e8]"
+          [placeholder]="isAr() ? 'ابحث بالاسم أو اسم المستخدم أو البريد...' : 'Search by name, username, or email...'"
+          [value]="searchQuery()"
+          (input)="searchQuery.set($any($event.target).value)"
+        />
+      </div>
+
+      <select
+        aria-label="Role Filter"
+        class="h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-xs font-semibold cursor-pointer"
+        [value]="roleFilter()"
+        (change)="roleFilter.set($any($event.target).value)"
+      >
+        <option value="ALL">{{ isAr() ? 'كل الأدوار' : 'All Roles' }}</option>
+        @for (r of roles(); track r.id) {
+          <option [value]="r.code">{{ isAr() ? r.nameAr : r.nameEn }} ({{ r.code }})</option>
+        }
+      </select>
+
+      <select
+        aria-label="Status Filter"
+        class="h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-xs font-semibold cursor-pointer"
+        [value]="statusFilter()"
+        (change)="statusFilter.set($any($event.target).value)"
+      >
+        <option value="all">{{ isAr() ? 'كل الحالات' : 'All Statuses' }}</option>
+        <option value="active">{{ isAr() ? 'نشط' : 'Active' }}</option>
+        <option value="disabled">{{ isAr() ? 'معطّل' : 'Disabled' }}</option>
+      </select>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2">
+      <div class="flex items-center gap-1.5">
+        <button type="button" class="h-10 px-3 rounded-lg bg-[#168a52] hover:bg-[#127344] text-white text-xs font-bold cursor-pointer" (click)="exportXlsx()">XLSX</button>
+        <button type="button" class="h-10 px-3 rounded-lg bg-[#f3902c] hover:bg-[#dc7c1b] text-white text-xs font-bold cursor-pointer" (click)="exportCsv()">CSV</button>
+        <button type="button" class="h-10 px-3 rounded-lg bg-[#e93d5d] hover:bg-[#d12c4b] text-white text-xs font-bold cursor-pointer" (click)="exportPdf()">PDF</button>
+        <button type="button" class="h-10 px-3 rounded-lg bg-[#2d6cdf] hover:bg-[#1f59c5] text-white text-xs font-bold cursor-pointer" (click)="exportDocx()">DOCX</button>
+      </div>
+
+      @if (auth.hasPermission('user:manage')) {
+        <button
+          type="button"
+          class="h-10 px-4 rounded-lg bg-[#16b57c] hover:bg-[#119c6a] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+          (click)="openCreateModal()"
+        >
+          <span>+</span>
+          <span>{{ isAr() ? 'إضافة مستخدم' : 'Add User' }}</span>
+        </button>
+      }
+    </div>
+  </div>
+
+  <!-- Users Table -->
+  <div class="cz-admin-card rounded-xl overflow-x-auto">
+    @if (loading()) {
+      <p class="p-8 text-center text-sm text-[var(--color-text-muted)]">{{ i18n.t('common.loading') }}</p>
+    } @else if (filteredUsers().length === 0) {
+      <p class="p-8 text-center text-sm text-[var(--color-text-muted)]">{{ i18n.t('common.emptyState') }}</p>
+    } @else {
+      <table class="w-full border-collapse text-xs text-start">
+        <thead>
+          <tr class="border-b border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-muted)] font-bold">
+            <th class="py-3.5 px-4 text-start">{{ isAr() ? 'المستخدم' : 'User' }}</th>
+            <th class="py-3.5 px-4 text-start">{{ isAr() ? 'البريد الإلكتروني' : 'Email' }}</th>
+            <th class="py-3.5 px-4 text-start">{{ isAr() ? 'الدور والصلاحية' : 'Role' }}</th>
+            <th class="py-3.5 px-4 text-center">{{ isAr() ? 'الحالة' : 'Status' }}</th>
+            <th class="py-3.5 px-4 text-start">{{ isAr() ? 'تاريخ الإنشاء' : 'Created' }}</th>
+            <th class="py-3.5 px-4 text-end">{{ isAr() ? 'استثناءات الصلاحيات' : 'Overrides' }}</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-[var(--color-border)]">
+          @for (u of filteredUsers(); track u.id) {
+            <tr class="hover:bg-[var(--color-surface)]/70 transition-colors">
+              <td class="py-3 px-4">
+                <div class="flex items-center gap-2.5">
+                  <span class="w-9 h-9 rounded-full bg-[#5254e8]/15 text-[#5254e8] dark:text-sky-300 font-black text-xs flex items-center justify-center shrink-0">
+                    {{ u.fullName.slice(0, 2).toUpperCase() }}
+                  </span>
+                  <div>
+                    <div class="flex items-center gap-1.5">
+                      <p class="font-bold text-[var(--color-text)]">{{ u.fullName }}</p>
+                      @if (isCurrentUser(u)) {
+                        <span class="px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-600 dark:text-sky-300 text-[10px] font-bold">{{ isAr() ? 'أنت' : 'You' }}</span>
+                      }
+                    </div>
+                    <p class="text-[11px] text-[var(--color-text-muted)] font-mono numeric-isolate">{{ u.username }}</p>
+                  </div>
+                </div>
+              </td>
+
+              <td class="py-3 px-4 font-mono text-[11px] numeric-isolate">{{ u.email }}</td>
+
+              <td class="py-3 px-4">
+                @if (auth.hasPermission('role:manage') && roles().length > 0) {
+                  <select
+                    [attr.aria-label]="'Role for ' + u.username"
+                    [disabled]="busyUserId() === u.id || isCurrentUser(u)"
+                    class="h-9 px-2.5 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-xs font-bold cursor-pointer disabled:opacity-60"
+                    (change)="changeSingleRole(u, $event)"
+                  >
+                    @for (r of roles(); track r.id) {
+                      <option [value]="r.code" [selected]="r.code === u.roles[0]">
+                        {{ isAr() ? r.nameAr : r.nameEn }} ({{ r.code }})
+                      </option>
+                    }
+                  </select>
+                } @else {
+                  <span class="px-2.5 py-1 rounded-md bg-[var(--color-surface)] border border-[var(--color-border)] text-[11px] font-bold">
+                    {{ roleLabel(u.roles[0] || '') }}
+                  </span>
+                }
+              </td>
+
+              <td class="py-3 px-4 text-center">
+                @if (auth.hasPermission('user:manage') && !isCurrentUser(u)) {
+                  <button
+                    type="button"
+                    role="switch"
+                    [attr.aria-checked]="u.active"
+                    [disabled]="busyUserId() === u.id"
+                    class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full border text-[11px] font-bold transition-colors cursor-pointer disabled:opacity-50"
+                    [class.bg-emerald-500/12]="u.active"
+                    [class.border-emerald-500/35]="u.active"
+                    [class.text-emerald-600]="u.active"
+                    [class.bg-red-500/12]="!u.active"
+                    [class.border-red-500/30]="!u.active"
+                    [class.text-red-500]="!u.active"
+                    (click)="toggleActive(u)"
+                  >
+                    <span class="w-8 h-4.5 p-0.5 rounded-full inline-flex items-center shrink-0" [class.bg-emerald-500]="u.active" [class.justify-end]="u.active" [class.bg-slate-400]="!u.active" [class.justify-start]="!u.active" aria-hidden="true">
+                      <span class="w-3.5 h-3.5 rounded-full bg-white shadow-xs"></span>
+                    </span>
+                    <span>{{ u.active ? (isAr() ? 'نشط' : 'Active') : (isAr() ? 'معطّل' : 'Disabled') }}</span>
+                  </button>
+                } @else {
+                  <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-600">
+                    {{ u.active ? (isAr() ? 'نشط' : 'Active') : (isAr() ? 'معطّل' : 'Disabled') }}
+                  </span>
+                }
+              </td>
+
+              <td class="py-3 px-4 text-[var(--color-text-muted)] numeric-isolate">{{ i18n.formatDate(u.createdAt) }}</td>
+              <td class="py-3 px-4 text-end">
+                @if (auth.hasPermission('role:manage')) {
+                  <button
+                    type="button"
+                    class="h-8 px-3 rounded-lg bg-[#5254e8]/12 hover:bg-[#5254e8]/20 text-[#5254e8] dark:text-sky-300 text-xs font-bold cursor-pointer"
+                    (click)="openOverridesModal(u)"
+                  >
+                    {{ isAr() ? 'استثناءات (ALLOW/DENY)' : 'Overrides' }}
+                  </button>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </div>
+
+  <!-- Create Staff / User Modal (Clean Form — Zero Browser Autofill Pollution) -->
+  @if (createModalOpen()) {
+    <div class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4" role="dialog" aria-modal="true" (click)="closeCreateModal()">
+      <form
+        autocomplete="off"
+        class="w-full max-w-md rounded-2xl border border-[var(--color-border)] bg-[var(--color-card)] p-6 space-y-4 text-start shadow-2xl"
+        (click)="$event.stopPropagation()"
+        (ngSubmit)="onCreateUser()"
+      >
+        <div class="flex items-center justify-between">
+          <h2 class="text-base font-extrabold">{{ isAr() ? 'إنشاء مستخدم جديد' : 'Create Staff / User Account' }}</h2>
+          <button type="button" class="w-8 h-8 rounded-lg border border-[var(--color-border)] cursor-pointer" (click)="closeCreateModal()">✕</button>
+        </div>
+
+        <div class="space-y-3 text-xs">
+          <div class="space-y-1">
+            <label class="block font-bold">{{ isAr() ? 'الاسم الكامل *' : 'Full Name *' }}</label>
+            <input type="text" name="newStaffFullName" autocomplete="off" class="w-full h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-sm" [value]="fullName()" (input)="fullName.set($any($event.target).value)" required />
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="space-y-1">
+              <label class="block font-bold">{{ isAr() ? 'اسم المستخدم *' : 'Username *' }}</label>
+              <input type="text" dir="ltr" name="newStaffUsername" autocomplete="off" class="w-full h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-sm numeric-isolate" [value]="username()" (input)="username.set($any($event.target).value)" required />
+            </div>
+
+            <div class="space-y-1">
+              <label class="block font-bold">{{ isAr() ? 'الدور *' : 'Role *' }}</label>
+              <select name="newStaffRole" class="w-full h-10 px-2.5 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-xs font-bold" [value]="selectedRoleCode()" (change)="selectedRoleCode.set($any($event.target).value)">
+                @for (r of roles(); track r.id) {
+                  <option [value]="r.code" [selected]="r.code === selectedRoleCode()">{{ isAr() ? r.nameAr : r.nameEn }}</option>
+                }
+              </select>
+            </div>
+          </div>
+
+          <div class="space-y-1">
+            <label class="block font-bold">{{ isAr() ? 'البريد الإلكتروني *' : 'Email *' }}</label>
+            <input type="email" dir="ltr" name="newStaffEmail" autocomplete="off" class="w-full h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-sm numeric-isolate" [value]="email()" (input)="email.set($any($event.target).value)" required />
+          </div>
+
+          <div class="space-y-1">
+            <label class="block font-bold">{{ isAr() ? 'كلمة المرور (8 أحرف على الأقل) *' : 'Password (8+ chars) *' }}</label>
+            <div class="relative">
+              <input
+                [type]="showPassword() ? 'text' : 'password'"
+                name="newStaffPassword"
+                autocomplete="new-password"
+                class="w-full h-10 ps-3 pe-10 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-sm"
+                [value]="password()"
+                (input)="password.set($any($event.target).value)"
+                required
+              />
+              <button type="button" class="absolute inset-y-0 end-0 px-3 text-sm cursor-pointer" (click)="showPassword.set(!showPassword())">
+                {{ showPassword() ? '🔓' : '🔒' }}
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" class="h-10 px-4 rounded-lg border border-[var(--color-border)] text-xs font-bold cursor-pointer" (click)="closeCreateModal()">{{ i18n.t('common.cancel') }}</button>
+          <button type="submit" [disabled]="saving()" class="h-10 px-6 rounded-lg bg-[#16b57c] hover:bg-[#119c6a] text-white text-xs font-bold cursor-pointer disabled:opacity-50">
+            {{ saving() ? i18n.t('common.loading') : i18n.t('common.save') }}
+          </button>
+        </div>
+      </form>
+    </div>
+  }
+
+  <!-- Individual User Permission Overrides Modal (ALLOW / DENY) -->
+  @if (overrideTargetUser(); as target) {
+    <div class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4" role="dialog" aria-modal="true" (click)="closeOverridesModal()">
+      <div class="w-full max-w-2xl max-h-[88dvh] overflow-y-auto rounded-2xl border border-[var(--color-border)] bg-[var(--color-card)] p-6 space-y-5 text-start shadow-2xl" (click)="$event.stopPropagation()">
+        <div class="flex items-start justify-between gap-3 border-b border-[var(--color-border)] pb-3">
+          <div>
+            <h2 class="text-base font-extrabold">{{ isAr() ? 'استثناءات الصلاحيات الفردية' : 'User Permission Overrides' }}</h2>
+            <p class="text-xs text-[var(--color-text-muted)]">{{ target.fullName }} (<span class="font-mono">{{ target.username }}</span>)</p>
+          </div>
+          <button type="button" class="w-8 h-8 rounded-lg border border-[var(--color-border)] cursor-pointer" (click)="closeOverridesModal()">✕</button>
+        </div>
+
+        <div class="p-4 rounded-xl bg-[var(--color-surface)] border border-[var(--color-border)] space-y-3 text-xs">
+          <p class="font-bold">{{ isAr() ? 'إضافة أو تعديل استثناء (قاعدة DENY تتغلب دائمًا على ALLOW والدور)' : 'Add / Update Override (DENY always takes precedence)' }}</p>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <select class="sm:col-span-2 h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-card)] font-mono text-xs" [value]="overridePermCode()" (change)="overridePermCode.set($any($event.target).value)">
+              @for (p of allPermissions(); track p.id) {
+                <option [value]="p.code">{{ p.code }} — {{ isAr() ? p.descriptionAr : p.descriptionEn }}</option>
+              }
+            </select>
+            <select class="h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-card)] font-bold" [value]="overrideEffect()" (change)="overrideEffect.set($any($event.target).value)">
+              <option value="ALLOW">ALLOW ({{ isAr() ? 'سماح' : 'Grant' }})</option>
+              <option value="DENY">DENY ({{ isAr() ? 'منع' : 'Revoke' }})</option>
+            </select>
+          </div>
+          <div class="flex gap-2">
+            <input type="text" class="flex-1 h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-card)]" [placeholder]="isAr() ? 'سبب الاستثناء (لتوثيق التدقيق)...' : 'Reason for override (for audit)...'" [value]="overrideReason()" (input)="overrideReason.set($any($event.target).value)" />
+            <button type="button" [disabled]="savingOverride() || !overridePermCode()" class="h-10 px-5 rounded-lg bg-[#16b57c] hover:bg-[#119c6a] text-white font-bold cursor-pointer disabled:opacity-50" (click)="saveUserOverride()">
+              {{ isAr() ? 'حفظ' : 'Save' }}
+            </button>
+          </div>
+        </div>
+
+        @if (loadingOverrides()) {
+          <p class="py-6 text-center text-xs text-[var(--color-text-muted)]">{{ i18n.t('common.loading') }}</p>
+        } @else if (userOverrides().length === 0) {
+          <p class="py-6 text-center text-xs text-[var(--color-text-muted)]">{{ isAr() ? 'لا توجد استثناءات فردية لهذا المستخدم (يعتمد على صلاحيات دوره فقط).' : 'No custom overrides for this user.' }}</p>
+        } @else {
+          <ul class="divide-y divide-[var(--color-border)] rounded-xl border border-[var(--color-border)] px-4 text-xs">
+            @for (ov of userOverrides(); track ov.id) {
+              <li class="py-3 flex flex-wrap items-center justify-between gap-2">
+                <div class="space-y-0.5">
+                  <div class="flex items-center gap-2">
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold" [class.bg-emerald-500/15]="ov.effect === 'ALLOW'" [class.text-emerald-600]="ov.effect === 'ALLOW'" [class.bg-red-500/15]="ov.effect === 'DENY'" [class.text-red-600]="ov.effect === 'DENY'">
+                      {{ ov.effect }}
+                    </span>
+                    <span class="font-mono font-bold">{{ ov.permissionCode }}</span>
+                  </div>
+                  <p class="text-[11px] text-[var(--color-text-muted)]">{{ isAr() ? ov.descriptionAr : ov.descriptionEn }}@if (ov.reason) { · {{ ov.reason }} }</p>
+                </div>
+                <button type="button" class="text-red-500 hover:underline font-bold cursor-pointer" (click)="removeUserOverride(ov.id)">
+                  {{ isAr() ? 'إزالة' : 'Remove' }}
+                </button>
+              </li>
+            }
+          </ul>
+        }
+      </div>
+    </div>
+  }
+</section>

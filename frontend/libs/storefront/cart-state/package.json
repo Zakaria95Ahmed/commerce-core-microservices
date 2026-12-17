@@ -1,0 +1,9 @@
+{
+  "name": "@frontend/storefront-cart-state",
+  "version": "0.0.1",
+  "peerDependencies": {
+    "@angular/core": "^22.2.0"
+  },
+  "sideEffects": false,
+  "private": true
+}

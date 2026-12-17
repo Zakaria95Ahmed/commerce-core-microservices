@@ -1,0 +1,116 @@
+<section class="space-y-6 text-start">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <h1 class="text-xl font-bold">{{ isAr() ? 'العروض وقسائم الخصم' : 'Promotions & Coupons' }}</h1>
+    <span class="text-xs text-[var(--color-text-muted)] numeric-isolate">{{ coupons().length }}</span>
+  </div>
+
+  <form (ngSubmit)="onSubmit()" class="p-5 rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] space-y-4">
+    <div class="flex items-center justify-between">
+      <h2 class="text-sm font-bold">
+        {{ editingId() ? (isAr() ? 'تعديل قسيمة خصم' : 'Edit Coupon') : (isAr() ? 'إضافة قسيمة جديدة' : 'Create New Coupon') }}
+      </h2>
+      @if (editingId()) {
+        <button type="button" class="text-xs font-semibold text-[var(--color-primary)] hover:underline cursor-pointer" (click)="resetForm()">
+          {{ i18n.t('common.cancel') }}
+        </button>
+      }
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div>
+        <label for="cpn-code" class="block text-xs font-semibold mb-1">{{ isAr() ? 'كود القسيمة *' : 'Coupon Code *' }}</label>
+        <input id="cpn-code" name="code" type="text" class="w-full min-h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-sm font-mono uppercase" [disabled]="editingId() !== null" [value]="code()" (input)="code.set($any($event.target).value)" required />
+      </div>
+      <div>
+        <label for="cpn-title-ar" class="block text-xs font-semibold mb-1">{{ isAr() ? 'العنوان (عربي) *' : 'Title (Arabic) *' }}</label>
+        <input id="cpn-title-ar" name="titleAr" type="text" dir="rtl" class="w-full min-h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-sm" [value]="titleAr()" (input)="titleAr.set($any($event.target).value)" required />
+      </div>
+      <div>
+        <label for="cpn-title-en" class="block text-xs font-semibold mb-1">{{ isAr() ? 'العنوان (إنجليزي)' : 'Title (English)' }}</label>
+        <input id="cpn-title-en" name="titleEn" type="text" dir="ltr" class="w-full min-h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-sm" [value]="titleEn()" (input)="titleEn.set($any($event.target).value)" />
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+      <div>
+        <label for="cpn-type" class="block text-xs font-semibold mb-1">{{ isAr() ? 'نوع الخصم' : 'Discount Type' }}</label>
+        <select id="cpn-type" name="discountType" class="w-full min-h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-sm" [value]="discountType()" (change)="discountType.set($any($event.target).value)">
+          <option value="PERCENTAGE">{{ isAr() ? 'نسبة مئوية (%)' : 'Percentage (%)' }}</option>
+          <option value="FIXED_AMOUNT">{{ isAr() ? 'مبلغ ثابت' : 'Fixed Amount' }}</option>
+        </select>
+      </div>
+      <div>
+        <label for="cpn-val" class="block text-xs font-semibold mb-1">{{ isAr() ? 'قيمة الخصم *' : 'Discount Value *' }}</label>
+        <input id="cpn-val" name="discountValue" type="number" step="0.01" min="0.01" class="w-full min-h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-sm numeric-isolate" [value]="discountValue()" (input)="discountValue.set($any($event.target).value)" required />
+      </div>
+      <div>
+        <label for="cpn-min" class="block text-xs font-semibold mb-1">{{ isAr() ? 'الحد الأدنى للطلب' : 'Min Order' }}</label>
+        <input id="cpn-min" name="minOrderAmount" type="number" step="0.01" min="0" class="w-full min-h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-sm numeric-isolate" [value]="minOrderAmount()" (input)="minOrderAmount.set($any($event.target).value)" />
+      </div>
+      <div>
+        <label for="cpn-max" class="block text-xs font-semibold mb-1">{{ isAr() ? 'سقف الخصم' : 'Max Discount' }}</label>
+        <input id="cpn-max" name="maxDiscountAmount" type="number" step="0.01" min="0.01" class="w-full min-h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-sm numeric-isolate" [value]="maxDiscountAmount()" (input)="maxDiscountAmount.set($any($event.target).value)" />
+      </div>
+      <div>
+        <label for="cpn-limit" class="block text-xs font-semibold mb-1">{{ isAr() ? 'حد الاستخدام' : 'Usage Limit' }}</label>
+        <input id="cpn-limit" name="usageLimit" type="number" min="1" class="w-full min-h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-sm numeric-isolate" [value]="usageLimit()" (input)="usageLimit.set($any($event.target).value)" />
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+      <label class="inline-flex items-center gap-2 text-sm font-medium cursor-pointer">
+        <input type="checkbox" class="w-4 h-4 accent-[var(--color-primary)]" [checked]="active()" (change)="active.set($any($event.target).checked)" />
+        <span>{{ isAr() ? 'قسيمة مفعّلة' : 'Active Coupon' }}</span>
+      </label>
+      <button type="submit" [disabled]="saving()" class="min-h-10 px-6 rounded-lg bg-[var(--color-accent)] text-white text-sm font-bold hover:opacity-95 disabled:opacity-60 cursor-pointer">
+        {{ saving() ? i18n.t('common.loading') : i18n.t('common.save') }}
+      </button>
+    </div>
+  </form>
+
+  <div class="rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] overflow-x-auto">
+    @if (loading()) {
+      <p class="p-6 text-center text-sm text-[var(--color-text-muted)]">{{ i18n.t('common.loading') }}</p>
+    } @else if (coupons().length === 0) {
+      <p class="p-6 text-center text-sm text-[var(--color-text-muted)]">{{ i18n.t('common.emptyState') }}</p>
+    } @else {
+      <table class="w-full border-collapse text-sm text-start">
+        <thead>
+          <tr class="border-b border-[var(--color-border)] bg-[var(--color-surface)] text-xs text-[var(--color-text-muted)]">
+            <th class="p-3 text-start">{{ isAr() ? 'الكود' : 'Code' }}</th>
+            <th class="p-3 text-start">{{ isAr() ? 'الوصف' : 'Title' }}</th>
+            <th class="p-3 text-start">{{ isAr() ? 'الخصم' : 'Discount' }}</th>
+            <th class="p-3 text-start">{{ isAr() ? 'الحد الأدنى' : 'Min Order' }}</th>
+            <th class="p-3 text-start">{{ isAr() ? 'الاستخدام' : 'Usage' }}</th>
+            <th class="p-3 text-start">{{ isAr() ? 'الحالة' : 'Status' }}</th>
+            <th class="p-3 text-end">{{ i18n.t('common.edit') }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (c of coupons(); track c.id) {
+            <tr class="border-b border-[var(--color-border)] hover:bg-[var(--color-surface)]">
+              <td class="p-3 font-mono font-bold numeric-isolate">{{ c.code }}</td>
+              <td class="p-3">{{ isAr() ? c.titleAr : (c.titleEn || c.titleAr) }}</td>
+              <td class="p-3 font-bold text-[var(--color-primary)] numeric-isolate">
+                @if (c.discountType === 'PERCENTAGE') { {{ c.discountValue }}% } @else { {{ i18n.formatMoney(c.discountValue, c.currencyCode) }} }
+              </td>
+              <td class="p-3 numeric-isolate">{{ i18n.formatMoney(c.minOrderAmount, c.currencyCode) }}</td>
+              <td class="p-3 numeric-isolate">{{ c.usedCount }} / {{ c.usageLimit ?? '∞' }}</td>
+              <td class="p-3">
+                <span class="px-2 py-0.5 rounded-full text-xs font-bold" [class.bg-emerald-600/15]="c.active" [class.text-emerald-700]="c.active" [class.bg-slate-500/15]="!c.active" [class.text-slate-600]="!c.active">
+                  {{ c.active ? (isAr() ? 'نشط' : 'Active') : (isAr() ? 'متوقف' : 'Inactive') }}
+                </span>
+              </td>
+              <td class="p-3 text-end">
+                <div class="inline-flex gap-2">
+                  <button type="button" class="px-3 py-1.5 rounded-md border border-[var(--color-border)] text-xs font-semibold cursor-pointer" (click)="startEdit(c)">{{ i18n.t('common.edit') }}</button>
+                  <button type="button" class="px-3 py-1.5 rounded-md bg-red-600 text-white text-xs font-semibold cursor-pointer" (click)="onDelete(c)">{{ i18n.t('common.delete') }}</button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </div>
+</section>

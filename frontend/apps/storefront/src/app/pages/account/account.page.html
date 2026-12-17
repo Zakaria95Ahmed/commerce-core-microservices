@@ -1,0 +1,396 @@
+<section class="max-w-6xl mx-auto px-4 py-6 space-y-6 text-start">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <h1 class="text-2xl font-extrabold">{{ isAr() ? 'حسابي' : 'My Account' }}</h1>
+    @if (auth.isAuthenticated()) {
+      <div class="flex flex-wrap items-center gap-2">
+        @if (auth.isAdminStaff()) {
+          <a
+            [href]="adminDashboardUrl"
+            class="min-h-9 px-4 rounded-lg bg-[#5254e8] hover:bg-[#4648d6] text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-sm transition-colors"
+          >
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="3" width="7" height="9" rx="1.5" />
+              <rect x="14" y="3" width="7" height="5" rx="1.5" />
+              <rect x="14" y="12" width="7" height="9" rx="1.5" />
+              <rect x="3" y="16" width="7" height="5" rx="1.5" />
+            </svg>
+            <span>{{ isAr() ? 'لوحة التحكم الإدارية ↗' : 'Admin Dashboard ↗' }}</span>
+          </a>
+        }
+      </div>
+    }
+  </div>
+
+  @if (!auth.isAuthenticated()) {
+    <form (ngSubmit)="onLogin()" class="max-w-md mx-auto p-6 rounded-2xl border border-[var(--color-border)] bg-[var(--color-card)] space-y-4">
+      <h2 class="text-lg font-bold">{{ i18n.t('auth.title') }}</h2>
+
+      @if (loginError()) {
+        <p role="alert" class="p-3 rounded-lg bg-red-500/15 border border-red-500/40 text-red-700 dark:text-red-300 text-xs font-semibold leading-relaxed">
+          {{ loginError() }}
+        </p>
+      }
+
+      <input
+        type="text"
+        name="identifier"
+        class="w-full min-h-11 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-sm"
+        [placeholder]="i18n.t('auth.usernameLabel')"
+        [value]="identifier()"
+        (input)="identifier.set($any($event.target).value)"
+        required
+      />
+
+      <div class="relative">
+        <input
+          [type]="showPassword() ? 'text' : 'password'"
+          name="password"
+          class="w-full min-h-11 ps-3 pe-11 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-sm"
+          [placeholder]="i18n.t('auth.passwordLabel')"
+          [value]="password()"
+          (input)="password.set($any($event.target).value)"
+          required
+        />
+        <button
+          type="button"
+          class="absolute inset-y-0 end-0 px-3 flex items-center justify-center text-sm cursor-pointer"
+          [attr.aria-label]="showPassword() ? (isAr() ? 'إخفاء كلمة المرور' : 'Hide password') : (isAr() ? 'إظهار كلمة المرور' : 'Show password')"
+          (click)="togglePasswordVisibility()"
+        >
+          {{ showPassword() ? '🔓' : '🔒' }}
+        </button>
+      </div>
+
+      <div class="text-end">
+        <a routerLink="/forgot-password" class="text-xs font-semibold text-[var(--color-accent)] dark:text-sky-300 hover:underline">
+          {{ isAr() ? 'نسيت كلمة المرور؟' : 'Forgot password?' }}
+        </a>
+      </div>
+
+      <button type="submit" [disabled]="loggingIn()" class="w-full min-h-11 rounded-xl bg-[var(--color-accent)] text-white font-bold text-sm cursor-pointer disabled:opacity-50">
+        {{ loggingIn() ? i18n.t('common.loading') : i18n.t('auth.submit') }}
+      </button>
+
+      <p class="text-center text-xs text-[var(--color-text-muted)] pt-2 border-t border-[var(--color-border)]">
+        {{ isAr() ? 'ليس لديك حساب؟' : "Don't have an account?" }}
+        <a routerLink="/register" class="ms-1 font-bold text-[var(--color-accent)] dark:text-sky-300 hover:underline">
+          {{ isAr() ? 'إنشاء حساب جديد' : 'Create Account' }}
+        </a>
+      </p>
+    </form>
+  } @else if (loadingAccount()) {
+    <p class="p-8 text-center text-sm text-[var(--color-text-muted)]">{{ i18n.t('common.loading') }}</p>
+  } @else {
+    @if (auth.isAdminStaff() && auth.user(); as staffUser) {
+      <div class="p-4 sm:p-5 rounded-2xl border border-[#5254e8]/35 bg-[#5254e8]/10 flex flex-wrap items-center justify-between gap-4">
+        <div class="space-y-1">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="px-2.5 py-0.5 rounded-full bg-[#5254e8] text-white text-[10px] font-bold">
+              {{ isAr() ? 'حساب إداري' : 'Staff Account' }}
+            </span>
+            <p class="text-sm font-extrabold text-[var(--color-text)]">{{ staffUser.fullName }}</p>
+            <span class="text-xs text-[var(--color-text-muted)] font-mono">({{ staffUser.roles.join(', ') }})</span>
+          </div>
+          <p class="text-xs text-[var(--color-text-muted)]">
+            {{ isAr()
+              ? 'أنت مسجّل الدخول بحساب إداري؛ يمكنك الانتقال مباشرةً إلى لوحة التحكم وإدارة المتجر في أي وقت.'
+              : 'You are signed in with a management account; you can jump straight to the Admin Dashboard anytime.' }}
+          </p>
+        </div>
+
+        <a
+          [href]="adminDashboardUrl"
+          class="min-h-10 px-5 rounded-xl bg-[#5254e8] hover:bg-[#4648d6] text-white text-xs font-bold inline-flex items-center gap-2 shadow-sm transition-colors shrink-0"
+        >
+          <span>{{ isAr() ? 'فتح لوحة التحكم ↗' : 'Open Admin Dashboard ↗' }}</span>
+        </a>
+      </div>
+    }
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <!-- Customer Profile Sidebar Card -->
+      <aside class="lg:col-span-4 rounded-2xl border border-[var(--color-border)] bg-[var(--color-card)] p-4 space-y-4">
+        <div class="flex items-center gap-3.5 px-1">
+          <span class="w-14 h-14 rounded-full bg-slate-200/80 dark:bg-slate-700/80 text-slate-500 dark:text-slate-300 flex items-center justify-center shrink-0">
+            <svg class="w-8 h-8" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 12a4.5 4.5 0 1 0-4.5-4.5A4.5 4.5 0 0 0 12 12Zm0 2c-3.87 0-7 2.02-7 4.5V20h14v-1.5c0-2.48-3.13-4.5-7-4.5Z" />
+            </svg>
+          </span>
+          <div class="min-w-0">
+            <p class="text-base font-extrabold text-[var(--color-text)] truncate">{{ displayName() }}</p>
+            <p class="text-xs text-[var(--color-text-muted)] truncate numeric-isolate" dir="ltr">{{ displayEmail() }}</p>
+          </div>
+        </div>
+
+        <nav class="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)]/50 divide-y divide-[var(--color-border)] overflow-hidden text-xs font-semibold" aria-label="Account Sections">
+          <button
+            type="button"
+            class="w-full flex items-center gap-3 px-4 py-3 text-start transition-colors cursor-pointer"
+            [class.bg-[var(--color-card)]]="activeTab() === 'orders'"
+            [class.text-[#fe696a]]="activeTab() === 'orders'"
+            (click)="selectTab('orders')"
+          >
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" /><path d="M3 6h18" /><path d="M16 10a4 4 0 0 1-8 0" /></svg>
+            <span class="flex-1">{{ isAr() ? 'طلباتي' : 'My Orders' }}</span>
+            <span class="px-2 py-0.5 rounded-full bg-[var(--color-border)]/70 text-[10px] numeric-isolate">{{ myOrders().length }}</span>
+          </button>
+
+          <button
+            type="button"
+            class="w-full flex items-center gap-3 px-4 py-3 text-start transition-colors cursor-pointer"
+            [class.bg-[var(--color-card)]]="activeTab() === 'addresses'"
+            [class.text-[#fe696a]]="activeTab() === 'addresses'"
+            (click)="selectTab('addresses')"
+          >
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" /><circle cx="12" cy="10" r="3" /></svg>
+            <span class="flex-1">{{ isAr() ? 'العناوين' : 'Addresses' }}</span>
+          </button>
+
+          <button
+            type="button"
+            class="w-full flex items-center gap-3 px-4 py-3 text-start transition-colors cursor-pointer"
+            [class.bg-[var(--color-card)]]="activeTab() === 'payments'"
+            [class.text-[#fe696a]]="activeTab() === 'payments'"
+            (click)="selectTab('payments')"
+          >
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="2" y="5" width="20" height="14" rx="2" /><line x1="2" y1="10" x2="22" y2="10" /></svg>
+            <span class="flex-1">{{ isAr() ? 'طرق الدفع' : 'Payment Methods' }}</span>
+          </button>
+
+          <button
+            type="button"
+            class="w-full flex items-center gap-3 px-4 py-3 text-start transition-colors cursor-pointer"
+            [class.bg-[var(--color-card)]]="activeTab() === 'wishlist'"
+            [class.text-[#fe696a]]="activeTab() === 'wishlist'"
+            (click)="selectTab('wishlist')"
+          >
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" /></svg>
+            <span class="flex-1">{{ isAr() ? 'المفضلة' : 'Wishlist' }}</span>
+          </button>
+
+          <button
+            type="button"
+            class="w-full flex items-center gap-3 px-4 py-3 text-start transition-colors cursor-pointer"
+            [class.bg-[var(--color-card)]]="activeTab() === 'notifications'"
+            [class.text-[#fe696a]]="activeTab() === 'notifications'"
+            (click)="selectTab('notifications')"
+          >
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" /><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" /></svg>
+            <span class="flex-1">{{ isAr() ? 'الإشعارات' : 'Notifications' }}</span>
+          </button>
+
+          <button
+            type="button"
+            class="w-full flex items-center gap-3 px-4 py-3 text-start transition-colors cursor-pointer"
+            [class.bg-[var(--color-card)]]="activeTab() === 'settings'"
+            [class.text-[#fe696a]]="activeTab() === 'settings'"
+            (click)="selectTab('settings')"
+          >
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.66 0-1.25.4-1.51 1Z" /></svg>
+            <span class="flex-1">{{ isAr() ? 'الإعدادات' : 'Settings' }}</span>
+          </button>
+
+          <a
+            routerLink="/support"
+            class="w-full flex items-center gap-3 px-4 py-3 text-start hover:bg-[var(--color-card)] hover:text-[#fe696a] transition-colors"
+          >
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="10" /><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" /><line x1="12" y1="17" x2="12.01" y2="17" /></svg>
+            <span class="flex-1">{{ isAr() ? 'المساعدة والدعم' : 'Help & Support' }}</span>
+          </a>
+        </nav>
+
+        <button
+          type="button"
+          class="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-bold text-orange-600 dark:text-orange-400 hover:bg-orange-500/10 transition-colors cursor-pointer"
+          (click)="onLogout()"
+        >
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+            <polyline points="16 17 21 12 16 7" />
+            <line x1="21" y1="12" x2="9" y2="12" />
+          </svg>
+          <span>{{ isAr() ? 'تسجيل الخروج' : 'Log Out' }}</span>
+        </button>
+      </aside>
+
+      <!-- Active Tab Workspace -->
+      <div class="lg:col-span-8">
+        @switch (activeTab()) {
+          @case ('orders') {
+            <article class="p-5 sm:p-6 rounded-2xl border border-[var(--color-border)] bg-[var(--color-card)] space-y-4">
+              <div class="flex items-center justify-between gap-2">
+                <h2 class="text-lg font-bold">{{ isAr() ? 'طلباتي السابقة' : 'My Orders' }}</h2>
+                <a routerLink="/shop" class="text-xs font-bold text-[#fe696a] hover:underline">{{ isAr() ? 'تصفح المتجر' : 'Continue Shopping' }}</a>
+              </div>
+              @if (myOrders().length === 0) {
+                <p class="py-8 text-center text-xs text-[var(--color-text-muted)]">{{ i18n.t('common.emptyState') }}</p>
+              } @else {
+                <ul class="space-y-2.5 text-xs">
+                  @for (ord of myOrders(); track ord.id) {
+                    <li class="p-3.5 rounded-xl bg-[var(--color-surface)] flex items-center justify-between gap-2">
+                      <div>
+                        <p class="font-mono font-bold numeric-isolate">{{ ord.orderNumber }}</p>
+                        <p class="text-[var(--color-text-muted)]">{{ ord.orderStatus }} • <span class="numeric-isolate">{{ i18n.formatMoney(ord.totalAmount, ord.currencyCode) }}</span></p>
+                      </div>
+                      <a [routerLink]="['/track', ord.trackingCode]" class="px-3.5 py-1.5 rounded-lg bg-[var(--color-accent)] text-white font-bold">{{ isAr() ? 'تتبع' : 'Track' }}</a>
+                    </li>
+                  }
+                </ul>
+              }
+            </article>
+          }
+
+          @case ('addresses') {
+            <article class="p-5 sm:p-6 rounded-2xl border border-[var(--color-border)] bg-[var(--color-card)] space-y-4">
+              <h2 class="text-lg font-bold">{{ isAr() ? 'دفتر العناوين' : 'Saved Addresses' }}</h2>
+              @if (profile(); as p) {
+                @if (p.addresses.length === 0) {
+                  <p class="text-xs text-[var(--color-text-muted)]">{{ isAr() ? 'لا توجد عناوين محفوظة بعد.' : 'No saved addresses yet.' }}</p>
+                } @else {
+                  <div class="space-y-2.5">
+                    @for (addr of p.addresses; track addr.id) {
+                      <div class="p-3.5 rounded-xl bg-[var(--color-surface)] flex items-start justify-between gap-2 text-xs">
+                        <div>
+                          <p class="font-bold">{{ addr.label }} — {{ addr.recipientName }}</p>
+                          <p class="text-[var(--color-text-muted)]">{{ addr.city }} — {{ addr.streetAddress }}</p>
+                          <p class="numeric-isolate">{{ addr.phone }}</p>
+                        </div>
+                        <button type="button" class="text-red-600 font-semibold cursor-pointer" (click)="onDeleteAddress(addr.id)">{{ i18n.t('common.delete') }}</button>
+                      </div>
+                    }
+                  </div>
+                }
+              }
+
+              <form (ngSubmit)="onAddAddress()" class="pt-4 border-t border-[var(--color-border)] space-y-2.5">
+                <p class="text-xs font-bold">{{ isAr() ? 'إضافة عنوان جديد' : 'Add New Address' }}</p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <input type="text" name="addrLabel" class="min-h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-xs" [placeholder]="isAr() ? 'التصنيف (المنزل/العمل)' : 'Label'" [value]="addrLabel()" (input)="addrLabel.set($any($event.target).value)" />
+                  <input type="text" name="addrRecipient" class="min-h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-xs" [placeholder]="isAr() ? 'اسم المستلم *' : 'Recipient *'" [value]="addrRecipient()" (input)="addrRecipient.set($any($event.target).value)" required />
+                  <input type="tel" name="addrPhone" class="min-h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-xs numeric-isolate" [placeholder]="isAr() ? 'الهاتف *' : 'Phone *'" [value]="addrPhone()" (input)="addrPhone.set($any($event.target).value)" required />
+                  <input type="text" name="addrCity" class="min-h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-xs" [placeholder]="isAr() ? 'المدينة *' : 'City *'" [value]="addrCity()" (input)="addrCity.set($any($event.target).value)" required />
+                </div>
+                <input type="text" name="addrStreet" class="w-full min-h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-xs" [placeholder]="isAr() ? 'العنوان بالتفصيل *' : 'Street Address *'" [value]="addrStreet()" (input)="addrStreet.set($any($event.target).value)" required />
+                <button type="submit" class="w-full min-h-10 rounded-lg cz-btn-coral text-xs font-bold cursor-pointer">{{ isAr() ? 'إضافة عنوان' : 'Add Address' }}</button>
+              </form>
+            </article>
+          }
+
+          @case ('payments') {
+            <article class="p-5 sm:p-6 rounded-2xl border border-[var(--color-border)] bg-[var(--color-card)] space-y-4">
+              <h2 class="text-lg font-bold">{{ isAr() ? 'طرق الدفع المعتمدة' : 'Payment Methods' }}</h2>
+              <p class="text-xs text-[var(--color-text-muted)]">
+                {{ isAr()
+                  ? 'لأمانك، لا يتم تخزين أرقام البطاقات البنكية داخل المتجر وتُعالج المدفوعات الإلكترونية عبر بوابات الدفع المعتمدة.'
+                  : 'For your security, raw card numbers are never stored locally; online payments are processed via certified payment gateways.' }}
+              </p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <div class="p-4 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] space-y-1">
+                  <p class="font-bold">{{ isAr() ? 'الدفع عند الاستلام (COD)' : 'Cash on Delivery (COD)' }}</p>
+                  <p class="text-[var(--color-text-muted)]">{{ isAr() ? 'متاح لجميع الطلبات مع التحصيل عند التسليم.' : 'Available for orders with payment upon delivery.' }}</p>
+                </div>
+                <div class="p-4 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] space-y-1">
+                  <p class="font-bold">{{ isAr() ? 'بطاقات الدفع الإلكتروني' : 'Online Payment Cards' }}</p>
+                  <p class="text-[var(--color-text-muted)]">{{ isAr() ? 'تُختار مباشرةً في خطوة إتمام الطلب بأمان كامل.' : 'Selected securely during the checkout step.' }}</p>
+                </div>
+              </div>
+            </article>
+          }
+
+          @case ('wishlist') {
+            <article class="p-5 sm:p-6 rounded-2xl border border-[var(--color-border)] bg-[var(--color-card)] space-y-4">
+              <h2 class="text-lg font-bold">{{ isAr() ? 'قائمة المفضلة' : 'My Wishlist' }}</h2>
+              <p class="text-xs text-[var(--color-text-muted)]">
+                {{ isAr()
+                  ? 'تصفح أحدث العروض والمنتجات المميزة وأضف ما يعجبك مباشرةً إلى سلة التسوق.'
+                  : 'Explore featured offers and products to save or add them directly to your cart.' }}
+              </p>
+              <a routerLink="/shop" [queryParams]="{ onPromo: 'true' }" class="inline-flex items-center justify-center h-10 px-5 rounded-lg cz-btn-coral text-xs font-bold">
+                {{ isAr() ? 'استعراض العروض المميزة' : 'Browse Featured Offers' }}
+              </a>
+            </article>
+          }
+
+          @case ('notifications') {
+            <article class="p-5 sm:p-6 rounded-2xl border border-[var(--color-border)] bg-[var(--color-card)] space-y-4">
+              <h2 class="text-lg font-bold">{{ isAr() ? 'الإشعارات والتنبيهات' : 'Notifications' }}</h2>
+              <div class="space-y-3 text-xs">
+                <label class="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-[var(--color-surface)] cursor-pointer">
+                  <span>{{ isAr() ? 'تنبيهات تحديث حالة الطلب عبر البريد الإلكتروني' : 'Order status email notifications' }}</span>
+                  <input type="checkbox" class="w-4 h-4 accent-[#fe696a]" [checked]="notifyOrderEmail()" (change)="notifyOrderEmail.set($any($event.target).checked)" />
+                </label>
+                <label class="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-[var(--color-surface)] cursor-pointer">
+                  <span>{{ isAr() ? 'إشعارات العروض والخصومات الجديدة' : 'New promotions and deals alerts' }}</span>
+                  <input type="checkbox" class="w-4 h-4 accent-[#fe696a]" [checked]="notifyPromos()" (change)="notifyPromos.set($any($event.target).checked)" />
+                </label>
+              </div>
+              @if (myOrders().length > 0) {
+                <div class="pt-3 border-t border-[var(--color-border)] space-y-2">
+                  <p class="text-xs font-bold text-[var(--color-text-muted)]">{{ isAr() ? 'آخر تحديثات طلباتك' : 'Recent Order Activity' }}</p>
+                  @for (ord of myOrders().slice(0, 5); track ord.id) {
+                    <div class="p-3 rounded-lg bg-[var(--color-surface)] text-xs flex items-center justify-between gap-2">
+                      <span>{{ isAr() ? 'الطلب' : 'Order' }} <strong class="font-mono numeric-isolate">{{ ord.orderNumber }}</strong> — {{ ord.orderStatus }}</span>
+                      <a [routerLink]="['/track', ord.trackingCode]" class="text-[#fe696a] font-bold hover:underline">{{ isAr() ? 'عرض' : 'View' }}</a>
+                    </div>
+                  }
+                </div>
+              }
+            </article>
+          }
+
+          @case ('settings') {
+            <article class="p-5 sm:p-6 rounded-2xl border border-[var(--color-border)] bg-[var(--color-card)] space-y-5">
+              <h2 class="text-lg font-bold">{{ isAr() ? 'إعدادات الحساب والمظهر' : 'Account & Appearance Settings' }}</h2>
+
+              <div class="space-y-3 text-xs">
+                <div class="p-4 rounded-xl bg-[var(--color-surface)] flex items-center justify-between gap-3">
+                  <div>
+                    <p class="font-bold">{{ isAr() ? 'المظهر (الوضع الداكن / الفاتح)' : 'Appearance (Dark / Light Mode)' }}</p>
+                    <p class="text-[var(--color-text-muted)]">{{ theme.resolvedMode() === 'dark' ? (isAr() ? 'الوضع الداكن مُفعّل' : 'Dark mode active') : (isAr() ? 'الوضع الفاتح مُفعّل' : 'Light mode active') }}</p>
+                  </div>
+                  <ui-theme-toggle-switch
+                    [isDark]="theme.resolvedMode() === 'dark'"
+                    [locale]="i18n.locale()"
+                    (toggled)="theme.toggleMode()"
+                  />
+                </div>
+
+                <div class="p-4 rounded-xl bg-[var(--color-surface)] flex items-center justify-between gap-3">
+                  <div>
+                    <p class="font-bold">{{ isAr() ? 'لغة الواجهة' : 'Interface Language' }}</p>
+                    <p class="text-[var(--color-text-muted)]">{{ isAr() ? 'العربية (RTL)' : 'English (LTR)' }}</p>
+                  </div>
+                  <button type="button" class="h-9 px-4 rounded-lg border border-[var(--color-border)] bg-[var(--color-card)] font-bold cursor-pointer" (click)="i18n.toggleLocale()">
+                    {{ isAr() ? 'Switch to English' : 'التبديل للعربية' }}
+                  </button>
+                </div>
+
+                <div class="p-4 rounded-xl bg-[var(--color-surface)] flex items-center justify-between gap-3">
+                  <div>
+                    <p class="font-bold">{{ isAr() ? 'العملة المفضلة' : 'Preferred Currency' }}</p>
+                    <p class="text-[var(--color-text-muted)]">{{ isAr() ? 'تُستخدم لعرض الأسعار داخل المتجر' : 'Used for price display across the store' }}</p>
+                  </div>
+                  <select class="h-9 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-card)] font-bold numeric-isolate" [value]="config.selectedCurrencyCode()" (change)="onCurrencyChange($event)">
+                    @for (cur of config.currencies(); track cur.code) {
+                      <option [value]="cur.code">{{ cur.code }}</option>
+                    }
+                  </select>
+                </div>
+
+                <div class="p-4 rounded-xl bg-[var(--color-surface)] flex items-center justify-between gap-3">
+                  <div>
+                    <p class="font-bold">{{ isAr() ? 'أمان كلمة المرور' : 'Password Security' }}</p>
+                    <p class="text-[var(--color-text-muted)]">{{ isAr() ? 'إعادة تعيين كلمة المرور عبر رابط آمن' : 'Reset your password via secure recovery link' }}</p>
+                  </div>
+                  <a routerLink="/forgot-password" class="h-9 px-4 rounded-lg border border-[var(--color-border)] bg-[var(--color-card)] font-bold inline-flex items-center hover:border-[#fe696a]">
+                    {{ isAr() ? 'تغيير كلمة المرور' : 'Reset Password' }}
+                  </a>
+                </div>
+              </div>
+            </article>
+          }
+        }
+      </div>
+    </div>
+  }
+</section>

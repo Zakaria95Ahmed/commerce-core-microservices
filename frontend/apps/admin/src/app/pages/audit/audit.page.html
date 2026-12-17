@@ -1,0 +1,51 @@
+<section class="space-y-4 text-start">
+  <h1 class="text-xl font-bold">{{ isAr() ? 'سجل التدقيق والنشاط الإداري' : 'Admin Audit Log' }}</h1>
+
+  <div class="p-4 rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] grid grid-cols-1 md:grid-cols-3 gap-3">
+    <div class="md:col-span-2 flex gap-2">
+      <input type="search" class="flex-1 min-h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-sm" [placeholder]="isAr() ? 'بحث باسم المستخدم أو العملية...' : 'Search actor or action...'" [value]="searchQuery()" (input)="searchQuery.set($any($event.target).value)" (keyup.enter)="loadLogs()" />
+      <button type="button" class="min-h-10 px-4 rounded-lg bg-[var(--color-primary)] text-[var(--color-primary-fg)] text-sm font-semibold cursor-pointer" (click)="loadLogs()">{{ i18n.t('common.confirm') }}</button>
+    </div>
+    <select class="min-h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-sm" [value]="entityType()" (change)="entityType.set($any($event.target).value); loadLogs()">
+      <option value="">{{ i18n.t('common.viewAll') }}</option>
+      <option value="CATALOG">CATALOG</option>
+      <option value="ORDERS">ORDERS</option>
+      <option value="PROMOTIONS">PROMOTIONS</option>
+      <option value="CURRENCIES">CURRENCIES</option>
+      <option value="SETTINGS">SETTINGS</option>
+      <option value="SUPPORT">SUPPORT</option>
+      <option value="USERS">USERS</option>
+    </select>
+  </div>
+
+  <div class="rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] overflow-x-auto">
+    @if (loading()) {
+      <p class="p-6 text-center text-sm text-[var(--color-text-muted)]">{{ i18n.t('common.loading') }}</p>
+    } @else if (logs().length === 0) {
+      <p class="p-6 text-center text-sm text-[var(--color-text-muted)]">{{ i18n.t('common.emptyState') }}</p>
+    } @else {
+      <table class="w-full border-collapse text-xs text-start">
+        <thead>
+          <tr class="border-b border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-muted)]">
+            <th class="p-3 text-start">{{ isAr() ? 'الوقت' : 'Time' }}</th>
+            <th class="p-3 text-start">{{ isAr() ? 'المستخدم' : 'Actor' }}</th>
+            <th class="p-3 text-start">{{ isAr() ? 'القسم' : 'Module' }}</th>
+            <th class="p-3 text-start">{{ isAr() ? 'العملية' : 'Action' }}</th>
+            <th class="p-3 text-start">IP</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (entry of logs(); track entry.id) {
+            <tr class="border-b border-[var(--color-border)]">
+              <td class="p-3 numeric-isolate">{{ i18n.formatDate(entry.occurredAt) }}</td>
+              <td class="p-3 font-bold">{{ entry.actorUsername }}</td>
+              <td class="p-3"><span class="px-2 py-0.5 rounded bg-[var(--color-surface)] font-mono">{{ entry.entityType }}</span></td>
+              <td class="p-3 font-mono">{{ entry.action }}</td>
+              <td class="p-3 font-mono numeric-isolate">{{ entry.ipAddress || '—' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </div>
+</section>

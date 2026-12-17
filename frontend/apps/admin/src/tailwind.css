@@ -1,0 +1,34 @@
+@import "tailwindcss" source("./");
+
+/* Shared UI library */
+@source "../../../libs/shared/ui/src";
+
+/* Map the shared design tokens to Tailwind utilities */
+@theme inline {
+  --font-sans: var(--ec-font-family-sans);
+
+  --color-primary: var(--ec-color-primary);
+  --color-primary-hover: var(--ec-color-primary-hover);
+  --color-primary-contrast: var(--ec-color-primary-contrast);
+
+  --color-background: var(--ec-color-background);
+  --color-surface: var(--ec-color-surface);
+  --color-surface-secondary: var(--ec-color-surface-secondary);
+
+  --color-foreground: var(--ec-color-text);
+  --color-muted: var(--ec-color-text-muted);
+  --color-subtle: var(--ec-color-text-subtle);
+
+  --color-border: var(--ec-color-border);
+  --color-border-strong: var(--ec-color-border-strong);
+
+  --color-danger: var(--ec-color-danger);
+  --color-success: var(--ec-color-success);
+  --color-warning: var(--ec-color-warning);
+  --color-info: var(--ec-color-info);
+
+  --radius-ui-sm: var(--ec-radius-sm);
+  --radius-ui-md: var(--ec-radius-md);
+  --radius-ui-lg: var(--ec-radius-lg);
+  --radius-ui-xl: var(--ec-radius-xl);
+}

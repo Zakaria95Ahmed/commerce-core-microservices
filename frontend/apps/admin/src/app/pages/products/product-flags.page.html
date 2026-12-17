@@ -1,0 +1,191 @@
+<section class="space-y-4 text-start">
+  <!-- Top Export Buttons (Orange Excel + Print PDF — Matching frame_0058.jpg) -->
+  <div class="no-print flex flex-wrap items-center justify-between gap-4">
+    <div class="flex flex-wrap items-center gap-2 text-xs text-[var(--color-text-muted)] numeric-isolate">
+      <span class="px-2.5 py-1 rounded bg-[var(--color-card)] border border-[var(--color-border)] font-semibold">
+        {{ isAr() ? 'أفضل عرض:' : 'Best Promo:' }} {{ flagCounts().bestDeal }}/1
+      </span>
+      <span class="px-2.5 py-1 rounded bg-[var(--color-card)] border border-[var(--color-border)] font-semibold">
+        {{ isAr() ? 'إعلان 1:' : 'Pub 1:' }} {{ flagCounts().adOne }}/1
+      </span>
+      <span class="px-2.5 py-1 rounded bg-[var(--color-card)] border border-[var(--color-border)] font-semibold">
+        {{ isAr() ? 'مميز:' : 'Special:' }} {{ flagCounts().featured }}/3
+      </span>
+      <span class="px-2.5 py-1 rounded bg-[var(--color-card)] border border-[var(--color-border)] font-semibold">
+        {{ isAr() ? 'رائج:' : 'Trend:' }} {{ flagCounts().trending }}/8
+      </span>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2">
+      <button
+        type="button"
+        class="h-9 px-3 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs cursor-pointer"
+        (click)="exportToExcel()"
+      >
+        Excel (.xlsx)
+      </button>
+      <button
+        type="button"
+        class="h-9 px-3 rounded-md bg-[#f39c55] hover:bg-[#e5893f] text-white text-xs font-bold shadow-xs cursor-pointer"
+        (click)="exportToCsv()"
+      >
+        CSV
+      </button>
+      <button
+        type="button"
+        class="h-9 px-3 rounded-md cz-badge-coral hover:opacity-90 text-xs font-bold shadow-xs cursor-pointer"
+        (click)="printPdf()"
+      >
+        PDF
+      </button>
+      <button
+        type="button"
+        class="h-9 px-3 rounded-md cz-btn-indigo text-xs font-bold shadow-xs cursor-pointer"
+        (click)="exportToWord()"
+      >
+        Word (.docx)
+      </button>
+    </div>
+  </div>
+
+  <!-- Live Typing Search Input -->
+  <div class="no-print space-y-1.5">
+    <label for="flags-live-search" class="block text-xs font-semibold text-[var(--color-text)]">
+      {{ isAr() ? 'اسم المنتج أثناء الكتابة' : 'Product name as you type' }}
+    </label>
+    <input
+      id="flags-live-search"
+      type="search"
+      class="w-full h-11 px-4 rounded-md border border-[var(--color-border)] bg-[var(--color-card)] text-sm text-start focus:outline-none focus:border-[var(--color-primary)]"
+      [placeholder]="isAr() ? 'ابحث باسم المنتج أو التصنيف أو SKU...' : 'Search by product name, category, or SKU...'"
+      [value]="searchTerm()"
+      (input)="searchTerm.set($any($event.target).value)"
+    />
+  </div>
+
+  <!-- Flags Toggle Table (Matching frame_0048 / frame_0053 / frame_0058) -->
+  <div class="cz-admin-card overflow-x-auto">
+    @if (loading()) {
+      <p class="p-8 text-center text-sm text-[var(--color-text-muted)]">{{ i18n.t('common.loading') }}</p>
+    } @else if (filteredProducts().length === 0) {
+      <p class="p-8 text-center text-sm text-[var(--color-text-muted)]">{{ i18n.t('common.emptyState') }}</p>
+    } @else {
+      <table class="w-full border-collapse text-xs text-start">
+        <thead>
+          <tr class="border-b-2 border-[var(--color-text)]/70 bg-[var(--color-card)] text-[var(--color-text)] font-bold">
+            <th class="py-3.5 px-3 text-start">{{ isAr() ? 'الاسم' : 'Name' }}</th>
+            <th class="py-3.5 px-2 text-center">{{ isAr() ? 'أفضل عرض (حد 1)' : 'best Promo (Max 1)' }}</th>
+            <th class="py-3.5 px-2 text-center">{{ isAr() ? 'إعلان 1 (حد 1)' : 'pub1 (Max 1)' }}</th>
+            <th class="py-3.5 px-2 text-center">{{ isAr() ? 'مميز (حد 3)' : 'Special (Max 3)' }}</th>
+            <th class="py-3.5 px-2 text-center">{{ isAr() ? 'رائج (حد 8)' : 'Trend (Max 8)' }}</th>
+            <th class="py-3.5 px-3 text-start">{{ isAr() ? 'السعر' : 'Price' }}</th>
+            <th class="py-3.5 px-3 text-start">{{ isAr() ? 'تاريخ الإنشاء' : 'Date Created' }}</th>
+            <th class="py-3.5 px-3 text-start">{{ isAr() ? 'التصنيف' : 'Category' }}</th>
+            <th class="no-print py-3.5 px-3 text-end"></th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-[var(--color-border)]">
+          @for (product of filteredProducts(); track product.id) {
+            <tr class="hover:bg-[var(--color-surface)]/70 transition-colors">
+              <!-- Thumbnail + Product Name -->
+              <td class="py-3 px-3">
+                <div class="flex items-center gap-3 min-w-52 max-w-xs">
+                  <div class="w-11 h-11 rounded bg-[var(--color-surface)] border border-[var(--color-border)] p-1 shrink-0 flex items-center justify-center overflow-hidden">
+                    @if (catalogApi.resolveMediaUrl(product.primaryImageUrl); as imgUrl) {
+                      <img [src]="imgUrl" [alt]="product.name" class="max-h-9 w-auto object-contain" />
+                    } @else {
+                      <span class="text-[10px] font-mono text-[var(--color-text-muted)]">{{ product.sku.slice(0, 4) }}</span>
+                    }
+                  </div>
+                  <span class="font-medium text-xs text-[var(--color-text)] whitespace-normal leading-snug">
+                    {{ product.name }}
+                  </span>
+                </div>
+              </td>
+
+              <!-- 4 Coral Toggle Switches (100% RTL Logical Flexbox) -->
+              <td class="py-3 px-2 text-center">
+                <button
+                  type="button"
+                  role="switch"
+                  [attr.aria-checked]="product.flags.bestDeal"
+                  [disabled]="busyKey() === product.id + ':bestDeal' || !auth.hasPermission('product:flags:manage')"
+                  class="cz-toggle"
+                  [class.cz-toggle-on]="product.flags.bestDeal"
+                  (click)="onToggleFlag(product, 'bestDeal')"
+                >
+                  <span class="cz-toggle-thumb"></span>
+                </button>
+              </td>
+
+              <td class="py-3 px-2 text-center">
+                <button
+                  type="button"
+                  role="switch"
+                  [attr.aria-checked]="product.flags.adOne"
+                  [disabled]="busyKey() === product.id + ':adOne' || !auth.hasPermission('product:flags:manage')"
+                  class="cz-toggle"
+                  [class.cz-toggle-on]="product.flags.adOne"
+                  (click)="onToggleFlag(product, 'adOne')"
+                >
+                  <span class="cz-toggle-thumb"></span>
+                </button>
+              </td>
+
+              <td class="py-3 px-2 text-center">
+                <button
+                  type="button"
+                  role="switch"
+                  [attr.aria-checked]="product.flags.featured"
+                  [disabled]="busyKey() === product.id + ':featured' || !auth.hasPermission('product:flags:manage')"
+                  class="cz-toggle"
+                  [class.cz-toggle-on]="product.flags.featured"
+                  (click)="onToggleFlag(product, 'featured')"
+                >
+                  <span class="cz-toggle-thumb"></span>
+                </button>
+              </td>
+
+              <td class="py-3 px-2 text-center">
+                <button
+                  type="button"
+                  role="switch"
+                  [attr.aria-checked]="product.flags.trending"
+                  [disabled]="busyKey() === product.id + ':trending' || !auth.hasPermission('product:flags:manage')"
+                  class="cz-toggle"
+                  [class.cz-toggle-on]="product.flags.trending"
+                  (click)="onToggleFlag(product, 'trending')"
+                >
+                  <span class="cz-toggle-thumb"></span>
+                </button>
+              </td>
+
+              <td class="py-3 px-3 font-semibold numeric-isolate">
+                {{ i18n.formatMoney(product.effectivePrice, product.currencyCode) }}
+              </td>
+
+              <td class="py-3 px-3 text-[var(--color-text-muted)] numeric-isolate">
+                {{ i18n.formatDate(product.createdAt) }}
+              </td>
+
+              <td class="py-3 px-3 text-[var(--color-text-muted)]">
+                {{ product.categoryName }}
+              </td>
+
+              <td class="no-print py-3 px-3 text-end">
+                @if (auth.hasPermission('product:update')) {
+                  <a
+                    [routerLink]="['/products', product.id, 'edit']"
+                    class="inline-flex items-center justify-center h-8 px-4 rounded-md cz-btn-mint text-xs font-bold"
+                  >
+                    {{ isAr() ? 'تعديل' : 'Edit' }}
+                  </a>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </div>
+</section>

@@ -1,0 +1,31 @@
+:root {
+  --color-primary: #c81e1e;
+  --color-primary-fg: #ffffff;
+  --color-accent: #15803d;
+  --color-surface: #f8fafc;
+  --color-card: #ffffff;
+  --color-border: #e2e8f0;
+  --color-text: #0f172a;
+  --color-text-muted: #475569;
+  --font-sans: 'IBM Plex Sans Arabic', 'Cairo', system-ui, -apple-system, sans-serif;
+}
+
+:root[data-theme='dark'] {
+  --color-surface: #0f172a;
+  --color-card: #1e293b;
+  --color-border: #334155;
+  --color-text: #f8fafc;
+  --color-text-muted: #94a3b8;
+}
+
+html {
+  font-family: var(--font-sans);
+  background-color: var(--color-surface);
+  color: var(--color-text);
+}
+
+.numeric-isolate {
+  unicode-bidi: isolate;
+  direction: ltr;
+  display: inline-block;
+}

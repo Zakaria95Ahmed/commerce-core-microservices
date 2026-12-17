@@ -1,0 +1,80 @@
+@use '../../../libs/shared/ui/src/styles';
+
+:root {
+  --color-primary: #fe696a;
+  --color-primary-hover: #fe3638;
+  --color-primary-fg: #ffffff;
+  --color-coral: #fe696a;
+  --color-coral-hover: #fe3638;
+  --color-accent: #42d697;
+  --color-mint: #42d697;
+  --color-indigo: #4e54c8;
+  --color-navy: #373f50;
+  --color-navy-deep: #2b3445;
+  --color-hero-sky: #3aafd2;
+  --color-surface: #ffffff;
+  --color-surface-soft: #f6f9fc;
+  --color-card: #ffffff;
+  --color-text: #373f50;
+  --color-text-muted: #7d879c;
+  --color-border: #e3e9ef;
+  --color-special-strip: #e6eef5;
+  --color-price: #4e54c8;
+}
+
+:root[data-theme='dark'],
+html.dark {
+  --color-surface: #141923;
+  --color-surface-soft: #1b2230;
+  --color-card: #1f2736;
+  --color-text: #f3f5f9;
+  --color-text-muted: #9aa5b8;
+  --color-border: #2e384b;
+  --color-special-strip: #1e293b;
+  --color-price: #818cf8;
+}
+
+body {
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  font-family: 'Cairo', 'Rubik', system-ui, -apple-system, sans-serif;
+}
+
+.numeric-isolate {
+  unicode-bidi: isolate;
+  font-variant-numeric: tabular-nums;
+}
+
+.cz-card {
+  background-color: var(--color-card);
+  border: 1px solid var(--color-border);
+  border-radius: 0.5rem;
+  box-shadow: 0 0.25rem 0.5625rem -0.0625rem rgba(0, 0, 0, 0.04),
+              0 0.275rem 1.25rem -0.0625rem rgba(0, 0, 0, 0.06);
+}
+
+.cz-product-card {
+  background-color: var(--color-card);
+  border-radius: 0.5rem;
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.cz-product-card:hover {
+  box-shadow: 0 0.5rem 1.5rem rgba(43, 52, 69, 0.12);
+}
+
+.cz-btn-coral {
+  background-color: var(--color-coral);
+  color: #ffffff;
+  transition: background-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.cz-btn-coral:hover {
+  background-color: var(--color-coral-hover);
+  box-shadow: 0 0.45rem 1.15rem -0.35rem rgba(254, 105, 106, 0.75);
+}
+
+.cz-badge-mint {
+  background-color: var(--color-mint);
+  color: #ffffff;
+}

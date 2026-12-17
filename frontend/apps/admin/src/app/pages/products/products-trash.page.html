@@ -1,0 +1,175 @@
+<section class="space-y-5 text-start">
+  <div class="cz-admin-card rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
+    <div class="space-y-0.5">
+      <h1 class="text-lg font-extrabold text-[var(--color-text)]">
+        {{ i18n.t('admin.sidebar.trash') }}
+      </h1>
+      <p class="text-xs text-[var(--color-text-muted)]">
+        {{ isAr()
+          ? 'يمكنك استرجاع المنتجات المحذوفة مؤقتًا إلى المتجر أو حذفها نهائيًا.'
+          : 'Restore soft-deleted products back to the catalog or permanently delete them.' }}
+      </p>
+    </div>
+
+    <button
+      type="button"
+      class="cz-trash-btn h-9 px-3.5 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+      (click)="loadTrash()"
+    >
+      <span>↻</span>
+      <span>{{ isAr() ? 'تحديث' : 'Refresh' }}</span>
+    </button>
+  </div>
+
+  <div class="cz-admin-card rounded-xl overflow-x-auto">
+    @if (loading()) {
+      <p class="p-8 text-center text-sm text-[var(--color-text-muted)]">{{ i18n.t('common.loading') }}</p>
+    } @else if (trashedProducts().length === 0) {
+      <p class="p-10 text-center text-sm text-[var(--color-text-muted)]">
+        {{ isAr() ? 'سلة المحذوفات فارغة حاليًا.' : 'Trash is currently empty.' }}
+      </p>
+    } @else {
+      <table class="w-full border-collapse text-xs text-start">
+        <thead>
+          <tr class="border-b border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-muted)] font-bold">
+            <th class="py-3.5 px-4 text-start">{{ isAr() ? 'المنتج' : 'Product' }}</th>
+            <th class="py-3.5 px-4 text-start">{{ isAr() ? 'التصنيف' : 'Category' }}</th>
+            <th class="py-3.5 px-4 text-start">{{ isAr() ? 'السعر' : 'Price' }}</th>
+            <th class="py-3.5 px-4 text-start">{{ isAr() ? 'تاريخ الحذف' : 'Deleted At' }}</th>
+            <th class="py-3.5 px-4 text-end">{{ isAr() ? 'إجراءات' : 'Actions' }}</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-[var(--color-border)]">
+          @for (prod of trashedProducts(); track prod.id) {
+            <tr class="hover:bg-[var(--color-surface)]/70 transition-colors">
+              <td class="py-3 px-4">
+                <div class="flex items-center gap-3 min-w-52">
+                  <div class="w-10 h-10 rounded-lg bg-[var(--color-surface)] border border-[var(--color-border)] p-1 shrink-0 flex items-center justify-center overflow-hidden">
+                    @if (api.resolveMediaUrl(prod.primaryImageUrl); as imgUrl) {
+                      <img [src]="imgUrl" [alt]="prod.name" class="max-h-8 w-auto object-contain" />
+                    } @else {
+                      <span class="text-[9px] font-mono text-[var(--color-text-muted)]">{{ prod.sku.slice(0, 4) }}</span>
+                    }
+                  </div>
+                  <div class="min-w-0">
+                    <p class="font-bold text-[var(--color-text)] truncate max-w-xs">{{ prod.name }}</p>
+                    <p class="text-[10px] font-mono text-[var(--color-text-muted)] numeric-isolate">{{ prod.sku }}</p>
+                  </div>
+                </div>
+              </td>
+              <td class="py-3 px-4 text-[var(--color-text-muted)]">{{ prod.categoryName }}</td>
+              <td class="py-3 px-4 font-bold numeric-isolate">
+                {{ i18n.formatMoney(prod.effectivePrice, prod.currencyCode) }}
+              </td>
+              <td class="py-3 px-4 text-[var(--color-text-muted)] numeric-isolate">
+                {{ prod.deletedAt ? i18n.formatDate(prod.deletedAt) : '—' }}
+              </td>
+              <td class="py-3 px-4 text-end">
+                <div class="inline-flex items-center gap-2">
+                  @if (auth.hasPermission('product:restore')) {
+                    <button
+                      type="button"
+                      [disabled]="busyId() === prod.id"
+                      class="cz-trash-btn h-8 px-3.5 rounded-lg bg-[#16b57c] hover:bg-[#119c6a] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                      (click)="onRestore(prod)"
+                    >
+                      <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+                        <path d="M3 3v5h5" />
+                      </svg>
+                      <span>{{ i18n.t('common.restore') }}</span>
+                    </button>
+                  }
+                  @if (auth.hasPermission('product:delete:hard')) {
+                    <button
+                      type="button"
+                      [disabled]="busyId() === prod.id"
+                      class="cz-trash-btn h-8 px-3.5 rounded-lg bg-[#dc2626] hover:bg-[#b91c1c] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                      (click)="openHardDeleteDialog(prod)"
+                    >
+                      <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polyline points="3 6 5 6 21 6" />
+                        <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+                        <line x1="10" y1="11" x2="10" y2="17" />
+                        <line x1="14" y1="11" x2="14" y2="17" />
+                      </svg>
+                      <span>{{ isAr() ? 'حذف نهائي' : 'Delete Forever' }}</span>
+                    </button>
+                  }
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </div>
+
+  <!-- Hard Delete Confirmation Dialog -->
+  @if (hardDeleteTarget(); as target) {
+    <div class="fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center p-4">
+      <div class="w-full max-w-md rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] p-6 space-y-4 text-start shadow-2xl">
+        <div class="space-y-1">
+          <h2 class="text-base font-extrabold text-red-600">
+            {{ isAr() ? 'تأكيد الحذف النهائي' : 'Confirm Permanent Deletion' }}
+          </h2>
+          <p class="text-xs text-[var(--color-text-muted)]">
+            {{ isAr()
+              ? 'هذا الإجراء لا يمكن التراجع عنه. اكتب اسم المنتج التالي للتأكيد:'
+              : 'This action cannot be undone. Type the product name below to confirm:' }}
+          </p>
+          <p class="p-2.5 rounded-lg bg-[var(--color-surface)] border border-[var(--color-border)] text-xs font-bold text-[var(--color-text)] select-all">
+            {{ target.name }}
+          </p>
+        </div>
+
+        <div class="space-y-2.5">
+          <input
+            type="text"
+            autocomplete="off"
+            class="w-full h-10 px-3.5 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-sm focus:outline-none focus:border-red-500"
+            [placeholder]="target.name"
+            [value]="confirmNameInput()"
+            (input)="onConfirmInput($event)"
+          />
+          <div class="relative">
+            <input
+              [type]="showConfirmPassword() ? 'text' : 'password'"
+              autocomplete="current-password"
+              class="w-full h-10 ps-3.5 pe-10 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-sm focus:outline-none focus:border-red-500"
+              [placeholder]="isAr() ? 'أدخل كلمة مرور المدير العام للتأكيد *' : 'Enter your current admin password *'"
+              [value]="confirmPasswordInput()"
+              (input)="onConfirmPasswordInput($event)"
+              (keyup.enter)="canConfirmHardDelete() && confirmHardDelete()"
+            />
+            <button
+              type="button"
+              class="absolute inset-y-0 end-0 px-3 text-sm cursor-pointer"
+              (click)="showConfirmPassword.set(!showConfirmPassword())"
+            >
+              {{ showConfirmPassword() ? '🔓' : '🔒' }}
+            </button>
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-1">
+          <button
+            type="button"
+            class="h-10 px-4 rounded-lg border border-[var(--color-border)] text-xs font-bold cursor-pointer"
+            (click)="closeHardDeleteDialog()"
+          >
+            {{ i18n.t('common.cancel') }}
+          </button>
+          <button
+            type="button"
+            [disabled]="!canConfirmHardDelete() || busyId() === target.id"
+            class="h-10 px-5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-bold cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+            (click)="confirmHardDelete()"
+          >
+            {{ isAr() ? 'تأكيد الحذف النهائي' : 'Delete Permanently' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+</section>

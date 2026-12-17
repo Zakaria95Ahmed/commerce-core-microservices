@@ -1,0 +1,42 @@
+<section
+  class="toast-viewport"
+  aria-label="Notifications"
+>
+  @for (toast of toastService.toasts(); track toast.id) {
+    <article
+      class="toast-card"
+      [class.toast-success]="toast.type === 'success'"
+      [class.toast-info]="toast.type === 'info'"
+      [class.toast-warning]="toast.type === 'warning'"
+      [class.toast-error]="toast.type === 'error'"
+      [attr.role]="toast.role"
+      [attr.aria-live]="toast.role === 'alert' ? 'assertive' : 'polite'"
+      (mouseenter)="onMouseEnter(toast)"
+      (mouseleave)="onMouseLeave(toast)"
+      (focusin)="onMouseEnter(toast)"
+      (focusout)="onMouseLeave(toast)"
+    >
+      <div class="toast-body text-start">
+        <p class="toast-message">{{ toast.message }}</p>
+        @if (toast.action; as action) {
+          <button
+            type="button"
+            class="toast-action-btn"
+            (click)="onAction(toast)"
+          >
+            {{ action.label }}
+          </button>
+        }
+      </div>
+
+      <button
+        type="button"
+        class="toast-close-btn"
+        [attr.aria-label]="closeAriaLabel()"
+        (click)="dismiss(toast.id)"
+      >
+        ×
+      </button>
+    </article>
+  }
+</section>

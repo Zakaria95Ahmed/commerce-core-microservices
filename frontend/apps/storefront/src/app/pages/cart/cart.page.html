@@ -1,0 +1,168 @@
+<section class="max-w-6xl mx-auto px-4 space-y-6 text-start">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <h1 class="text-2xl sm:text-3xl font-bold text-[var(--color-text)]">
+      {{ isAr() ? 'سلة التسوق' : 'Shopping Cart' }}
+      @if (cart.items().length > 0) {
+        <span class="text-sm font-medium text-[var(--color-text-muted)] numeric-isolate">
+          ({{ isAr() ? cart.totalItems() + ' عناصر' : cart.totalItems() + ' items' }})
+        </span>
+      }
+    </h1>
+    <a routerLink="/shop" class="text-xs font-bold text-[var(--color-primary)] hover:underline">
+      {{ isAr() ? '← متابعة التسوق' : '← Continue shopping' }}
+    </a>
+  </div>
+
+  @if (cart.items().length === 0) {
+    <div class="cz-card p-12 text-center space-y-4">
+      <p class="text-sm text-[var(--color-text-muted)]">{{ i18n.t('cart.empty') }}</p>
+      <a routerLink="/shop" class="inline-flex items-center justify-center h-11 px-6 rounded-md cz-btn-coral text-sm font-bold">
+        {{ isAr() ? 'تصفح المنتجات' : 'Browse Products' }}
+      </a>
+    </div>
+  } @else {
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <!-- Items List Card -->
+      <div class="lg:col-span-8 cz-card divide-y divide-[var(--color-border)] px-5">
+        @for (item of cart.items(); track item.productId) {
+          <div class="py-5 flex flex-wrap sm:flex-nowrap items-center justify-between gap-4">
+            <!-- Thumbnail + Info -->
+            <div class="flex items-center gap-4 min-w-0 flex-1">
+              <a [routerLink]="['/products', item.slug]" class="w-20 h-20 rounded-lg bg-[var(--color-surface-soft)] border border-[var(--color-border)] p-2 shrink-0 flex items-center justify-center">
+                @if (catalogApi.resolveMediaUrl(item.imageUrl); as imgUrl) {
+                  <img [src]="imgUrl" [alt]="item.name" class="max-h-16 w-auto object-contain" />
+                } @else {
+                  <span class="text-[11px] font-mono text-[var(--color-text-muted)]">{{ item.sku }}</span>
+                }
+              </a>
+
+              <div class="min-w-0 space-y-1">
+                <a [routerLink]="['/products', item.slug]" class="block text-sm font-bold text-[var(--color-text)] hover:text-[var(--color-primary)] truncate">
+                  {{ item.name }}
+                </a>
+                <p class="text-xs text-[var(--color-text-muted)] numeric-isolate">
+                  {{ isAr() ? 'سعر الوحدة:' : 'Unit price:' }} {{ config.formatFromBase(item.unitPrice) }}
+                </p>
+              </div>
+            </div>
+
+            <!-- Capsule Stepper + Line Total + Delete Icon -->
+            <div class="flex items-center gap-4 shrink-0">
+              <div class="inline-flex items-center h-9 rounded-md border border-[var(--color-border)] bg-[var(--color-surface)] px-1 numeric-isolate">
+                <button
+                  type="button"
+                  class="w-7 h-7 rounded text-sm font-bold hover:text-[var(--color-primary)] cursor-pointer"
+                  (click)="decrement(item.productId, item.quantity)"
+                >
+                  −
+                </button>
+                <span class="w-8 text-center text-xs font-bold">{{ item.quantity }}</span>
+                <button
+                  type="button"
+                  class="w-7 h-7 rounded text-sm font-bold hover:text-[var(--color-primary)] cursor-pointer"
+                  (click)="increment(item.productId, item.quantity)"
+                >
+                  +
+                </button>
+              </div>
+
+              <span class="w-24 text-end text-sm font-bold text-[var(--color-text)] numeric-isolate">
+                {{ config.formatFromBase(item.unitPrice * item.quantity) }}
+              </span>
+
+              <button
+                type="button"
+                aria-label="Remove item"
+                class="w-8 h-8 rounded-md text-[var(--color-text-muted)] hover:text-red-600 hover:bg-red-50 flex items-center justify-center cursor-pointer"
+                (click)="remove(item.productId)"
+              >
+                🗑
+              </button>
+            </div>
+          </div>
+        }
+      </div>
+
+      <!-- Summary + Coupon Card -->
+      <aside class="lg:col-span-4 cz-card p-6 space-y-5">
+        <h2 class="text-base font-bold text-[var(--color-text)] border-b border-[var(--color-border)] pb-3">
+          {{ isAr() ? 'ملخص الطلب' : 'Order Summary' }}
+        </h2>
+
+        <!-- Coupon Box -->
+        <div class="space-y-2">
+          <label for="cart-coupon-input" class="block text-xs font-semibold text-[var(--color-text)]">
+            {{ isAr() ? 'رمز القسيمة أو الخصم' : 'Promo / Coupon Code' }}
+          </label>
+          <div class="flex items-center gap-2">
+            <input
+              id="cart-coupon-input"
+              type="text"
+              class="flex-1 h-10 px-3 rounded-md border border-[var(--color-border)] bg-[var(--color-surface)] text-xs uppercase numeric-isolate"
+              placeholder="WELCOME10"
+              [value]="couponInput()"
+              (input)="couponInput.set($any($event.target).value)"
+            />
+            <button
+              type="button"
+              [disabled]="applyingCoupon()"
+              class="h-10 px-4 rounded-md cz-btn-coral text-xs font-bold cursor-pointer disabled:opacity-50"
+              (click)="applyCoupon()"
+            >
+              {{ isAr() ? 'تطبيق' : 'Apply' }}
+            </button>
+          </div>
+          @if (couponError()) {
+            <p class="text-[11px] text-red-600 font-semibold">{{ couponError() }}</p>
+          }
+          @if (appliedCoupon(); as q) {
+            <div class="flex items-center justify-between text-xs text-[var(--color-accent)] font-bold pt-1 numeric-isolate">
+              <span>✓ {{ q.code }} (-{{ config.formatFromBase(q.discountAmount) }})</span>
+              <button type="button" class="text-red-600 underline text-[11px] cursor-pointer" (click)="removeCoupon()">
+                {{ isAr() ? 'إزالة' : 'Remove' }}
+              </button>
+            </div>
+          }
+        </div>
+
+        <!-- Totals Breakdown -->
+        <div class="space-y-2.5 pt-3 border-t border-[var(--color-border)] text-xs numeric-isolate">
+          <div class="flex items-center justify-between text-[var(--color-text-muted)]">
+            <span>{{ isAr() ? 'المجموع الفرعي' : 'Subtotal' }}</span>
+            <span class="font-semibold text-[var(--color-text)]">{{ config.formatFromBase(cart.subtotal()) }}</span>
+          </div>
+
+          @if (discountAmount() > 0) {
+            <div class="flex items-center justify-between text-[var(--color-accent)] font-bold">
+              <span>{{ isAr() ? 'الخصم' : 'Discount' }}</span>
+              <span>-{{ config.formatFromBase(discountAmount()) }}</span>
+            </div>
+          }
+
+          <div class="flex items-center justify-between text-[var(--color-text-muted)]">
+            <span>{{ isAr() ? 'التوصيل' : 'Shipping' }}</span>
+            <span class="font-semibold text-[var(--color-text)]">{{ config.formatFromBase(shippingEstimate()) }}</span>
+          </div>
+
+          <div class="flex items-center justify-between text-[var(--color-text-muted)]">
+            <span>{{ isAr() ? 'الضريبة' : 'Tax' }}</span>
+            <span class="font-semibold text-[var(--color-text)]">{{ config.formatFromBase(vatEstimate()) }}</span>
+          </div>
+
+          <div class="flex items-center justify-between pt-3 border-t border-[var(--color-border)] text-base font-extrabold text-[var(--color-text)]">
+            <span>{{ isAr() ? 'الإجمالي' : 'Total' }}</span>
+            <span class="text-[var(--color-primary)]">{{ config.formatFromBase(grandTotalEstimate()) }}</span>
+          </div>
+        </div>
+
+        <a
+          routerLink="/checkout"
+          class="w-full h-11 rounded-md cz-btn-coral text-sm font-bold inline-flex items-center justify-center gap-2 shadow-sm"
+        >
+          <span>🛒</span>
+          <span>{{ isAr() ? 'إتمام الطلب' : 'Proceed to Checkout' }}</span>
+        </a>
+      </aside>
+    </div>
+  }
+</section>

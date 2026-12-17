@@ -1,0 +1,179 @@
+@if (loading()) {
+  <div class="max-w-7xl mx-auto px-4 py-16 text-center text-sm text-[var(--color-text-muted)]">
+    {{ i18n.t('common.loading') }}
+  </div>
+} @else if (error()) {
+  <div class="max-w-7xl mx-auto px-4 py-16 text-center space-y-3">
+    <p class="text-sm text-red-600 font-semibold">{{ error() }}</p>
+    <a routerLink="/shop" class="inline-block px-5 py-2.5 rounded-md cz-btn-coral text-sm font-bold">
+      {{ isAr() ? 'العودة للمتجر' : 'Back to Shop' }}
+    </a>
+  </div>
+} @else if (product(); as p) {
+  <!-- Dark Navy Banner -->
+  <div class="bg-[var(--color-navy)] text-white pt-8 pb-28">
+    <div class="max-w-6xl mx-auto px-4 flex flex-wrap items-center justify-between gap-3">
+      <h1 class="text-2xl sm:text-3xl font-bold">{{ p.name }}</h1>
+      <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-xs text-white/75">
+        <a routerLink="/" class="hover:text-white">{{ isAr() ? 'الرئيسية' : 'Home' }}</a>
+        <span>›</span>
+        <a routerLink="/shop" class="hover:text-white">{{ isAr() ? 'المتجر' : 'Shop' }}</a>
+        <span>›</span>
+        <span class="text-white">{{ p.name }}</span>
+      </nav>
+    </div>
+  </div>
+
+  <!-- Floating Overlapping White Detail Card -->
+  <section class="max-w-6xl mx-auto px-4 -mt-20 space-y-10">
+    <article class="cz-card p-6 sm:p-10 relative">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <!-- Thumbnail + Main Product Image -->
+        <div class="lg:col-span-7 flex flex-col-reverse sm:flex-row gap-4 items-center sm:items-start">
+          @if (catalogApi.resolveMediaUrl(p.primaryImageUrl); as mainImg) {
+            <div class="flex sm:flex-col gap-2.5">
+              <div class="w-16 h-16 rounded-md border border-[var(--color-primary)] p-1.5 bg-white">
+                <img [src]="mainImg" [alt]="p.name" class="w-full h-full object-contain" />
+              </div>
+            </div>
+            <div class="flex-1 w-full min-h-80 sm:min-h-96 flex items-center justify-center p-4">
+              <img [src]="mainImg" [alt]="p.name" class="max-h-96 w-auto object-contain" />
+            </div>
+          } @else {
+            <div class="flex-1 w-full min-h-80 sm:min-h-96 flex items-center justify-center p-4">
+              <div class="w-72 h-72 rounded-xl bg-[var(--color-surface-soft)] flex items-center justify-center text-sm font-mono text-[var(--color-text-muted)]">
+                {{ p.sku }}
+              </div>
+            </div>
+          }
+        </div>
+
+        <!-- Product Info & Actions Column -->
+        <div class="lg:col-span-5 space-y-5 text-start relative">
+          <div class="flex items-center justify-between">
+            <span class="text-xs text-[var(--color-text-muted)] numeric-isolate">
+              {{ isAr() ? '0 تقييمات' : '0 Reviews' }}
+            </span>
+            <span class="w-9 h-9 rounded-full bg-[var(--color-surface-soft)] flex items-center justify-center text-[var(--color-text-muted)]">
+              ♡
+            </span>
+          </div>
+
+          <!-- Price + Strike + Green Promo Pill -->
+          <div class="flex flex-wrap items-center gap-3 numeric-isolate">
+            <span class="text-2xl sm:text-3xl font-bold text-[var(--color-text)]">
+              {{ config.formatFromBase(p.effectivePrice) }}
+            </span>
+            @if (p.onPromo && p.promoPrice !== null) {
+              <span class="text-base text-[var(--color-text-muted)] line-through">
+                {{ config.formatFromBase(p.originalPrice) }}
+              </span>
+              <span class="px-2.5 py-0.5 rounded cz-badge-mint text-xs font-bold">
+                {{ isAr() ? 'عرض' : 'Promo' }}
+              </span>
+            }
+          </div>
+
+          <!-- Availability Ribbon Badge -->
+          <div class="flex justify-end">
+            <span
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-s-md text-xs font-bold text-white shadow-sm"
+              [class.bg-[var(--color-accent)]]="p.inStock"
+              [class.bg-red-600]="!p.inStock"
+            >
+              <span>{{ p.inStock ? '✓' : '×' }}</span>
+              <span>{{ p.inStock ? (isAr() ? 'المنتج متوفر' : 'Product available') : (isAr() ? 'غير متوفر' : 'Out of stock') }}</span>
+            </span>
+          </div>
+
+          <!-- Coral Full-Width Add to Cart Button -->
+          <button
+            type="button"
+            [disabled]="!p.inStock"
+            class="w-full h-11 rounded-md cz-btn-coral text-sm font-bold inline-flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
+            (click)="addToCart()"
+          >
+            <span>🛒</span>
+            <span>{{ isAr() ? 'أضف إلى السلة' : 'Add to Cart' }}</span>
+          </button>
+
+          <!-- Product Info & Shipping Accordion -->
+          <div class="rounded-lg border border-[var(--color-border)] divide-y divide-[var(--color-border)]">
+            <div>
+              <button
+                type="button"
+                class="w-full px-4 py-3 flex items-center justify-between text-sm font-semibold cursor-pointer"
+                (click)="infoOpen.set(!infoOpen())"
+              >
+                <span>{{ isAr() ? 'معلومات المنتج' : 'Product info' }}</span>
+                <span>{{ infoOpen() ? '⌃' : '⌄' }}</span>
+              </button>
+              @if (infoOpen()) {
+                <div class="px-4 pb-4 space-y-3 text-xs text-[var(--color-text-muted)]">
+                  <div>
+                    <p class="font-bold text-[var(--color-text)] mb-1">{{ isAr() ? 'الوصف والمواصفات' : 'Composition' }}</p>
+                    <p>• {{ p.description || p.shortDescription || (isAr() ? 'جودة عالية وضمان معتمد.' : 'High quality with official warranty.') }}</p>
+                    @if (p.specifications) {
+                      <p class="mt-1">• {{ p.specifications }}</p>
+                    }
+                  </div>
+                  <div>
+                    <p class="font-bold text-[var(--color-text)] mb-1">{{ isAr() ? 'رقم الصنف (SKU)' : 'Art. No.' }}</p>
+                    <p class="font-mono numeric-isolate">• {{ p.sku }}</p>
+                  </div>
+                </div>
+              }
+            </div>
+
+            <div>
+              <button
+                type="button"
+                class="w-full px-4 py-3 flex items-center justify-between text-sm font-semibold cursor-pointer"
+                (click)="shippingOpen.set(!shippingOpen())"
+              >
+                <span>{{ isAr() ? 'خيارات الشحن' : 'Shipping options' }}</span>
+                <span>{{ shippingOpen() ? '⌃' : '⌄' }}</span>
+              </button>
+              @if (shippingOpen()) {
+                <div class="px-4 pb-4 space-y-1.5 text-xs text-[var(--color-text-muted)]">
+                  <p>
+                    • {{ isAr() ? 'شحن قياسي خلال 24–48 ساعة:' : 'Standard delivery (24–48h):' }}
+                    <strong class="numeric-isolate">{{ config.formatFromBase(config.flatShippingFee()) }}</strong>
+                  </p>
+                  <p>
+                    • {{ isAr() ? 'شحن مجاني للطلبات فوق:' : 'Free shipping on orders over:' }}
+                    <strong class="numeric-isolate">{{ config.formatFromBase(config.freeShippingThreshold()) }}</strong>
+                  </p>
+                </div>
+              }
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- Reviews Summary Bar -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-center pt-4 text-start">
+      <div>
+        <h2 class="text-xl font-bold">{{ isAr() ? '0 تقييمات' : '0 Reviews' }}</h2>
+        <p class="text-xs text-[var(--color-text-muted)] mt-1">
+          {{ isAr() ? 'كن أول من يقيّم هذا المنتج بعد الشراء.' : 'Be the first to review this product after purchase.' }}
+        </p>
+      </div>
+      <div class="md:col-span-2 space-y-2 text-xs numeric-isolate">
+        <div class="flex items-center gap-3">
+          <span class="w-8 font-semibold">5 ★</span>
+          <div class="flex-1 h-1.5 rounded-full bg-[var(--color-surface-soft)] overflow-hidden">
+            <div class="h-full w-3/5 bg-[var(--color-accent)]"></div>
+          </div>
+        </div>
+        <div class="flex items-center gap-3">
+          <span class="w-8 font-semibold">4 ★</span>
+          <div class="flex-1 h-1.5 rounded-full bg-[var(--color-surface-soft)] overflow-hidden">
+            <div class="h-full w-1/4 bg-emerald-400"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+}

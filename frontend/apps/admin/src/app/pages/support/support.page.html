@@ -1,0 +1,84 @@
+<section class="space-y-4 text-start">
+  <h1 class="text-xl font-bold">{{ isAr() ? 'تذاكر الدعم الفني' : 'Support Tickets' }}</h1>
+
+  <div class="p-4 rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] grid grid-cols-1 md:grid-cols-3 gap-3">
+    <div class="md:col-span-2 flex gap-2">
+      <input type="search" class="flex-1 min-h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-sm" [placeholder]="isAr() ? 'بحث برقم التذكرة أو العميل أو الموضوع' : 'Search ticket #, customer, subject'" [value]="searchQuery()" (input)="searchQuery.set($any($event.target).value)" (keyup.enter)="loadTickets()" />
+      <button type="button" class="min-h-10 px-4 rounded-lg bg-[var(--color-primary)] text-[var(--color-primary-fg)] text-sm font-semibold cursor-pointer" (click)="loadTickets()">{{ i18n.t('common.confirm') }}</button>
+    </div>
+    <select class="min-h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-sm" [value]="statusFilter()" (change)="statusFilter.set($any($event.target).value); loadTickets()">
+      <option value="">{{ i18n.t('common.viewAll') }}</option>
+      <option value="OPEN">OPEN</option>
+      <option value="IN_PROGRESS">IN_PROGRESS</option>
+      <option value="RESOLVED">RESOLVED</option>
+      <option value="CLOSED">CLOSED</option>
+    </select>
+  </div>
+
+  <div class="grid grid-cols-1 xl:grid-cols-3 gap-4 items-start">
+    <div class="xl:col-span-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] overflow-x-auto">
+      @if (loading()) {
+        <p class="p-6 text-center text-sm text-[var(--color-text-muted)]">{{ i18n.t('common.loading') }}</p>
+      } @else if (tickets().length === 0) {
+        <p class="p-6 text-center text-sm text-[var(--color-text-muted)]">{{ i18n.t('common.emptyState') }}</p>
+      } @else {
+        <table class="w-full border-collapse text-sm text-start">
+          <thead>
+            <tr class="border-b border-[var(--color-border)] bg-[var(--color-surface)] text-xs text-[var(--color-text-muted)]">
+              <th class="p-3 text-start">{{ isAr() ? 'رقم التذكرة' : 'Ticket #' }}</th>
+              <th class="p-3 text-start">{{ isAr() ? 'العميل' : 'Customer' }}</th>
+              <th class="p-3 text-start">{{ isAr() ? 'الموضوع' : 'Subject' }}</th>
+              <th class="p-3 text-start">{{ isAr() ? 'الحالة' : 'Status' }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (t of tickets(); track t.id) {
+              <tr class="border-b border-[var(--color-border)] hover:bg-[var(--color-surface)] cursor-pointer" [class.bg-[var(--color-surface)]]="selected()?.id === t.id" (click)="selectTicket(t)">
+                <td class="p-3 font-mono text-xs font-bold numeric-isolate">{{ t.ticketNumber }}</td>
+                <td class="p-3">{{ t.customerName }}</td>
+                <td class="p-3 max-w-xs truncate">{{ t.subject }}</td>
+                <td class="p-3"><span class="px-2 py-0.5 rounded-full bg-blue-600/15 text-blue-700 text-xs font-bold">{{ t.status }}</span></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+    </div>
+
+    <aside class="p-5 rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] space-y-4">
+      @if (selected(); as t) {
+        <div class="border-b border-[var(--color-border)] pb-3">
+          <h2 class="font-bold text-base">{{ t.subject }}</h2>
+          <p class="text-xs text-[var(--color-text-muted)] numeric-isolate">{{ t.ticketNumber }} • {{ t.customerName }} ({{ t.customerEmail }})</p>
+        </div>
+
+        <p class="text-sm p-3 rounded-lg bg-[var(--color-surface)]">{{ t.message }}</p>
+
+        <div class="space-y-2 max-h-60 overflow-y-auto">
+          @for (r of t.replies; track r.id) {
+            <div class="p-3 rounded-lg border border-[var(--color-border)] text-xs space-y-1">
+              <div class="flex justify-between font-bold">
+                <span>{{ r.authorName }} ({{ r.authorType }})</span>
+                <span class="text-[var(--color-text-muted)] numeric-isolate">{{ i18n.formatDate(r.createdAt) }}</span>
+              </div>
+              <p class="text-sm">{{ r.message }}</p>
+            </div>
+          }
+        </div>
+
+        @if (auth.hasPermission('support:reply')) {
+          <div class="space-y-2 pt-2 border-t border-[var(--color-border)]">
+            <textarea rows="3" class="w-full p-2.5 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-sm" [placeholder]="isAr() ? 'اكتب رد الدعم الفني...' : 'Write staff reply...'" [value]="replyInput()" (input)="replyInput.set($any($event.target).value)"></textarea>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" [disabled]="busy()" class="min-h-9 px-4 rounded-lg bg-[var(--color-accent)] text-white text-xs font-bold cursor-pointer" (click)="sendReply()">{{ isAr() ? 'إرسال الرد' : 'Send Reply' }}</button>
+              <button type="button" [disabled]="busy()" class="min-h-9 px-3 rounded-lg border border-[var(--color-border)] text-xs font-semibold cursor-pointer" (click)="changeStatus('RESOLVED')">RESOLVED</button>
+              <button type="button" [disabled]="busy()" class="min-h-9 px-3 rounded-lg border border-[var(--color-border)] text-xs font-semibold cursor-pointer" (click)="changeStatus('CLOSED')">CLOSED</button>
+            </div>
+          </div>
+        }
+      } @else {
+        <p class="text-sm text-[var(--color-text-muted)] text-center py-8">{{ isAr() ? 'اختر تذكرة لعرض تفاصيلها والرد عليها.' : 'Select a ticket to inspect and reply.' }}</p>
+      }
+    </aside>
+  </div>
+</section>

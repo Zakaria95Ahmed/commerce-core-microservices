@@ -1,0 +1,134 @@
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+
+  // Brand
+  --ec-color-primary: #2563eb;
+  --ec-color-primary-hover: #1d4ed8;
+  --ec-color-primary-contrast: #ffffff;
+  --ec-color-primary-soft: #eff6ff;
+
+  // Semantic colors
+  --ec-color-background: #f8fafc;
+  --ec-color-surface: #ffffff;
+  --ec-color-surface-secondary: #f1f5f9;
+
+  --ec-color-text: #0f172a;
+  --ec-color-text-muted: #64748b;
+  --ec-color-text-subtle: #94a3b8;
+
+  --ec-color-border: #e2e8f0;
+  --ec-color-border-strong: #cbd5e1;
+
+  --ec-color-danger: #dc2626;
+  --ec-color-danger-hover: #b91c1c;
+
+  --ec-color-success: #15803d;
+  --ec-color-warning: #b45309;
+  --ec-color-info: #0369a1;
+
+  --ec-focus-ring:
+    color-mix(in srgb, var(--ec-color-primary) 28%, transparent);
+
+  // Button mappings
+  --ec-button-radius: var(--ec-radius-md);
+
+  --ec-button-primary-bg: var(--ec-color-primary);
+  --ec-button-primary-hover: var(--ec-color-primary-hover);
+  --ec-button-primary-text: var(--ec-color-primary-contrast);
+
+  --ec-button-secondary-text: var(--ec-color-text);
+  --ec-button-secondary-bg: var(--ec-color-surface-secondary);
+  --ec-button-secondary-hover: var(--ec-color-border);
+
+  --ec-button-outline-text: var(--ec-color-primary);
+  --ec-button-outline-border: var(--ec-color-primary);
+  --ec-button-outline-hover-bg: var(--ec-color-primary-soft);
+
+  --ec-button-ghost-text: var(--ec-color-text);
+  --ec-button-ghost-hover-bg: var(--ec-color-surface-secondary);
+
+  --ec-button-danger-bg: var(--ec-color-danger);
+  --ec-button-danger-hover: var(--ec-color-danger-hover);
+  --ec-button-danger-text: #ffffff;
+
+  // Card mappings
+  --ec-card-text: var(--ec-color-text);
+  --ec-card-background: var(--ec-color-surface);
+  --ec-card-border: var(--ec-color-border);
+  --ec-card-radius: var(--ec-radius-lg);
+  --ec-card-shadow: var(--ec-shadow-md);
+
+  // Text field mappings
+  --ec-field-label: var(--ec-color-text);
+  --ec-field-required: var(--ec-color-danger);
+
+  --ec-field-text: var(--ec-color-text);
+  --ec-field-background: var(--ec-color-surface);
+  --ec-field-border: var(--ec-color-border-strong);
+  --ec-field-radius: var(--ec-radius-md);
+
+  --ec-field-placeholder: var(--ec-color-text-subtle);
+  --ec-field-focus: var(--ec-color-primary);
+  --ec-field-focus-ring: var(--ec-focus-ring);
+
+  --ec-field-disabled-text: var(--ec-color-text-muted);
+  --ec-field-disabled-bg: var(--ec-color-surface-secondary);
+
+  --ec-field-hint: var(--ec-color-text-muted);
+  --ec-field-error: var(--ec-color-danger);
+  --ec-field-error-ring:
+    color-mix(in srgb, var(--ec-color-danger) 18%, transparent);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --ec-color-background: #0b1220;
+  --ec-color-surface: #111827;
+  --ec-color-surface-secondary: #1f2937;
+
+  --ec-color-text: #f1f5f9;
+  --ec-color-text-muted: #94a3b8;
+  --ec-color-text-subtle: #64748b;
+
+  --ec-color-border: #334155;
+  --ec-color-border-strong: #475569;
+
+  --ec-color-danger: #f87171;
+  --ec-color-danger-hover: #ef4444;
+
+  --ec-color-success: #4ade80;
+  --ec-color-warning: #fbbf24;
+  --ec-color-info: #38bdf8;
+
+  --ec-color-primary-soft:
+    color-mix(in srgb, var(--ec-color-primary) 16%, transparent);
+
+  --ec-button-secondary-hover: #334155;
+  --ec-button-ghost-hover-bg: #1f2937;
+
+  --ec-card-border: #334155;
+  --ec-card-shadow: 0 4px 16px rgb(0 0 0 / 18%);
+
+  --ec-field-border: #475569;
+  --ec-field-disabled-bg: #1f2937;
+}
+
+// Storefront brand identity
+[data-app="storefront"] {
+  --ec-color-primary: #2563eb;
+  --ec-color-primary-hover: #1d4ed8;
+  --ec-color-primary-contrast: #ffffff;
+  --ec-color-primary-soft:
+    color-mix(in srgb, var(--ec-color-primary) 10%, transparent);
+}
+
+// Admin brand identity
+[data-app="admin"] {
+  --ec-color-primary: #6d28d9;
+  --ec-color-primary-hover: #5b21b6;
+  --ec-color-primary-contrast: #ffffff;
+  --ec-color-primary-soft:
+    color-mix(in srgb, var(--ec-color-primary) 10%, transparent);
+}

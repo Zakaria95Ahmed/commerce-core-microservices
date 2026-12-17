@@ -1,0 +1,122 @@
+<section class="space-y-5 text-start">
+  <!-- Live Typing Search Header (Matching frame_0001 / frame_0003 / frame_0006) -->
+  <div class="space-y-2">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <label for="promo-live-search" class="text-xs font-semibold text-[var(--color-text)]">
+        {{ isAr() ? 'اسم المنتج أثناء الكتابة' : 'Product name as you type' }}
+      </label>
+
+      <label class="inline-flex items-center gap-2 text-xs text-[var(--color-text-muted)] cursor-pointer select-none">
+        <input
+          type="checkbox"
+          class="rounded border-[var(--color-border)] accent-[var(--color-accent)]"
+          [checked]="promoOnlyFilter()"
+          (change)="promoOnlyFilter.set($any($event.target).checked)"
+        />
+        <span>{{ isAr() ? 'عرض المنتجات المخفضة فقط' : 'Show on-promotion only' }}</span>
+      </label>
+    </div>
+
+    <input
+      id="promo-live-search"
+      type="search"
+      class="w-full h-11 px-4 rounded-md border border-[var(--color-border)] bg-[var(--color-card)] text-sm text-start focus:outline-none focus:border-[var(--color-indigo)]"
+      [placeholder]="isAr() ? 'اكتب اسم المنتج أو رمز SKU للتصفية الفورية...' : 'Type product name or SKU to filter instantly...'"
+      [value]="searchTerm()"
+      (input)="onSearchInput($event)"
+    />
+  </div>
+
+  <!-- Products Promo Table Card -->
+  <div class="cz-admin-card overflow-x-auto">
+    @if (loading()) {
+      <p class="p-8 text-center text-sm text-[var(--color-text-muted)]">{{ i18n.t('common.loading') }}</p>
+    } @else if (filteredProducts().length === 0) {
+      <p class="p-8 text-center text-sm text-[var(--color-text-muted)]">{{ i18n.t('common.emptyState') }}</p>
+    } @else {
+      <table class="w-full border-collapse text-xs text-start">
+        <thead>
+          <tr class="border-b-2 border-[var(--color-text)]/70 bg-[var(--color-card)] text-[var(--color-text)] font-bold">
+            <th class="py-3.5 px-4 text-start">{{ isAr() ? 'المعرف' : 'ID' }}</th>
+            <th class="py-3.5 px-4 text-start">{{ isAr() ? 'الاسم' : 'Name' }}</th>
+            <th class="py-3.5 px-4 text-center">{{ isAr() ? 'العرض' : 'Promo' }}</th>
+            <th class="py-3.5 px-4 text-center">{{ isAr() ? 'سعر العرض' : 'Promo Price' }}</th>
+            <th class="py-3.5 px-4 text-start">{{ isAr() ? 'السعر الأصلي' : 'Origin Price' }}</th>
+            <th class="py-3.5 px-4 text-end"></th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-[var(--color-border)]">
+          @for (product of filteredProducts(); track product.id; let idx = $index) {
+            <tr class="hover:bg-[var(--color-surface)]/70 transition-colors">
+              <td class="py-3.5 px-4 font-mono text-[var(--color-text-muted)] numeric-isolate">
+                {{ idx + 1 }}
+              </td>
+
+              <!-- Thumbnail + Product Name -->
+              <td class="py-3.5 px-4">
+                <div class="flex items-center gap-3 min-w-52">
+                  <div class="w-11 h-11 rounded bg-[var(--color-surface)] border border-[var(--color-border)] p-1 shrink-0 flex items-center justify-center overflow-hidden">
+                    @if (catalogApi.resolveMediaUrl(product.primaryImageUrl); as imgUrl) {
+                      <img [src]="imgUrl" [alt]="product.name" class="max-h-9 w-auto object-contain" />
+                    } @else {
+                      <span class="text-[10px] font-mono text-[var(--color-text-muted)]">{{ product.sku.slice(0, 4) }}</span>
+                    }
+                  </div>
+                  <div class="min-w-0">
+                    <p class="font-medium text-sm text-[var(--color-text)] truncate max-w-xs">{{ product.name }}</p>
+                    <p class="text-[10px] font-mono text-[var(--color-text-muted)] numeric-isolate">{{ product.sku }}</p>
+                  </div>
+                </div>
+              </td>
+
+              <!-- Promo Status Pill -->
+              <td class="py-3.5 px-4 text-center">
+                @if (product.onPromo && product.promoPrice !== null) {
+                  <span class="inline-block px-2.5 py-0.5 rounded cz-badge-mint text-[11px] font-bold">
+                    {{ isAr() ? 'في عرض' : 'On Promotion' }}
+                  </span>
+                } @else {
+                  <span class="inline-block px-2.5 py-0.5 rounded cz-badge-coral text-[11px] font-bold">
+                    {{ isAr() ? 'السعر الأصلي' : 'Original Price' }}
+                  </span>
+                }
+              </td>
+
+              <!-- Promo Price Pill or Minus Indicator -->
+              <td class="py-3.5 px-4 text-center numeric-isolate">
+                @if (product.onPromo && product.promoPrice !== null) {
+                  <span class="inline-block px-2.5 py-0.5 rounded cz-badge-mint text-[11px] font-bold">
+                    {{ i18n.formatMoney(product.promoPrice, product.currencyCode) }}
+                  </span>
+                } @else {
+                  <span class="inline-flex items-center justify-center w-6 h-5 rounded cz-badge-coral text-xs font-extrabold">
+                    -
+                  </span>
+                }
+              </td>
+
+              <!-- Origin Price (Crossed out when on promotion) -->
+              <td class="py-3.5 px-4 font-semibold numeric-isolate">
+                <span [class.line-through]="product.onPromo && product.promoPrice !== null" [class.text-[var(--color-text-muted)]]="product.onPromo && product.promoPrice !== null">
+                  {{ i18n.formatMoney(product.originalPrice, product.currencyCode) }}
+                </span>
+              </td>
+
+              <!-- Indigo Action Button -->
+              <td class="py-3.5 px-4 text-end">
+                @if (auth.hasPermission('product:update')) {
+                  <a
+                    [routerLink]="['/promo-pricing', product.id]"
+                    class="inline-flex items-center justify-center h-9 px-4 rounded-md cz-btn-indigo text-xs font-semibold shadow-xs"
+                  >
+                    {{ isAr() ? 'تعديل سعر العرض' : 'Edit promo price' }}
+                  </a>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </div>
+</section>

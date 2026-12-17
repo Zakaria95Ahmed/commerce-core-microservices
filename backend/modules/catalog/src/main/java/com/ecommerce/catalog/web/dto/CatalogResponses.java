@@ -10,6 +10,14 @@ public final class CatalogResponses {
     private CatalogResponses() {
     }
 
+    public record ProductMediaItemResponse(
+            UUID id,
+            String url,
+            String mediaKind,
+            int sortOrder
+    ) {
+    }
+
     public record CategoryResponse(
             Long id,
             String slug,
@@ -25,14 +33,8 @@ public final class CatalogResponses {
             Instant deletedAt
     ) {
         public CategoryResponse(
-                Long id,
-                String slug,
-                String name,
-                String description,
-                String nameAr,
-                String nameEn,
-                int sortOrder,
-                boolean active
+                Long id, String slug, String name, String description,
+                String nameAr, String nameEn, int sortOrder, boolean active
         ) {
             this(id, slug, name, description, nameAr, nameEn, description, null, sortOrder, active, false, null);
         }
@@ -102,42 +104,18 @@ public final class CatalogResponses {
             Instant updatedAt,
             Long brandId,
             String brandSlug,
-            String brandName
+            String brandName,
+            List<ProductMediaItemResponse> mediaGallery
     ) {
         public ProductResponse(
-                UUID id,
-                String sku,
-                String slug,
-                Long categoryId,
-                String categorySlug,
-                String categoryName,
-                String name,
-                String shortDescription,
-                String description,
-                String specifications,
-                String nameAr,
-                String nameEn,
-                String shortDescriptionAr,
-                String shortDescriptionEn,
-                String descriptionAr,
-                String descriptionEn,
-                String specificationsAr,
-                String specificationsEn,
-                BigDecimal originalPrice,
-                BigDecimal promoPrice,
-                BigDecimal effectivePrice,
-                String currencyCode,
-                boolean onPromo,
-                boolean inStock,
-                int stockQuantity,
-                String primaryImageUrl,
-                ProductFlagsResponse flags,
-                boolean active,
-                boolean deleted,
-                Instant deletedAt,
-                long version,
-                Instant createdAt,
-                Instant updatedAt
+                UUID id, String sku, String slug, Long categoryId, String categorySlug, String categoryName,
+                String name, String shortDescription, String description, String specifications,
+                String nameAr, String nameEn, String shortDescriptionAr, String shortDescriptionEn,
+                String descriptionAr, String descriptionEn, String specificationsAr, String specificationsEn,
+                BigDecimal originalPrice, BigDecimal promoPrice, BigDecimal effectivePrice, String currencyCode,
+                boolean onPromo, boolean inStock, int stockQuantity, String primaryImageUrl,
+                ProductFlagsResponse flags, boolean active, boolean deleted, Instant deletedAt,
+                long version, Instant createdAt, Instant updatedAt, Long brandId, String brandSlug, String brandName
         ) {
             this(
                     id, sku, slug, categoryId, categorySlug, categoryName,
@@ -147,7 +125,29 @@ public final class CatalogResponses {
                     originalPrice, promoPrice, effectivePrice, currencyCode,
                     onPromo, inStock, stockQuantity, primaryImageUrl, flags,
                     active, deleted, deletedAt, version, createdAt, updatedAt,
-                    null, null, null
+                    brandId, brandSlug, brandName, List.of()
+            );
+        }
+
+        public ProductResponse(
+                UUID id, String sku, String slug, Long categoryId, String categorySlug, String categoryName,
+                String name, String shortDescription, String description, String specifications,
+                String nameAr, String nameEn, String shortDescriptionAr, String shortDescriptionEn,
+                String descriptionAr, String descriptionEn, String specificationsAr, String specificationsEn,
+                BigDecimal originalPrice, BigDecimal promoPrice, BigDecimal effectivePrice, String currencyCode,
+                boolean onPromo, boolean inStock, int stockQuantity, String primaryImageUrl,
+                ProductFlagsResponse flags, boolean active, boolean deleted, Instant deletedAt,
+                long version, Instant createdAt, Instant updatedAt
+        ) {
+            this(
+                    id, sku, slug, categoryId, categorySlug, categoryName,
+                    name, shortDescription, description, specifications,
+                    nameAr, nameEn, shortDescriptionAr, shortDescriptionEn,
+                    descriptionAr, descriptionEn, specificationsAr, specificationsEn,
+                    originalPrice, promoPrice, effectivePrice, currencyCode,
+                    onPromo, inStock, stockQuantity, primaryImageUrl, flags,
+                    active, deleted, deletedAt, version, createdAt, updatedAt,
+                    null, null, null, List.of()
             );
         }
     }

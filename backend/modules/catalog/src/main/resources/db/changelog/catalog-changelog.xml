@@ -371,4 +371,47 @@
             WHERE brand_id IS NULL AND (LOWER(slug) LIKE '%msi%' OR LOWER(sku) LIKE '%msi%');
         </sql>
     </changeSet>
+    <changeSet id="catalog-006-product-media" author="platform">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists schemaName="catalog" tableName="product_media"/>
+            </not>
+        </preConditions>
+        <createTable schemaName="catalog" tableName="product_media">
+            <column name="id" type="UUID">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="product_id" type="UUID">
+                <constraints nullable="false"/>
+            </column>
+            <column name="media_url" type="VARCHAR(500)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="media_kind" type="VARCHAR(20)" defaultValue="IMAGE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="sort_order" type="INT" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <addForeignKeyConstraint
+                baseTableSchemaName="catalog"
+                baseTableName="product_media"
+                baseColumnNames="product_id"
+                constraintName="fk_product_media_product"
+                referencedTableSchemaName="catalog"
+                referencedTableName="product"
+                referencedColumnNames="id"
+                onDelete="CASCADE"/>
+        <createIndex schemaName="catalog" tableName="product_media" indexName="idx_product_media_product_sort">
+            <column name="product_id"/>
+            <column name="sort_order"/>
+        </createIndex>
+        <rollback>
+            <dropTable schemaName="catalog" tableName="product_media"/>
+        </rollback>
+    </changeSet>
 </databaseChangeLog>

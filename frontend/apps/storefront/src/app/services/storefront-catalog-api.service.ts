@@ -12,6 +12,13 @@ export interface StorefrontCategoryDto {
   readonly active: boolean;
 }
 
+export interface StorefrontProductMediaDto {
+  readonly id?: string;
+  readonly url: string;
+  readonly mediaKind: 'IMAGE' | 'VIDEO' | 'AUDIO';
+  readonly sortOrder: number;
+}
+
 export interface StorefrontProductFlagsDto {
   readonly bestDeal: boolean;
   readonly adOne: boolean;
@@ -38,6 +45,7 @@ export interface StorefrontProductDto {
   readonly inStock: boolean;
   readonly stockQuantity: number;
   readonly primaryImageUrl: string | null;
+  readonly mediaGallery?: readonly StorefrontProductMediaDto[];
   readonly flags: StorefrontProductFlagsDto;
 }
 

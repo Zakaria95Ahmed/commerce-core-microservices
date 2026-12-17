@@ -368,6 +368,14 @@
           "descriptionEn": {
             "type": "string"
           },
+          "mediaGallery": {
+            "items": {
+              "$ref": "#/components/schemas/ProductMediaItemRequest"
+            },
+            "maxItems": 20,
+            "minItems": 0,
+            "type": "array"
+          },
           "nameAr": {
             "maxLength": 200,
             "minLength": 0,
@@ -1876,6 +1884,44 @@
         },
         "type": "object"
       },
+      "ProductMediaItemRequest": {
+        "properties": {
+          "mediaKind": {
+            "maxLength": 20,
+            "minLength": 0,
+            "type": "string"
+          },
+          "sortOrder": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "url": {
+            "maxLength": 500,
+            "minLength": 0,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "ProductMediaItemResponse": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "mediaKind": {
+            "type": "string"
+          },
+          "sortOrder": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "ProductPageResponse": {
         "properties": {
           "items": {
@@ -1963,6 +2009,12 @@
           },
           "inStock": {
             "type": "boolean"
+          },
+          "mediaGallery": {
+            "items": {
+              "$ref": "#/components/schemas/ProductMediaItemResponse"
+            },
+            "type": "array"
           },
           "name": {
             "type": "string"
@@ -2962,6 +3014,14 @@
           "expectedVersion": {
             "format": "int64",
             "type": "integer"
+          },
+          "mediaGallery": {
+            "items": {
+              "$ref": "#/components/schemas/ProductMediaItemRequest"
+            },
+            "maxItems": 20,
+            "minItems": 0,
+            "type": "array"
           },
           "nameAr": {
             "maxLength": 200,

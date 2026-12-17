@@ -68,6 +68,13 @@ export interface SaveBrandPayload {
   readonly active: boolean;
 }
 
+export interface AdminProductMediaDto {
+  readonly id?: string;
+  readonly url: string;
+  readonly mediaKind: 'IMAGE' | 'VIDEO' | 'AUDIO';
+  readonly sortOrder: number;
+}
+
 export interface ProductFlagsDto {
   readonly bestDeal: boolean;
   readonly adOne: boolean;
@@ -105,6 +112,7 @@ export interface AdminProductDto {
   readonly inStock: boolean;
   readonly stockQuantity: number;
   readonly primaryImageUrl: string | null;
+  readonly mediaGallery?: readonly AdminProductMediaDto[];
   readonly flags: ProductFlagsDto;
   readonly active: boolean;
   readonly deleted: boolean;
@@ -140,6 +148,7 @@ export interface SaveProductPayload {
   readonly currencyCode: string;
   readonly stockQuantity: number;
   readonly primaryImageUrl?: string | null;
+  readonly mediaGallery?: readonly AdminProductMediaDto[];
   readonly expectedVersion?: number;
 }
 

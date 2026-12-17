@@ -18,41 +18,17 @@
       <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
         <div>
           <label for="prod-sku" class="block text-xs font-semibold mb-1">{{ i18n.t('storefront.sku') }} *</label>
-          <input
-            id="prod-sku"
-            name="sku"
-            type="text"
-            class="w-full min-h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-sm"
-            [disabled]="productId() !== null"
-            [value]="sku()"
-            (input)="sku.set($any($event.target).value)"
-            required
-          />
+          <input id="prod-sku" name="sku" type="text" class="w-full min-h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-sm" [disabled]="productId() !== null" [value]="sku()" (input)="sku.set($any($event.target).value)" required />
         </div>
 
         <div>
           <label for="prod-slug" class="block text-xs font-semibold mb-1">Slug *</label>
-          <input
-            id="prod-slug"
-            name="slug"
-            type="text"
-            class="w-full min-h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-sm"
-            [disabled]="productId() !== null"
-            [value]="slug()"
-            (input)="slug.set($any($event.target).value)"
-            required
-          />
+          <input id="prod-slug" name="slug" type="text" class="w-full min-h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-sm" [disabled]="productId() !== null" [value]="slug()" (input)="slug.set($any($event.target).value)" required />
         </div>
 
         <div>
           <label for="prod-category" class="block text-xs font-semibold mb-1">{{ i18n.t('admin.products.category') }} *</label>
-          <select
-            id="prod-category"
-            name="categoryId"
-            class="w-full min-h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-sm"
-            [value]="categoryId()"
-            (change)="categoryId.set(+$any($event.target).value)"
-          >
+          <select id="prod-category" name="categoryId" class="w-full min-h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-sm" [value]="categoryId()" (change)="categoryId.set(+$any($event.target).value)">
             @for (cat of categories(); track cat.id) {
               <option [value]="cat.id">{{ cat.name }}</option>
             }
@@ -60,16 +36,8 @@
         </div>
 
         <div>
-          <label for="prod-brand" class="block text-xs font-semibold mb-1">
-            {{ isAr() ? 'الماركة (اختياري)' : 'Brand (Optional)' }}
-          </label>
-          <select
-            id="prod-brand"
-            name="brandId"
-            class="w-full min-h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-sm"
-            [value]="brandId() ?? ''"
-            (change)="onBrandChange($any($event.target).value)"
-          >
+          <label for="prod-brand" class="block text-xs font-semibold mb-1">{{ isAr() ? 'الماركة (اختياري)' : 'Brand (Optional)' }}</label>
+          <select id="prod-brand" name="brandId" class="w-full min-h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-sm" [value]="brandId() ?? ''" (change)="onBrandChange($any($event.target).value)">
             <option value="">{{ isAr() ? '— بدون ماركة —' : '— No Brand —' }}</option>
             @for (brand of brands(); track brand.id) {
               <option [value]="brand.id">
@@ -84,29 +52,11 @@
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
           <label for="prod-name-ar" class="block text-xs font-semibold mb-1">اسم المنتج (عربي) *</label>
-          <input
-            id="prod-name-ar"
-            name="nameAr"
-            type="text"
-            dir="rtl"
-            class="w-full min-h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-sm"
-            [value]="nameAr()"
-            (input)="nameAr.set($any($event.target).value)"
-            required
-          />
+          <input id="prod-name-ar" name="nameAr" type="text" dir="rtl" class="w-full min-h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-sm" [value]="nameAr()" (input)="nameAr.set($any($event.target).value)" required />
         </div>
-
         <div>
           <label for="prod-name-en" class="block text-xs font-semibold mb-1">Product Name (English)</label>
-          <input
-            id="prod-name-en"
-            name="nameEn"
-            type="text"
-            dir="ltr"
-            class="w-full min-h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-sm"
-            [value]="nameEn()"
-            (input)="nameEn.set($any($event.target).value)"
-          />
+          <input id="prod-name-en" name="nameEn" type="text" dir="ltr" class="w-full min-h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-sm" [value]="nameEn()" (input)="nameEn.set($any($event.target).value)" />
         </div>
       </div>
 
@@ -114,42 +64,15 @@
       <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
         <div>
           <label for="prod-orig-price" class="block text-xs font-semibold mb-1">{{ i18n.t('admin.products.originalPrice') }} *</label>
-          <input
-            id="prod-orig-price"
-            name="originalPrice"
-            type="number"
-            step="0.01"
-            min="0.01"
-            class="w-full min-h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-sm"
-            [value]="originalPrice()"
-            (input)="originalPrice.set($any($event.target).value)"
-            required
-          />
+          <input id="prod-orig-price" name="originalPrice" type="number" step="0.01" min="0.01" class="w-full min-h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-sm" [value]="originalPrice()" (input)="originalPrice.set($any($event.target).value)" required />
         </div>
-
         <div>
           <label for="prod-promo-price" class="block text-xs font-semibold mb-1">{{ i18n.t('admin.products.promoPrice') }}</label>
-          <input
-            id="prod-promo-price"
-            name="promoPrice"
-            type="number"
-            step="0.01"
-            min="0.01"
-            class="w-full min-h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-sm"
-            [value]="promoPrice()"
-            (input)="promoPrice.set($any($event.target).value)"
-          />
+          <input id="prod-promo-price" name="promoPrice" type="number" step="0.01" min="0.01" class="w-full min-h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-sm" [value]="promoPrice()" (input)="promoPrice.set($any($event.target).value)" />
         </div>
-
         <div>
           <label for="prod-currency" class="block text-xs font-semibold mb-1">ISO 4217</label>
-          <select
-            id="prod-currency"
-            name="currencyCode"
-            class="w-full min-h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-sm"
-            [value]="currencyCode()"
-            (change)="currencyCode.set($any($event.target).value)"
-          >
+          <select id="prod-currency" name="currencyCode" class="w-full min-h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-sm" [value]="currencyCode()" (change)="currencyCode.set($any($event.target).value)">
             <option value="EGP">EGP</option>
             <option value="SAR">SAR</option>
             <option value="AED">AED</option>
@@ -157,18 +80,9 @@
             <option value="USD">USD</option>
           </select>
         </div>
-
         <div>
           <label for="prod-stock" class="block text-xs font-semibold mb-1">{{ i18n.t('storefront.inStock') }}</label>
-          <input
-            id="prod-stock"
-            name="stockQuantity"
-            type="number"
-            min="0"
-            class="w-full min-h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-sm"
-            [value]="stockQuantity()"
-            (input)="stockQuantity.set(+$any($event.target).value)"
-          />
+          <input id="prod-stock" name="stockQuantity" type="number" min="0" class="w-full min-h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-sm" [value]="stockQuantity()" (input)="stockQuantity.set(+$any($event.target).value)" />
         </div>
       </div>
 
@@ -176,33 +90,17 @@
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
           <label for="prod-desc-ar" class="block text-xs font-semibold mb-1">الوصف والمواصفات (عربي)</label>
-          <textarea
-            id="prod-desc-ar"
-            name="descriptionAr"
-            rows="3"
-            dir="rtl"
-            class="w-full p-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-sm"
-            [value]="descriptionAr()"
-            (input)="descriptionAr.set($any($event.target).value)"
-          ></textarea>
+          <textarea id="prod-desc-ar" name="descriptionAr" rows="3" dir="rtl" class="w-full p-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-sm" [value]="descriptionAr()" (input)="descriptionAr.set($any($event.target).value)"></textarea>
         </div>
         <div>
           <label for="prod-desc-en" class="block text-xs font-semibold mb-1">Description &amp; Specs (English)</label>
-          <textarea
-            id="prod-desc-en"
-            name="descriptionEn"
-            rows="3"
-            dir="ltr"
-            class="w-full p-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-sm"
-            [value]="descriptionEn()"
-            (input)="descriptionEn.set($any($event.target).value)"
-          ></textarea>
+          <textarea id="prod-desc-en" name="descriptionEn" rows="3" dir="ltr" class="w-full p-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-sm" [value]="descriptionEn()" (input)="descriptionEn.set($any($event.target).value)"></textarea>
         </div>
       </div>
 
-      <!-- Cloud Drag & Drop Media Upload (Images, Audio & Video) -->
+      <!-- Primary Cover Media Dropzone -->
       <ui-cloud-file-dropzone
-        [label]="isAr() ? 'وسائط المنتج (صور متعددة الصيغ / صوت / فيديو)' : 'Product Media (Images / Audio / Video)'"
+        [label]="isAr() ? 'الصورة / الوسيط الرئيسي للمنتج' : 'Primary Product Cover Media'"
         [locale]="i18n.locale()"
         [previewUrl]="api.resolveMediaUrl(primaryImageUrl())"
         [selectedFileName]="selectedFileName()"
@@ -212,18 +110,77 @@
         (clearSelected)="clearPrimaryMedia()"
       />
 
+      <!-- Multi-Media Gallery Manager (Multiple Images, Videos & Audio) -->
+      <div class="p-4 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)]/60 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold text-[var(--color-text)]">
+              {{ isAr() ? 'معرض الوسائط الإضافية (صور متعددة / فيديو تعريفي / صوت)' : 'Additional Media Gallery (Multi-Image / Promo Video / Audio)' }}
+            </h2>
+            <p class="text-[11px] text-[var(--color-text-muted)]">
+              {{ isAr() ? 'تظهر جميع العناصر داخل شريط العرض التفاعلي في صفحة تفاصيل المنتج بالمتجر.' : 'All items appear inside the interactive carousel on the storefront product page.' }}
+            </p>
+          </div>
+          <span class="px-2 py-0.5 rounded-full bg-[var(--color-card)] border border-[var(--color-border)] text-[11px] font-bold numeric-isolate">
+            {{ mediaGallery().length }}
+          </span>
+        </div>
+
+        <ui-cloud-file-dropzone
+          [label]="isAr() ? 'إضافة عنصر جديد إلى معرض المنتج' : 'Add New Item to Gallery'"
+          [locale]="i18n.locale()"
+          [previewUrl]="null"
+          [selectedFileName]="galleryFileName()"
+          [uploading]="galleryUploading()"
+          [progress]="galleryUploadPercent()"
+          (fileSelected)="onGalleryFileSelected($event)"
+        />
+
+        @if (mediaGallery().length > 0) {
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            @for (item of mediaGallery(); track item.url; let idx = $index) {
+              <div class="p-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] space-y-2.5">
+                <div class="h-32 rounded-lg bg-[var(--color-surface)] border border-[var(--color-border)] flex items-center justify-center overflow-hidden p-1.5 relative">
+                  @if (item.mediaKind === 'VIDEO') {
+                    <video [src]="api.resolveMediaUrl(item.url)" controls class="max-h-28 w-full rounded object-contain"></video>
+                  } @else if (item.mediaKind === 'AUDIO') {
+                    <audio [src]="api.resolveMediaUrl(item.url)" controls class="w-full"></audio>
+                  } @else {
+                    <img [src]="api.resolveMediaUrl(item.url)" [alt]="'Gallery ' + (idx + 1)" class="max-h-28 w-auto object-contain" />
+                  }
+                  <span class="absolute top-1.5 start-1.5 px-1.5 py-0.5 rounded bg-black/65 text-white text-[9px] font-mono font-bold">
+                    {{ item.mediaKind }}
+                  </span>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-1.5 text-[11px]">
+                  <div class="flex items-center gap-1">
+                    <button type="button" [disabled]="idx === 0" class="w-7 h-7 rounded border border-[var(--color-border)] bg-[var(--color-surface)] font-bold disabled:opacity-40 cursor-pointer" (click)="moveGalleryItem(idx, -1)">▲</button>
+                    <button type="button" [disabled]="idx === mediaGallery().length - 1" class="w-7 h-7 rounded border border-[var(--color-border)] bg-[var(--color-surface)] font-bold disabled:opacity-40 cursor-pointer" (click)="moveGalleryItem(idx, 1)">▼</button>
+                  </div>
+
+                  <div class="flex items-center gap-1.5">
+                    @if (item.mediaKind === 'IMAGE' && primaryImageUrl() !== item.url) {
+                      <button type="button" class="px-2 py-1 rounded bg-[#5254e8]/15 text-[#5254e8] font-bold cursor-pointer" (click)="setGalleryItemAsPrimary(item)">
+                        {{ isAr() ? 'غلاف' : 'Cover' }}
+                      </button>
+                    }
+                    <button type="button" class="px-2 py-1 rounded bg-red-500/15 text-red-600 dark:text-red-300 font-bold cursor-pointer" (click)="removeGalleryItem(idx)">
+                      {{ i18n.t('common.delete') }}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            }
+          </div>
+        }
+      </div>
+
       <div class="flex items-center justify-end gap-3 pt-2">
-        <a
-          routerLink="/products"
-          class="min-h-10 px-4 py-2 rounded-lg border border-[var(--color-border)] text-sm font-medium"
-        >
+        <a routerLink="/products" class="min-h-10 px-4 py-2 rounded-lg border border-[var(--color-border)] text-sm font-medium">
           {{ i18n.t('common.cancel') }}
         </a>
-        <button
-          type="submit"
-          [disabled]="saving() || uploading()"
-          class="min-h-10 px-6 py-2 rounded-lg bg-[var(--color-accent)] text-white text-sm font-semibold hover:opacity-95 disabled:opacity-60 cursor-pointer"
-        >
+        <button type="submit" [disabled]="saving() || uploading() || galleryUploading()" class="min-h-10 px-6 py-2 rounded-lg bg-[var(--color-accent)] text-white text-sm font-semibold hover:opacity-95 disabled:opacity-60 cursor-pointer">
           {{ saving() ? i18n.t('common.loading') : i18n.t('common.save') }}
         </button>
       </div>

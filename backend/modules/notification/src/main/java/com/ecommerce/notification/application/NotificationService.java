@@ -9,11 +9,14 @@ import com.ecommerce.notification.infrastructure.persistence.NotificationLogRepo
 import com.ecommerce.notification.web.dto.NotificationDtos.NotificationLogResponse;
 import com.ecommerce.notification.web.dto.NotificationDtos.NotificationPageResponse;
 import com.ecommerce.notification.web.dto.NotificationDtos.SendTestNotificationRequest;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import java.time.Instant;
 import java.util.Locale;
@@ -24,25 +27,38 @@ public class NotificationService implements NotificationDispatcher {
 
     private final NotificationLogRepository repository;
     private final NotificationInboxRepository inboxRepository;
+    private final ObjectProvider<NotificationSseBroker> sseBrokerProvider;
 
     @Autowired
     public NotificationService(
             NotificationLogRepository repository,
-            NotificationInboxRepository inboxRepository
+            NotificationInboxRepository inboxRepository,
+            ObjectProvider<NotificationSseBroker> sseBrokerProvider
     ) {
         this.repository = repository;
         this.inboxRepository = inboxRepository;
+        this.sseBrokerProvider = sseBrokerProvider;
+    }
+
+    public NotificationService(
+            NotificationLogRepository repository,
+            NotificationInboxRepository inboxRepository
+    ) {
+        this(repository, inboxRepository, null);
     }
 
     public NotificationService(NotificationLogRepository repository) {
-        this(repository, null);
+        this(repository, null, null);
     }
 
     @Override
     @Transactional
     public void dispatch(String channel, String recipient, String subject, String body, String templateCode, String referenceId) {
         NotificationChannel ch = NotificationChannel.valueOf(channel.trim().toUpperCase(Locale.ROOT));
-        repository.save(NotificationLog.recordSent(ch, recipient, subject, body, templateCode, referenceId, Instant.now()));
+        NotificationLog saved = repository.save(
+                NotificationLog.recordSent(ch, recipient, subject, body, templateCode, referenceId, Instant.now())
+        );
+        broadcastAfterCommit(toResponse(saved));
     }
 
     @Override
@@ -81,7 +97,29 @@ public class NotificationService implements NotificationDispatcher {
         NotificationLog saved = repository.save(NotificationLog.recordSent(
                 req.channel(), req.recipient(), req.subject(), req.body(), "ADMIN_TEST", null, Instant.now()
         ));
-        return toResponse(saved);
+        NotificationLogResponse response = toResponse(saved);
+        broadcastAfterCommit(response);
+        return response;
+    }
+
+    private void broadcastAfterCommit(NotificationLogResponse payload) {
+        if (sseBrokerProvider == null) {
+            return;
+        }
+        NotificationSseBroker broker = sseBrokerProvider.getIfAvailable();
+        if (broker == null) {
+            return;
+        }
+        if (TransactionSynchronizationManager.isSynchronizationActive()) {
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                @Override
+                public void afterCommit() {
+                    broker.publish(payload);
+                }
+            });
+        } else {
+            broker.publish(payload);
+        }
     }
 
     private static NotificationLogResponse toResponse(NotificationLog n) {

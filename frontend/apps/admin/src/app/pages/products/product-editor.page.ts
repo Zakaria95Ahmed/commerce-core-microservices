@@ -9,6 +9,7 @@ import {
   AdminBrandDto,
   AdminCatalogApiService,
   AdminCategoryDto,
+  AdminProductMediaDto,
 } from '../../services/admin-catalog-api.service';
 
 @Component({
@@ -31,9 +32,14 @@ export class AdminProductEditorPageComponent implements OnInit {
   readonly brands = signal<readonly AdminBrandDto[]>([]);
   readonly loading = signal<boolean>(true);
   readonly saving = signal<boolean>(false);
+
   readonly uploading = signal<boolean>(false);
   readonly uploadPercent = signal<number>(0);
   readonly selectedFileName = signal<string | null>(null);
+
+  readonly galleryUploading = signal<boolean>(false);
+  readonly galleryUploadPercent = signal<number>(0);
+  readonly galleryFileName = signal<string | null>(null);
 
   readonly sku = signal('');
   readonly slug = signal('');
@@ -52,6 +58,7 @@ export class AdminProductEditorPageComponent implements OnInit {
   readonly currencyCode = signal<string>('EGP');
   readonly stockQuantity = signal<number>(10);
   readonly primaryImageUrl = signal<string>('');
+  readonly mediaGallery = signal<readonly AdminProductMediaDto[]>([]);
   readonly version = signal<number>(0);
 
   async ngOnInit(): Promise<void> {
@@ -88,6 +95,7 @@ export class AdminProductEditorPageComponent implements OnInit {
         this.currencyCode.set(existing.currencyCode);
         this.stockQuantity.set(existing.stockQuantity);
         this.primaryImageUrl.set(existing.primaryImageUrl ?? '');
+        this.mediaGallery.set(existing.mediaGallery ?? []);
         this.version.set(existing.version);
       }
     } finally {
@@ -119,7 +127,7 @@ export class AdminProductEditorPageComponent implements OnInit {
           this.uploadPercent.set(100);
           this.uploading.set(false);
           this.toast.success(
-            this.isAr() ? 'تم رفع الملف بنجاح' : 'Media file uploaded successfully'
+            this.isAr() ? 'تم رفع ملف الغلاف الرئيسي بنجاح' : 'Primary media uploaded successfully'
           );
         }
       },
@@ -133,6 +141,69 @@ export class AdminProductEditorPageComponent implements OnInit {
         }
       },
     });
+  }
+
+  onGalleryFileSelected(file: File): void {
+    this.galleryFileName.set(file.name);
+    this.galleryUploading.set(true);
+    this.galleryUploadPercent.set(0);
+
+    this.api.uploadProductImage(file).subscribe({
+      next: (evt) => {
+        if (evt.status === 'progress') {
+          this.galleryUploadPercent.set(evt.percent);
+        } else if (evt.status === 'done' && evt.body) {
+          const uploaded = evt.body;
+          const kind = this.resolveKind(uploaded.mediaKind, uploaded.publicUrl);
+          this.mediaGallery.update((list) => {
+            if (list.some((item) => item.url === uploaded.publicUrl)) {
+              return list;
+            }
+            return [...list, { url: uploaded.publicUrl, mediaKind: kind, sortOrder: list.length }];
+          });
+          if (!this.primaryImageUrl().trim() && kind === 'IMAGE') {
+            this.primaryImageUrl.set(uploaded.publicUrl);
+          }
+          this.galleryUploadPercent.set(100);
+          this.galleryUploading.set(false);
+          this.galleryFileName.set(null);
+          this.toast.success(
+            this.isAr() ? 'تمت إضافة الملف إلى معرض المنتج' : 'Added media item to product gallery'
+          );
+        }
+      },
+      error: (err: unknown) => {
+        this.galleryUploading.set(false);
+        this.galleryUploadPercent.set(0);
+        if (err instanceof MediaUploadValidationError) {
+          this.toast.error(err.message);
+        } else if (!(err instanceof HttpErrorResponse)) {
+          this.toast.error(this.i18n.translateError('VALIDATION_FAILED'));
+        }
+      },
+    });
+  }
+
+  moveGalleryItem(index: number, delta: -1 | 1): void {
+    const target = index + delta;
+    const list = [...this.mediaGallery()];
+    if (target < 0 || target >= list.length) return;
+    const [moved] = list.splice(index, 1);
+    list.splice(target, 0, moved);
+    this.mediaGallery.set(list.map((item, idx) => ({ ...item, sortOrder: idx })));
+  }
+
+  setGalleryItemAsPrimary(item: AdminProductMediaDto): void {
+    this.primaryImageUrl.set(item.url);
+    this.toast.success(
+      this.isAr() ? 'تم تعيين الملف كصورة رئيسية للمنتج' : 'Set as primary product cover'
+    );
+  }
+
+  removeGalleryItem(index: number): void {
+    this.mediaGallery.update((list) =>
+      list.filter((_, idx) => idx !== index).map((item, idx) => ({ ...item, sortOrder: idx }))
+    );
   }
 
   clearPrimaryMedia(): void {
@@ -168,6 +239,12 @@ export class AdminProductEditorPageComponent implements OnInit {
       return;
     }
 
+    const normalizedGallery = this.mediaGallery().map((item, idx) => ({
+      url: item.url,
+      mediaKind: item.mediaKind,
+      sortOrder: idx,
+    }));
+
     this.saving.set(true);
     try {
       const id = this.productId();
@@ -188,6 +265,7 @@ export class AdminProductEditorPageComponent implements OnInit {
           currencyCode: this.currencyCode(),
           stockQuantity: Number(this.stockQuantity()),
           primaryImageUrl: this.primaryImageUrl().trim() || null,
+          mediaGallery: normalizedGallery,
           expectedVersion: this.version(),
         });
       } else {
@@ -209,6 +287,7 @@ export class AdminProductEditorPageComponent implements OnInit {
           currencyCode: this.currencyCode(),
           stockQuantity: Number(this.stockQuantity()),
           primaryImageUrl: this.primaryImageUrl().trim() || null,
+          mediaGallery: normalizedGallery,
         });
       }
       this.toast.success(this.i18n.t('common.save'));
@@ -220,5 +299,14 @@ export class AdminProductEditorPageComponent implements OnInit {
     } finally {
       this.saving.set(false);
     }
+  }
+
+  private resolveKind(rawKind: string | undefined, url: string): 'IMAGE' | 'VIDEO' | 'AUDIO' {
+    const up = (rawKind ?? '').toUpperCase();
+    if (up === 'VIDEO' || up === 'AUDIO' || up === 'IMAGE') return up;
+    const lower = url.toLowerCase();
+    if (lower.endsWith('.mp4') || lower.endsWith('.webm') || lower.endsWith('.mov')) return 'VIDEO';
+    if (lower.endsWith('.mp3') || lower.endsWith('.wav') || lower.endsWith('.ogg') || lower.endsWith('.m4a') || lower.endsWith('.aac')) return 'AUDIO';
+    return 'IMAGE';
   }
 }

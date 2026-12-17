@@ -14,12 +14,13 @@ import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/rou
 import { I18nService } from '@frontend/i18n';
 import { AuthStateService } from '@frontend/platform-auth';
 import { ThemeService, ThemeToggleSwitchComponent, ToastContainerComponent } from '@frontend/ui';
+import { AdminNotificationBellComponent } from '../components/admin-notification-bell.component';
 
 const SIDEBAR_COLLAPSED_KEY = 'ecom_admin_sidebar_collapsed_v1';
 
 @Component({
   selector: 'admin-shell-layout',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, ToastContainerComponent, ThemeToggleSwitchComponent],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, ToastContainerComponent, ThemeToggleSwitchComponent, AdminNotificationBellComponent],
   templateUrl: './admin-shell.layout.html',
   styleUrl: './admin-shell.layout.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

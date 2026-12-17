@@ -12,6 +12,11 @@ import { StorefrontConfigService } from '../../services/storefront-config.servic
 import { StorefrontSeoService } from '../../services/storefront-seo.service';
 import { StorefrontWishlistService } from '../../services/storefront-wishlist.service';
 
+export interface ResolvedGalleryItem {
+  readonly url: string;
+  readonly mediaKind: 'IMAGE' | 'VIDEO' | 'AUDIO';
+}
+
 @Component({
   selector: 'storefront-product-detail-page',
   imports: [RouterLink],
@@ -35,6 +40,34 @@ export class StorefrontProductDetailPageComponent implements OnInit, OnDestroy {
   readonly error = signal<string | null>(null);
   readonly infoOpen = signal<boolean>(true);
   readonly shippingOpen = signal<boolean>(false);
+  readonly selectedMediaIndex = signal<number>(0);
+
+  readonly galleryItems = computed<readonly ResolvedGalleryItem[]>(() => {
+    const p = this.product();
+    if (!p) return [];
+    const items: ResolvedGalleryItem[] = [];
+    const seen = new Set<string>();
+
+    const pushMedia = (rawUrl: string | null | undefined, explicitKind?: string) => {
+      const resolved = this.catalogApi.resolveMediaUrl(rawUrl);
+      if (!resolved || seen.has(resolved)) return;
+      seen.add(resolved);
+      items.push({ url: resolved, mediaKind: this.inferMediaKind(explicitKind, resolved) });
+    };
+
+    pushMedia(p.primaryImageUrl);
+    for (const m of p.mediaGallery ?? []) {
+      pushMedia(m.url, m.mediaKind);
+    }
+    return items;
+  });
+
+  readonly selectedMedia = computed<ResolvedGalleryItem | null>(() => {
+    const list = this.galleryItems();
+    if (list.length === 0) return null;
+    const idx = Math.max(0, Math.min(this.selectedMediaIndex(), list.length - 1));
+    return list[idx];
+  });
 
   private currentSlug: string | null = null;
   private lastLoadedLocale: string | null = null;
@@ -68,6 +101,7 @@ export class StorefrontProductDetailPageComponent implements OnInit, OnDestroy {
   async loadProduct(slug: string): Promise<void> {
     this.loading.set(true);
     this.error.set(null);
+    this.selectedMediaIndex.set(0);
     try {
       const detail = await this.catalogApi.getProductBySlug(slug);
       this.product.set(detail);
@@ -77,6 +111,27 @@ export class StorefrontProductDetailPageComponent implements OnInit, OnDestroy {
       this.error.set(this.i18n.translateError('PRODUCT_NOT_FOUND'));
     } finally {
       this.loading.set(false);
+    }
+  }
+
+  selectMedia(index: number): void {
+    const total = this.galleryItems().length;
+    if (index >= 0 && index < total) {
+      this.selectedMediaIndex.set(index);
+    }
+  }
+
+  prevMedia(): void {
+    const total = this.galleryItems().length;
+    if (total > 1) {
+      this.selectedMediaIndex.update((i) => (i - 1 + total) % total);
+    }
+  }
+
+  nextMedia(): void {
+    const total = this.galleryItems().length;
+    if (total > 1) {
+      this.selectedMediaIndex.update((i) => (i + 1) % total);
     }
   }
 
@@ -98,5 +153,14 @@ export class StorefrontProductDetailPageComponent implements OnInit, OnDestroy {
     this.toast.success(
       this.isAr() ? `تمت إضافة "${p.name}" إلى السلة` : `Added "${p.name}" to cart`
     );
+  }
+
+  private inferMediaKind(explicit: string | undefined, url: string): 'IMAGE' | 'VIDEO' | 'AUDIO' {
+    const up = (explicit ?? '').toUpperCase();
+    if (up === 'VIDEO' || up === 'AUDIO' || up === 'IMAGE') return up;
+    const lower = url.toLowerCase();
+    if (lower.endsWith('.mp4') || lower.endsWith('.webm') || lower.endsWith('.mov')) return 'VIDEO';
+    if (lower.endsWith('.mp3') || lower.endsWith('.wav') || lower.endsWith('.ogg') || lower.endsWith('.m4a') || lower.endsWith('.aac')) return 'AUDIO';
+    return 'IMAGE';
   }
 }

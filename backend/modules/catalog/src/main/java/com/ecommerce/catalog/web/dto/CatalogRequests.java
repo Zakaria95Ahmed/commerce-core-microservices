@@ -1,5 +1,6 @@
 package com.ecommerce.catalog.web.dto;
 
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
@@ -7,10 +8,18 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 public final class CatalogRequests {
 
     private CatalogRequests() {
+    }
+
+    public record ProductMediaItemRequest(
+            @NotBlank @Size(max = 500) String url,
+            @Size(max = 20) String mediaKind,
+            Integer sortOrder
+    ) {
     }
 
     public record SaveCategoryRequest(
@@ -70,30 +79,34 @@ public final class CatalogRequests {
             @NotBlank @Size(min = 3, max = 3) String currencyCode,
             @Min(0) int stockQuantity,
             @Size(max = 500) String primaryImageUrl,
-            Long brandId
+            Long brandId,
+            @Valid @Size(max = 20) List<ProductMediaItemRequest> mediaGallery
     ) {
         public CreateProductRequest(
-                String sku,
-                String slug,
-                Long categoryId,
-                String nameAr,
-                String shortDescriptionAr,
-                String descriptionAr,
-                String specificationsAr,
-                String nameEn,
-                String shortDescriptionEn,
-                String descriptionEn,
-                String specificationsEn,
-                BigDecimal originalPrice,
-                BigDecimal promoPrice,
-                String currencyCode,
-                int stockQuantity,
-                String primaryImageUrl
+                String sku, String slug, Long categoryId,
+                String nameAr, String shortDescriptionAr, String descriptionAr, String specificationsAr,
+                String nameEn, String shortDescriptionEn, String descriptionEn, String specificationsEn,
+                BigDecimal originalPrice, BigDecimal promoPrice, String currencyCode,
+                int stockQuantity, String primaryImageUrl, Long brandId
         ) {
             this(
                     sku, slug, categoryId, nameAr, shortDescriptionAr, descriptionAr, specificationsAr,
                     nameEn, shortDescriptionEn, descriptionEn, specificationsEn,
-                    originalPrice, promoPrice, currencyCode, stockQuantity, primaryImageUrl, null
+                    originalPrice, promoPrice, currencyCode, stockQuantity, primaryImageUrl, brandId, null
+            );
+        }
+
+        public CreateProductRequest(
+                String sku, String slug, Long categoryId,
+                String nameAr, String shortDescriptionAr, String descriptionAr, String specificationsAr,
+                String nameEn, String shortDescriptionEn, String descriptionEn, String specificationsEn,
+                BigDecimal originalPrice, BigDecimal promoPrice, String currencyCode,
+                int stockQuantity, String primaryImageUrl
+        ) {
+            this(
+                    sku, slug, categoryId, nameAr, shortDescriptionAr, descriptionAr, specificationsAr,
+                    nameEn, shortDescriptionEn, descriptionEn, specificationsEn,
+                    originalPrice, promoPrice, currencyCode, stockQuantity, primaryImageUrl, null, null
             );
         }
     }
@@ -114,29 +127,34 @@ public final class CatalogRequests {
             @Min(0) int stockQuantity,
             @Size(max = 500) String primaryImageUrl,
             Long expectedVersion,
-            Long brandId
+            Long brandId,
+            @Valid @Size(max = 20) List<ProductMediaItemRequest> mediaGallery
     ) {
         public UpdateProductRequest(
                 Long categoryId,
-                String nameAr,
-                String shortDescriptionAr,
-                String descriptionAr,
-                String specificationsAr,
-                String nameEn,
-                String shortDescriptionEn,
-                String descriptionEn,
-                String specificationsEn,
-                BigDecimal originalPrice,
-                BigDecimal promoPrice,
-                String currencyCode,
-                int stockQuantity,
-                String primaryImageUrl,
-                Long expectedVersion
+                String nameAr, String shortDescriptionAr, String descriptionAr, String specificationsAr,
+                String nameEn, String shortDescriptionEn, String descriptionEn, String specificationsEn,
+                BigDecimal originalPrice, BigDecimal promoPrice, String currencyCode,
+                int stockQuantity, String primaryImageUrl, Long expectedVersion, Long brandId
         ) {
             this(
                     categoryId, nameAr, shortDescriptionAr, descriptionAr, specificationsAr,
                     nameEn, shortDescriptionEn, descriptionEn, specificationsEn,
-                    originalPrice, promoPrice, currencyCode, stockQuantity, primaryImageUrl, expectedVersion, null
+                    originalPrice, promoPrice, currencyCode, stockQuantity, primaryImageUrl, expectedVersion, brandId, null
+            );
+        }
+
+        public UpdateProductRequest(
+                Long categoryId,
+                String nameAr, String shortDescriptionAr, String descriptionAr, String specificationsAr,
+                String nameEn, String shortDescriptionEn, String descriptionEn, String specificationsEn,
+                BigDecimal originalPrice, BigDecimal promoPrice, String currencyCode,
+                int stockQuantity, String primaryImageUrl, Long expectedVersion
+        ) {
+            this(
+                    categoryId, nameAr, shortDescriptionAr, descriptionAr, specificationsAr,
+                    nameEn, shortDescriptionEn, descriptionEn, specificationsEn,
+                    originalPrice, promoPrice, currencyCode, stockQuantity, primaryImageUrl, expectedVersion, null, null
             );
         }
     }

@@ -51,6 +51,8 @@ export type { PlaceOrderItemRequest } from './models/place-order-item-request';
 export type { PlaceOrderRequest } from './models/place-order-request';
 export type { PlatformMetaResponse } from './models/platform-meta-response';
 export type { ProductFlagsResponse } from './models/product-flags-response';
+export type { ProductMediaItemRequest } from './models/product-media-item-request';
+export type { ProductMediaItemResponse } from './models/product-media-item-response';
 export type { ProductPageResponse } from './models/product-page-response';
 export type { ProductResponse } from './models/product-response';
 export type { PurchaseOrderItemResponse } from './models/purchase-order-item-response';

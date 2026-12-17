@@ -16,7 +16,10 @@ import {
   StorefrontAccountApiService,
 } from '../../services/storefront-account-api.service';
 import { StorefrontConfigService } from '../../services/storefront-config.service';
+import { StorefrontCartService } from '../../services/storefront-cart.service';
+import { StorefrontCatalogApiService } from '../../services/storefront-catalog-api.service';
 import { StorefrontOrderDto } from '../../services/storefront-order-api.service';
+import { StorefrontWishlistItemDto, StorefrontWishlistService } from '../../services/storefront-wishlist.service';
 
 export type AccountTab =
   | 'orders'
@@ -48,6 +51,9 @@ export class StorefrontAccountPageComponent implements OnInit {
   readonly auth = inject(AuthStateService);
   readonly theme = inject(ThemeService);
   readonly config = inject(StorefrontConfigService);
+  readonly catalogApi = inject(StorefrontCatalogApiService);
+  readonly wishlist = inject(StorefrontWishlistService);
+  private readonly cart = inject(StorefrontCartService);
   private readonly accountApi = inject(StorefrontAccountApiService);
   private readonly toast = inject(ToastNotificationService);
   private readonly route = inject(ActivatedRoute);
@@ -187,6 +193,46 @@ export class StorefrontAccountPageComponent implements OnInit {
   onCurrencyChange(event: Event): void {
     this.config.selectCurrency((event.target as HTMLSelectElement).value);
     this.toast.success(this.isAr() ? 'تم تحديث العملة المفضلة' : 'Preferred currency updated');
+  }
+
+  addWishlistItemToCart(item: StorefrontWishlistItemDto): void {
+    if (!item.inStock) {
+      return;
+    }
+    this.cart.addProduct(
+      {
+        id: item.productId,
+        sku: item.sku,
+        slug: item.slug,
+        categoryId: 0,
+        categorySlug: '',
+        categoryName: '',
+        name: item.name,
+        shortDescription: null,
+        description: null,
+        specifications: null,
+        originalPrice: item.originalPrice,
+        promoPrice: item.promoPrice,
+        effectivePrice: item.effectivePrice,
+        currencyCode: item.currencyCode,
+        onPromo: item.onPromo,
+        inStock: item.inStock,
+        stockQuantity: item.stockQuantity,
+        primaryImageUrl: item.primaryImageUrl,
+        flags: { bestDeal: false, adOne: false, featured: false, trending: false },
+      },
+      1
+    );
+    this.toast.success(
+      this.isAr() ? `تمت إضافة "${item.name}" إلى السلة` : `Added "${item.name}" to cart`
+    );
+  }
+
+  async removeWishlistItem(item: StorefrontWishlistItemDto): Promise<void> {
+    await this.wishlist.remove(item.productId);
+    this.toast.success(
+      this.isAr() ? `تمت إزالة "${item.name}" من المفضلة` : `Removed "${item.name}" from wishlist`
+    );
   }
 
   async onLogout(): Promise<void> {

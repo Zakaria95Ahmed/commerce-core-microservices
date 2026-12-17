@@ -166,6 +166,7 @@
           >
             <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" /></svg>
             <span class="flex-1">{{ isAr() ? 'المفضلة' : 'Wishlist' }}</span>
+            <span class="px-2 py-0.5 rounded-full bg-[var(--color-border)]/70 text-[10px] numeric-isolate">{{ wishlist.count() }}</span>
           </button>
 
           <button
@@ -299,15 +300,87 @@
 
           @case ('wishlist') {
             <article class="p-5 sm:p-6 rounded-2xl border border-[var(--color-border)] bg-[var(--color-card)] space-y-4">
-              <h2 class="text-lg font-bold">{{ isAr() ? 'قائمة المفضلة' : 'My Wishlist' }}</h2>
-              <p class="text-xs text-[var(--color-text-muted)]">
-                {{ isAr()
-                  ? 'تصفح أحدث العروض والمنتجات المميزة وأضف ما يعجبك مباشرةً إلى سلة التسوق.'
-                  : 'Explore featured offers and products to save or add them directly to your cart.' }}
-              </p>
-              <a routerLink="/shop" [queryParams]="{ onPromo: 'true' }" class="inline-flex items-center justify-center h-10 px-5 rounded-lg cz-btn-coral text-xs font-bold">
-                {{ isAr() ? 'استعراض العروض المميزة' : 'Browse Featured Offers' }}
-              </a>
+              <div class="flex items-center justify-between gap-2">
+                <h2 class="text-lg font-bold">{{ isAr() ? 'قائمة المفضلة' : 'My Wishlist' }}</h2>
+                <a routerLink="/shop" class="text-xs font-bold text-[#fe696a] hover:underline">
+                  {{ isAr() ? 'تصفح المتجر' : 'Explore Shop' }}
+                </a>
+              </div>
+
+              @if (wishlist.loading() && wishlist.items().length === 0) {
+                <p class="py-8 text-center text-xs text-[var(--color-text-muted)]">{{ i18n.t('common.loading') }}</p>
+              } @else if (wishlist.items().length === 0) {
+                <div class="py-8 text-center space-y-3">
+                  <p class="text-xs text-[var(--color-text-muted)]">
+                    {{ isAr()
+                      ? 'قائمة المفضلة فارغة حاليًا. اضغط على أيقونة القلب ♥ على أي منتج لحفظه هنا.'
+                      : 'Your wishlist is empty. Click the heart ♥ icon on any product to save it here.' }}
+                  </p>
+                  <a routerLink="/shop" [queryParams]="{ onPromo: 'true' }" class="inline-flex items-center justify-center h-10 px-5 rounded-lg cz-btn-coral text-xs font-bold">
+                    {{ isAr() ? 'استعراض العروض المميزة' : 'Browse Featured Offers' }}
+                  </a>
+                </div>
+              } @else {
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  @for (item of wishlist.items(); track item.productId) {
+                    <div class="p-3.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] flex flex-col justify-between gap-3">
+                      <div class="flex items-start gap-3">
+                        <a [routerLink]="['/products', item.slug]" class="w-20 h-20 rounded-lg bg-[var(--color-card)] border border-[var(--color-border)] p-1.5 flex items-center justify-center shrink-0 overflow-hidden">
+                          @if (catalogApi.resolveMediaUrl(item.primaryImageUrl); as imgUrl) {
+                            <img [src]="imgUrl" [alt]="item.name" class="max-h-16 w-auto object-contain" />
+                          } @else {
+                            <span class="text-[10px] font-mono text-[var(--color-text-muted)]">{{ item.sku }}</span>
+                          }
+                        </a>
+                        <div class="min-w-0 flex-1 space-y-1">
+                          <a [routerLink]="['/products', item.slug]" class="block text-xs font-bold text-[var(--color-text)] hover:text-[#fe696a] line-clamp-2">
+                            {{ item.name }}
+                          </a>
+                          <div class="flex flex-wrap items-baseline gap-2 numeric-isolate">
+                            <span class="text-xs font-extrabold text-[var(--color-price)]">
+                              {{ config.formatFromBase(item.effectivePrice) }}
+                            </span>
+                            @if (item.onPromo && item.promoPrice !== null) {
+                              <span class="text-[11px] text-[var(--color-text-muted)] line-through">
+                                {{ config.formatFromBase(item.originalPrice) }}
+                              </span>
+                            }
+                          </div>
+                          <span
+                            class="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold"
+                            [class.bg-emerald-600/15]="item.inStock"
+                            [class.text-emerald-700]="item.inStock"
+                            [class.dark:text-emerald-300]="item.inStock"
+                            [class.bg-red-600/15]="!item.inStock"
+                            [class.text-red-700]="!item.inStock"
+                            [class.dark:text-red-300]="!item.inStock"
+                          >
+                            {{ item.inStock ? (isAr() ? 'متوفر' : 'In Stock') : (isAr() ? 'غير متوفر' : 'Out of Stock') }}
+                          </span>
+                        </div>
+                      </div>
+
+                      <div class="flex items-center gap-2 pt-2 border-t border-[var(--color-border)]">
+                        <button
+                          type="button"
+                          [disabled]="!item.inStock"
+                          class="flex-1 h-8 rounded-lg cz-btn-coral text-[11px] font-bold cursor-pointer disabled:opacity-50"
+                          (click)="addWishlistItemToCart(item)"
+                        >
+                          {{ isAr() ? 'أضف إلى السلة' : 'Add to Cart' }}
+                        </button>
+                        <button
+                          type="button"
+                          class="h-8 px-3 rounded-lg border border-red-400/40 bg-red-500/10 hover:bg-red-500/15 text-red-600 dark:text-red-300 text-[11px] font-bold cursor-pointer"
+                          (click)="removeWishlistItem(item)"
+                        >
+                          {{ i18n.t('common.delete') }}
+                        </button>
+                      </div>
+                    </div>
+                  }
+                </div>
+              }
             </article>
           }
 

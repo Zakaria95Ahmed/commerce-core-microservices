@@ -10,6 +10,7 @@ import {
 } from '../../services/storefront-catalog-api.service';
 import { StorefrontConfigService } from '../../services/storefront-config.service';
 import { StorefrontSeoService } from '../../services/storefront-seo.service';
+import { StorefrontWishlistService } from '../../services/storefront-wishlist.service';
 
 @Component({
   selector: 'storefront-product-detail-page',
@@ -22,6 +23,7 @@ export class StorefrontProductDetailPageComponent implements OnInit, OnDestroy {
   readonly i18n = inject(I18nService);
   readonly catalogApi = inject(StorefrontCatalogApiService);
   readonly config = inject(StorefrontConfigService);
+  readonly wishlist = inject(StorefrontWishlistService);
   private readonly cart = inject(StorefrontCartService);
   private readonly toast = inject(ToastNotificationService);
   private readonly route = inject(ActivatedRoute);
@@ -76,6 +78,17 @@ export class StorefrontProductDetailPageComponent implements OnInit, OnDestroy {
     } finally {
       this.loading.set(false);
     }
+  }
+
+  async toggleWishlist(): Promise<void> {
+    const p = this.product();
+    if (!p) { return; }
+    const added = await this.wishlist.toggle(p);
+    this.toast.success(
+      added
+        ? (this.isAr() ? `تمت إضافة "${p.name}" إلى المفضلة` : `Added "${p.name}" to wishlist`)
+        : (this.isAr() ? `تمت إزالة "${p.name}" من المفضلة` : `Removed "${p.name}" from wishlist`)
+    );
   }
 
   addToCart(): void {

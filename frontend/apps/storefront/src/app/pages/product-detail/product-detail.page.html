@@ -54,9 +54,18 @@
             <span class="text-xs text-[var(--color-text-muted)] numeric-isolate">
               {{ isAr() ? '0 تقييمات' : '0 Reviews' }}
             </span>
-            <span class="w-9 h-9 rounded-full bg-[var(--color-surface-soft)] flex items-center justify-center text-[var(--color-text-muted)]">
-              ♡
-            </span>
+            <button
+              type="button"
+              class="w-9 h-9 rounded-full bg-[var(--color-surface-soft)] border border-[var(--color-border)] flex items-center justify-center text-base transition-colors cursor-pointer"
+              [class.text-[#fe696a]]="wishlist.isWishlisted(p.id)"
+              [class.border-[#fe696a]]="wishlist.isWishlisted(p.id)"
+              [class.text-[var(--color-text-muted)]]="!wishlist.isWishlisted(p.id)"
+              [attr.aria-pressed]="wishlist.isWishlisted(p.id)"
+              [title]="wishlist.isWishlisted(p.id) ? (isAr() ? 'إزالة من المفضلة' : 'Remove from wishlist') : (isAr() ? 'إضافة إلى المفضلة' : 'Add to wishlist')"
+              (click)="toggleWishlist()"
+            >
+              {{ wishlist.isWishlisted(p.id) ? '♥' : '♡' }}
+            </button>
           </div>
 
           <!-- Price + Strike + Green Promo Pill -->

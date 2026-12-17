@@ -2797,6 +2797,18 @@
         },
         "type": "object"
       },
+      "SyncWishlistRequest": {
+        "properties": {
+          "productIds": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
       "TicketReplyResponse": {
         "properties": {
           "authorName": {
@@ -3353,6 +3365,57 @@
           },
           "status": {
             "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "WishlistItemResponse": {
+        "properties": {
+          "addedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "currencyCode": {
+            "type": "string"
+          },
+          "effectivePrice": {
+            "type": "number"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "inStock": {
+            "type": "boolean"
+          },
+          "name": {
+            "type": "string"
+          },
+          "onPromo": {
+            "type": "boolean"
+          },
+          "originalPrice": {
+            "type": "number"
+          },
+          "primaryImageUrl": {
+            "type": "string"
+          },
+          "productId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "promoPrice": {
+            "type": "number"
+          },
+          "sku": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "stockQuantity": {
+            "format": "int32",
+            "type": "integer"
           }
         },
         "type": "object"
@@ -7325,6 +7388,166 @@
         },
         "tags": [
           "customer-controller"
+        ]
+      }
+    },
+    "/api/v1/customer/wishlist": {
+      "get": {
+        "operationId": "listMyWishlist",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Accept-Language",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/WishlistItemResponse"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "wishlist-controller"
+        ]
+      }
+    },
+    "/api/v1/customer/wishlist/ids": {
+      "get": {
+        "operationId": "listMyWishlistIds",
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "items": {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "wishlist-controller"
+        ]
+      }
+    },
+    "/api/v1/customer/wishlist/sync": {
+      "post": {
+        "operationId": "syncGuestItems",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Accept-Language",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SyncWishlistRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/WishlistItemResponse"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "wishlist-controller"
+        ]
+      }
+    },
+    "/api/v1/customer/wishlist/{productId}": {
+      "delete": {
+        "operationId": "removeProduct",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "productId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "wishlist-controller"
+        ]
+      },
+      "post": {
+        "operationId": "addProduct",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "productId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Accept-Language",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/WishlistItemResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "wishlist-controller"
         ]
       }
     },

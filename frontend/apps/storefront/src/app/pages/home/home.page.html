@@ -139,9 +139,17 @@
                 } @else {
                   <span></span>
                 }
-                <a [routerLink]="['/products', product.slug]" class="w-8 h-8 rounded-full bg-[var(--color-surface-soft)] flex items-center justify-center text-[var(--color-text-muted)] hover:text-[var(--color-primary)]">
-                  ♡
-                </a>
+                <button
+                  type="button"
+                  class="w-8 h-8 rounded-full bg-[var(--color-surface-soft)] flex items-center justify-center transition-colors cursor-pointer"
+                  [class.text-[#fe696a]]="wishlist.isWishlisted(product.id)"
+                  [class.text-[var(--color-text-muted)]]="!wishlist.isWishlisted(product.id)"
+                  [attr.aria-pressed]="wishlist.isWishlisted(product.id)"
+                  [title]="wishlist.isWishlisted(product.id) ? (isAr() ? 'إزالة من المفضلة' : 'Remove from wishlist') : (isAr() ? 'إضافة إلى المفضلة' : 'Add to wishlist')"
+                  (click)="toggleWishlist(product)"
+                >
+                  {{ wishlist.isWishlisted(product.id) ? '♥' : '♡' }}
+                </button>
               </div>
 
               <a [routerLink]="['/products', product.slug]" class="h-44 flex items-center justify-center mb-3 overflow-hidden">

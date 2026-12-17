@@ -11,6 +11,7 @@ import {
 } from '../../services/storefront-catalog-api.service';
 import { StorefrontConfigService } from '../../services/storefront-config.service';
 import { StorefrontSeoService } from '../../services/storefront-seo.service';
+import { StorefrontWishlistService } from '../../services/storefront-wishlist.service';
 
 @Component({
   selector: 'storefront-shop-page',
@@ -23,6 +24,7 @@ export class StorefrontShopPageComponent implements OnInit, OnDestroy {
   readonly i18n = inject(I18nService);
   readonly catalogApi = inject(StorefrontCatalogApiService);
   readonly config = inject(StorefrontConfigService);
+  readonly wishlist = inject(StorefrontWishlistService);
   private readonly cart = inject(StorefrontCartService);
   private readonly toast = inject(ToastNotificationService);
   private readonly route = inject(ActivatedRoute);
@@ -140,6 +142,15 @@ export class StorefrontShopPageComponent implements OnInit, OnDestroy {
     if (pageIdx < 0 || pageIdx >= this.totalPages()) { return; }
     this.currentPage.set(pageIdx);
     await this.loadProducts();
+  }
+
+  async toggleWishlist(product: StorefrontProductDto): Promise<void> {
+    const added = await this.wishlist.toggle(product);
+    this.toast.success(
+      added
+        ? (this.isAr() ? `تمت إضافة "${product.name}" إلى المفضلة` : `Added "${product.name}" to wishlist`)
+        : (this.isAr() ? `تمت إزالة "${product.name}" من المفضلة` : `Removed "${product.name}" from wishlist`)
+    );
   }
 
   addToCart(product: StorefrontProductDto): void {

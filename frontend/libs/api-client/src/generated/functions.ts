@@ -225,6 +225,16 @@ export type { SearchProducts$Params as SearchProducts$Params } from './fn/catalo
 export { searchProducts as searchProducts } from './fn/catalog-public-controller/search-products';
 export type { GetBySlug$Params as GetBySlug$Params } from './fn/catalog-public-controller/get-by-slug';
 export { getBySlug as getBySlug } from './fn/catalog-public-controller/get-by-slug';
+export type { ListMyWishlist$Params as ListMyWishlist$Params } from './fn/wishlist-controller/list-my-wishlist';
+export { listMyWishlist as listMyWishlist } from './fn/wishlist-controller/list-my-wishlist';
+export type { ListMyWishlistIds$Params as ListMyWishlistIds$Params } from './fn/wishlist-controller/list-my-wishlist-ids';
+export { listMyWishlistIds as listMyWishlistIds } from './fn/wishlist-controller/list-my-wishlist-ids';
+export type { SyncGuestItems$Params as SyncGuestItems$Params } from './fn/wishlist-controller/sync-guest-items';
+export { syncGuestItems as syncGuestItems } from './fn/wishlist-controller/sync-guest-items';
+export type { AddProduct$Params as AddProduct$Params } from './fn/wishlist-controller/add-product';
+export { addProduct as addProduct } from './fn/wishlist-controller/add-product';
+export type { RemoveProduct$Params as RemoveProduct$Params } from './fn/wishlist-controller/remove-product';
+export { removeProduct as removeProduct } from './fn/wishlist-controller/remove-product';
 export type { PlaceOrder$Params as PlaceOrder$Params } from './fn/order-public-controller/place-order';
 export { placeOrder as placeOrder } from './fn/order-public-controller/place-order';
 export type { MyOrders$Params as MyOrders$Params } from './fn/order-public-controller/my-orders';

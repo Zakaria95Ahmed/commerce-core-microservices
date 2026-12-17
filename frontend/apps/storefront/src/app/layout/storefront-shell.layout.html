@@ -91,12 +91,17 @@
         <a
           routerLink="/account"
           [queryParams]="{ tab: 'wishlist' }"
-          class="hidden sm:inline-flex items-center justify-center text-[var(--color-text)] hover:text-[#fe696a]"
+          class="relative hidden sm:inline-flex items-center justify-center w-9 h-9 rounded-full bg-[var(--color-surface-soft)] border border-[var(--color-border)] text-[var(--color-text)] hover:text-[#fe696a] hover:border-[#fe696a] transition-colors"
           [title]="isAr() ? 'المفضلة' : 'Wishlist'"
         >
-          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" [attr.fill]="wishlist.count() > 0 ? '#fe696a' : 'none'" [attr.stroke]="wishlist.count() > 0 ? '#fe696a' : 'currentColor'" stroke-width="1.8">
             <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
           </svg>
+          @if (wishlist.count() > 0) {
+            <span class="absolute -top-1 -end-1 min-w-4 h-4 px-1 rounded-full bg-[#fe696a] text-white text-[10px] font-bold inline-flex items-center justify-center numeric-isolate">
+              {{ wishlist.count() }}
+            </span>
+          }
         </a>
 
         <!-- Customer Account Dropdown -->

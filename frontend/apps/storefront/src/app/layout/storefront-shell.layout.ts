@@ -24,6 +24,7 @@ import {
   StorefrontCategoryDto,
 } from '../services/storefront-catalog-api.service';
 import { StorefrontConfigService } from '../services/storefront-config.service';
+import { StorefrontWishlistService } from '../services/storefront-wishlist.service';
 
 @Component({
   selector: 'storefront-shell-layout',
@@ -46,6 +47,7 @@ export class StorefrontShellLayoutComponent implements OnInit {
   readonly i18n = inject(I18nService);
   readonly theme = inject(ThemeService);
   readonly cart = inject(StorefrontCartService);
+  readonly wishlist = inject(StorefrontWishlistService);
   readonly config = inject(StorefrontConfigService);
   readonly auth = inject(AuthStateService);
   private readonly catalogApi = inject(StorefrontCatalogApiService);

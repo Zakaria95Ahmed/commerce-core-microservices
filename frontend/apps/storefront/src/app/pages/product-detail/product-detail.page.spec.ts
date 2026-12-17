@@ -26,6 +26,17 @@ describe('StorefrontProductDetailPageComponent (Screen 3 — SEO & JSON-LD)', ()
   });
 
   afterEach(() => {
+    httpMock.match((r) => r.method === 'GET' && r.url.endsWith('/reviews')).forEach((r) =>
+      r.flush({
+        productId: 'p-1',
+        productSlug: 'smart-watch-ultra-pro',
+        averageRating: 0,
+        totalReviews: 0,
+        ratingCounts: {},
+        myReview: null,
+        items: [],
+      })
+    );
     httpMock.verify();
     document.getElementById('ecom-product-jsonld')?.remove();
   });

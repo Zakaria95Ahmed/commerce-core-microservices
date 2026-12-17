@@ -57,6 +57,30 @@ export interface StorefrontProductPageDto {
   readonly totalPages: number;
 }
 
+export interface ProductReviewItemDto {
+  readonly id: string;
+  readonly productId: string;
+  readonly authorName: string;
+  readonly rating: number;
+  readonly title: string | null;
+  readonly comment: string;
+  readonly verifiedPurchase: boolean;
+  readonly status: 'APPROVED' | 'PENDING' | 'HIDDEN';
+  readonly adminReply: string | null;
+  readonly createdAt: string;
+  readonly updatedAt: string;
+}
+
+export interface ProductReviewsSummaryDto {
+  readonly productId: string;
+  readonly productSlug: string;
+  readonly averageRating: number;
+  readonly totalReviews: number;
+  readonly ratingCounts: Record<string, number>;
+  readonly myReview: ProductReviewItemDto | null;
+  readonly items: readonly ProductReviewItemDto[];
+}
+
 export interface StorefrontHomepageDto {
   readonly bestDeal: StorefrontProductDto | null;
   readonly adOne: StorefrontProductDto | null;
@@ -123,6 +147,34 @@ export class StorefrontCatalogApiService {
     return firstValueFrom(
       this.http.get<StorefrontProductDto>(
         `${API_BASE}/api/v1/catalog/products/${encodeURIComponent(slug)}`
+      )
+    );
+  }
+
+  getProductReviews(slug: string): Promise<ProductReviewsSummaryDto> {
+    return firstValueFrom(
+      this.http.get<ProductReviewsSummaryDto>(
+        `${API_BASE}/api/v1/catalog/products/${encodeURIComponent(slug)}/reviews`
+      )
+    );
+  }
+
+  submitProductReview(
+    slug: string,
+    payload: { rating: number; title?: string | null; comment: string }
+  ): Promise<ProductReviewItemDto> {
+    return firstValueFrom(
+      this.http.post<ProductReviewItemDto>(
+        `${API_BASE}/api/v1/catalog/products/${encodeURIComponent(slug)}/reviews`,
+        payload
+      )
+    );
+  }
+
+  deleteMyProductReview(slug: string): Promise<void> {
+    return firstValueFrom(
+      this.http.delete<void>(
+        `${API_BASE}/api/v1/catalog/products/${encodeURIComponent(slug)}/reviews/me`
       )
     );
   }

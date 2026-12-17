@@ -80,7 +80,7 @@ public final class CatalogRequests {
             @Min(0) int stockQuantity,
             @Size(max = 500) String primaryImageUrl,
             Long brandId,
-            @Valid @Size(max = 20) List<ProductMediaItemRequest> mediaGallery
+            @Size(max = 20) List<@Valid ProductMediaItemRequest> mediaGallery
     ) {
         public CreateProductRequest(
                 String sku, String slug, Long categoryId,
@@ -128,7 +128,7 @@ public final class CatalogRequests {
             @Size(max = 500) String primaryImageUrl,
             Long expectedVersion,
             Long brandId,
-            @Valid @Size(max = 20) List<ProductMediaItemRequest> mediaGallery
+            @Size(max = 20) List<@Valid ProductMediaItemRequest> mediaGallery
     ) {
         public UpdateProductRequest(
                 Long categoryId,

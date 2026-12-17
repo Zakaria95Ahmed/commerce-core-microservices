@@ -1,10 +1,13 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, computed, effect, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { I18nService } from '@frontend/i18n';
+import { AuthStateService } from '@frontend/platform-auth';
 import { ToastNotificationService } from '@frontend/ui';
 import { Subscription } from 'rxjs';
 import { StorefrontCartService } from '../../services/storefront-cart.service';
 import {
+  ProductReviewsSummaryDto,
   StorefrontCatalogApiService,
   StorefrontProductDto,
 } from '../../services/storefront-catalog-api.service';
@@ -26,6 +29,7 @@ export interface ResolvedGalleryItem {
 })
 export class StorefrontProductDetailPageComponent implements OnInit, OnDestroy {
   readonly i18n = inject(I18nService);
+  readonly auth = inject(AuthStateService);
   readonly catalogApi = inject(StorefrontCatalogApiService);
   readonly config = inject(StorefrontConfigService);
   readonly wishlist = inject(StorefrontWishlistService);
@@ -41,6 +45,26 @@ export class StorefrontProductDetailPageComponent implements OnInit, OnDestroy {
   readonly infoOpen = signal<boolean>(true);
   readonly shippingOpen = signal<boolean>(false);
   readonly selectedMediaIndex = signal<number>(0);
+
+  // Reviews State
+  readonly reviewsSummary = signal<ProductReviewsSummaryDto | null>(null);
+  readonly reviewsLoading = signal<boolean>(false);
+  readonly reviewRating = signal<number>(5);
+  readonly reviewTitle = signal<string>('');
+  readonly reviewComment = signal<string>('');
+  readonly submittingReview = signal<boolean>(false);
+  readonly deletingReview = signal<boolean>(false);
+  readonly starsList = [1, 2, 3, 4, 5] as const;
+
+  readonly ratingBreakdown = computed(() => {
+    const summary = this.reviewsSummary();
+    const total = summary?.totalReviews ?? 0;
+    return [5, 4, 3, 2, 1].map((star) => {
+      const count = summary?.ratingCounts?.[String(star)] ?? 0;
+      const percent = total > 0 ? Math.round((count / total) * 100) : 0;
+      return { star, count, percent };
+    });
+  });
 
   readonly galleryItems = computed<readonly ResolvedGalleryItem[]>(() => {
     const p = this.product();
@@ -107,10 +131,77 @@ export class StorefrontProductDetailPageComponent implements OnInit, OnDestroy {
       this.product.set(detail);
       const resolvedImage = this.catalogApi.resolveMediaUrl(detail.primaryImageUrl);
       this.seo.setProductSeo(detail, this.config.storeBrandName(), resolvedImage);
+      void this.loadReviews(slug);
     } catch {
       this.error.set(this.i18n.translateError('PRODUCT_NOT_FOUND'));
     } finally {
       this.loading.set(false);
+    }
+  }
+
+  async loadReviews(slug: string): Promise<void> {
+    this.reviewsLoading.set(true);
+    try {
+      const summary = await this.catalogApi.getProductReviews(slug);
+      this.reviewsSummary.set(summary);
+      if (summary.myReview) {
+        this.reviewRating.set(summary.myReview.rating);
+        this.reviewTitle.set(summary.myReview.title ?? '');
+        this.reviewComment.set(summary.myReview.comment);
+      }
+    } catch {
+      this.reviewsSummary.set(null);
+    } finally {
+      this.reviewsLoading.set(false);
+    }
+  }
+
+  async onSubmitReview(event: Event): Promise<void> {
+    event.preventDefault();
+    const p = this.product();
+    if (!p || this.submittingReview()) return;
+
+    const comment = this.reviewComment().trim();
+    if (comment.length < 3) {
+      this.toast.warning(
+        this.isAr() ? 'يرجى كتابة تعليق لا يقل عن 3 أحرف.' : 'Please write a review comment (at least 3 characters).'
+      );
+      return;
+    }
+
+    this.submittingReview.set(true);
+    try {
+      await this.catalogApi.submitProductReview(p.slug, {
+        rating: this.reviewRating(),
+        title: this.reviewTitle().trim() || null,
+        comment,
+      });
+      this.toast.success(
+        this.isAr() ? 'شكرًا لك! تم حفظ تقييمك للمنتج.' : 'Thank you! Your review has been saved.'
+      );
+      await this.loadReviews(p.slug);
+    } catch (err: unknown) {
+      if (!(err instanceof HttpErrorResponse)) {
+        this.toast.error(this.i18n.translateError('UNEXPECTED_ERROR'));
+      }
+    } finally {
+      this.submittingReview.set(false);
+    }
+  }
+
+  async onDeleteMyReview(): Promise<void> {
+    const p = this.product();
+    if (!p || this.deletingReview()) return;
+    this.deletingReview.set(true);
+    try {
+      await this.catalogApi.deleteMyProductReview(p.slug);
+      this.reviewRating.set(5);
+      this.reviewTitle.set('');
+      this.reviewComment.set('');
+      this.toast.success(this.isAr() ? 'تم حذف تقييمك.' : 'Your review has been removed.');
+      await this.loadReviews(p.slug);
+    } finally {
+      this.deletingReview.set(false);
     }
   }
 

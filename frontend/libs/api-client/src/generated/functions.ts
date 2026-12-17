@@ -59,6 +59,18 @@ export type { Restore$Params as Restore$Params } from './fn/catalog-admin-contro
 export { restore as restore } from './fn/catalog-admin-controller/restore';
 export type { UpdateProductStatus$Params as UpdateProductStatus$Params } from './fn/catalog-admin-controller/update-product-status';
 export { updateProductStatus as updateProductStatus } from './fn/catalog-admin-controller/update-product-status';
+export type { ListAdminReviews$Params as ListAdminReviews$Params } from './fn/product-review-controller/list-admin-reviews';
+export { listAdminReviews as listAdminReviews } from './fn/product-review-controller/list-admin-reviews';
+export type { DeleteAdminReview$Params as DeleteAdminReview$Params } from './fn/product-review-controller/delete-admin-review';
+export { deleteAdminReview as deleteAdminReview } from './fn/product-review-controller/delete-admin-review';
+export type { ModerateReview$Params as ModerateReview$Params } from './fn/product-review-controller/moderate-review';
+export { moderateReview as moderateReview } from './fn/product-review-controller/moderate-review';
+export type { GetProductReviews$Params as GetProductReviews$Params } from './fn/product-review-controller/get-product-reviews';
+export { getProductReviews as getProductReviews } from './fn/product-review-controller/get-product-reviews';
+export type { SubmitProductReview$Params as SubmitProductReview$Params } from './fn/product-review-controller/submit-product-review';
+export { submitProductReview as submitProductReview } from './fn/product-review-controller/submit-product-review';
+export type { DeleteMyReview$Params as DeleteMyReview$Params } from './fn/product-review-controller/delete-my-review';
+export { deleteMyReview as deleteMyReview } from './fn/product-review-controller/delete-my-review';
 export type { UpdateContact$Params as UpdateContact$Params } from './fn/crm-admin-controller/update-contact';
 export { updateContact as updateContact } from './fn/crm-admin-controller/update-contact';
 export type { CreateContact$Params as CreateContact$Params } from './fn/crm-admin-controller/create-contact';
@@ -119,6 +131,8 @@ export type { Delete$Params as Delete$Params } from './fn/media-controller/delet
 export { delete$ as delete$ } from './fn/media-controller/delete';
 export type { ListLogs$Params as ListLogs$Params } from './fn/notification-admin-controller/list-logs';
 export { listLogs as listLogs } from './fn/notification-admin-controller/list-logs';
+export type { StreamNotifications$Params as StreamNotifications$Params } from './fn/notification-admin-controller/stream-notifications';
+export { streamNotifications as streamNotifications } from './fn/notification-admin-controller/stream-notifications';
 export type { SendTest$Params as SendTest$Params } from './fn/notification-admin-controller/send-test';
 export { sendTest as sendTest } from './fn/notification-admin-controller/send-test';
 export type { ListOrders$Params as ListOrders$Params } from './fn/order-admin-controller/list-orders';

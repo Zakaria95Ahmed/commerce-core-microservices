@@ -25,13 +25,12 @@
   </div>
 
   <!-- Floating Overlapping White Detail Card -->
-  <section class="max-w-6xl mx-auto px-4 -mt-20 space-y-10">
+  <section class="max-w-6xl mx-auto px-4 -mt-20 pb-14 space-y-10">
     <article class="cz-card p-6 sm:p-10 relative">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        <!-- Multi-Media Gallery (Thumbnails + Carousel Stage for Image / Video / Audio) -->
+        <!-- Multi-Media Gallery -->
         <div class="lg:col-span-7 flex flex-col-reverse sm:flex-row gap-4 items-center sm:items-start">
           @if (galleryItems().length > 0 && selectedMedia(); as current) {
-            <!-- Thumbnails Rail -->
             <div class="flex sm:flex-col gap-2.5 max-w-full overflow-x-auto sm:overflow-y-auto sm:max-h-96 pb-1 sm:pb-0">
               @for (item of galleryItems(); track item.url; let idx = $index) {
                 <button
@@ -59,7 +58,6 @@
               }
             </div>
 
-            <!-- Main Media Stage -->
             <div class="flex-1 w-full min-h-80 sm:min-h-96 rounded-xl bg-[var(--color-surface)]/45 border border-[var(--color-border)]/60 flex items-center justify-center p-4 relative">
               @if (current.mediaKind === 'VIDEO') {
                 <video [src]="current.url" controls playsinline class="max-h-96 w-full rounded-lg bg-black"></video>
@@ -74,20 +72,10 @@
               }
 
               @if (galleryItems().length > 1) {
-                <button
-                  type="button"
-                  class="absolute top-1/2 -translate-y-1/2 start-2 w-9 h-9 rounded-full bg-[var(--color-card)]/90 border border-[var(--color-border)] shadow-sm flex items-center justify-center text-base font-bold hover:text-[#fe696a] cursor-pointer"
-                  [attr.aria-label]="isAr() ? 'السابق' : 'Previous'"
-                  (click)="prevMedia()"
-                >
+                <button type="button" class="absolute top-1/2 -translate-y-1/2 start-2 w-9 h-9 rounded-full bg-[var(--color-card)]/90 border border-[var(--color-border)] shadow-sm flex items-center justify-center text-base font-bold hover:text-[#fe696a] cursor-pointer" [attr.aria-label]="isAr() ? 'السابق' : 'Previous'" (click)="prevMedia()">
                   {{ isAr() ? '›' : '‹' }}
                 </button>
-                <button
-                  type="button"
-                  class="absolute top-1/2 -translate-y-1/2 end-2 w-9 h-9 rounded-full bg-[var(--color-card)]/90 border border-[var(--color-border)] shadow-sm flex items-center justify-center text-base font-bold hover:text-[#fe696a] cursor-pointer"
-                  [attr.aria-label]="isAr() ? 'التالي' : 'Next'"
-                  (click)="nextMedia()"
-                >
+                <button type="button" class="absolute top-1/2 -translate-y-1/2 end-2 w-9 h-9 rounded-full bg-[var(--color-card)]/90 border border-[var(--color-border)] shadow-sm flex items-center justify-center text-base font-bold hover:text-[#fe696a] cursor-pointer" [attr.aria-label]="isAr() ? 'التالي' : 'Next'" (click)="nextMedia()">
                   {{ isAr() ? '‹' : '›' }}
                 </button>
                 <span class="absolute bottom-2.5 end-2.5 px-2.5 py-0.5 rounded-full bg-black/65 text-white text-[11px] font-bold numeric-isolate">
@@ -107,9 +95,12 @@
         <!-- Product Info & Actions Column -->
         <div class="lg:col-span-5 space-y-5 text-start relative">
           <div class="flex items-center justify-between">
-            <span class="text-xs text-[var(--color-text-muted)] numeric-isolate">
-              {{ isAr() ? '0 تقييمات' : '0 Reviews' }}
-            </span>
+            <a href="#product-reviews" class="inline-flex items-center gap-1.5 text-xs text-[var(--color-text-muted)] hover:text-[#fe696a] numeric-isolate">
+              <span class="text-amber-500 font-bold">★ {{ (reviewsSummary()?.averageRating ?? 0).toFixed(1) }}</span>
+              <span>
+                ({{ reviewsSummary()?.totalReviews ?? 0 }} {{ isAr() ? 'تقييمات' : 'Reviews' }})
+              </span>
+            </a>
             <button
               type="button"
               class="w-9 h-9 rounded-full bg-[var(--color-surface-soft)] border border-[var(--color-border)] flex items-center justify-center text-base transition-colors cursor-pointer"
@@ -124,7 +115,6 @@
             </button>
           </div>
 
-          <!-- Price + Strike + Green Promo Pill -->
           <div class="flex flex-wrap items-center gap-3 numeric-isolate">
             <span class="text-2xl sm:text-3xl font-bold text-[var(--color-text)]">
               {{ config.formatFromBase(p.effectivePrice) }}
@@ -139,7 +129,6 @@
             }
           </div>
 
-          <!-- Availability Ribbon Badge -->
           <div class="flex justify-end">
             <span
               class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-s-md text-xs font-bold text-white shadow-sm"
@@ -151,7 +140,6 @@
             </span>
           </div>
 
-          <!-- Coral Full-Width Add to Cart Button -->
           <button
             type="button"
             [disabled]="!p.inStock"
@@ -162,14 +150,9 @@
             <span>{{ isAr() ? 'أضف إلى السلة' : 'Add to Cart' }}</span>
           </button>
 
-          <!-- Product Info & Shipping Accordion -->
           <div class="rounded-lg border border-[var(--color-border)] divide-y divide-[var(--color-border)]">
             <div>
-              <button
-                type="button"
-                class="w-full px-4 py-3 flex items-center justify-between text-sm font-semibold cursor-pointer"
-                (click)="infoOpen.set(!infoOpen())"
-              >
+              <button type="button" class="w-full px-4 py-3 flex items-center justify-between text-sm font-semibold cursor-pointer" (click)="infoOpen.set(!infoOpen())">
                 <span>{{ isAr() ? 'معلومات المنتج' : 'Product info' }}</span>
                 <span>{{ infoOpen() ? '⌃' : '⌄' }}</span>
               </button>
@@ -191,11 +174,7 @@
             </div>
 
             <div>
-              <button
-                type="button"
-                class="w-full px-4 py-3 flex items-center justify-between text-sm font-semibold cursor-pointer"
-                (click)="shippingOpen.set(!shippingOpen())"
-              >
+              <button type="button" class="w-full px-4 py-3 flex items-center justify-between text-sm font-semibold cursor-pointer" (click)="shippingOpen.set(!shippingOpen())">
                 <span>{{ isAr() ? 'خيارات الشحن' : 'Shipping options' }}</span>
                 <span>{{ shippingOpen() ? '⌃' : '⌄' }}</span>
               </button>
@@ -217,28 +196,181 @@
       </div>
     </article>
 
-    <!-- Reviews Summary Bar -->
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-center pt-4 text-start">
-      <div>
-        <h2 class="text-xl font-bold">{{ isAr() ? '0 تقييمات' : '0 Reviews' }}</h2>
-        <p class="text-xs text-[var(--color-text-muted)] mt-1">
-          {{ isAr() ? 'كن أول من يقيّم هذا المنتج بعد الشراء.' : 'Be the first to review this product after purchase.' }}
-        </p>
-      </div>
-      <div class="md:col-span-2 space-y-2 text-xs numeric-isolate">
-        <div class="flex items-center gap-3">
-          <span class="w-8 font-semibold">5 ★</span>
-          <div class="flex-1 h-1.5 rounded-full bg-[var(--color-surface-soft)] overflow-hidden">
-            <div class="h-full w-3/5 bg-[var(--color-accent)]"></div>
+    <!-- Live Verified Reviews & Ratings Section -->
+    <section id="product-reviews" class="cz-card p-6 sm:p-8 space-y-8 text-start">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center pb-6 border-b border-[var(--color-border)]">
+        <div class="md:col-span-4 space-y-1.5">
+          <h2 class="text-xl font-extrabold text-[var(--color-text)]">
+            {{ isAr() ? 'تقييمات ومراجعات العملاء' : 'Customer Reviews & Ratings' }}
+          </h2>
+          <div class="flex items-baseline gap-2.5 numeric-isolate">
+            <span class="text-4xl font-black text-amber-500">
+              {{ (reviewsSummary()?.averageRating ?? 0).toFixed(1) }}
+            </span>
+            <span class="text-xs text-[var(--color-text-muted)]">
+              / 5 • {{ reviewsSummary()?.totalReviews ?? 0 }} {{ isAr() ? 'تقييم' : 'review(s)' }}
+            </span>
           </div>
         </div>
-        <div class="flex items-center gap-3">
-          <span class="w-8 font-semibold">4 ★</span>
-          <div class="flex-1 h-1.5 rounded-full bg-[var(--color-surface-soft)] overflow-hidden">
-            <div class="h-full w-1/4 bg-emerald-400"></div>
-          </div>
+
+        <div class="md:col-span-8 space-y-2 text-xs numeric-isolate">
+          @for (row of ratingBreakdown(); track row.star) {
+            <div class="flex items-center gap-3">
+              <span class="w-10 font-bold text-[var(--color-text)]">{{ row.star }} ★</span>
+              <div class="flex-1 h-2 rounded-full bg-[var(--color-surface-soft)] overflow-hidden">
+                <div class="h-full bg-amber-400 transition-all" [style.width.%]="row.percent"></div>
+              </div>
+              <span class="w-8 text-end text-[var(--color-text-muted)]">{{ row.count }}</span>
+            </div>
+          }
         </div>
       </div>
-    </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <!-- Write / Edit Review Form -->
+        <div class="lg:col-span-5 p-5 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)]/70 space-y-4">
+          <h3 class="text-sm font-extrabold text-[var(--color-text)]">
+            {{ reviewsSummary()?.myReview
+              ? (isAr() ? 'تعديل تقييمك للمنتج' : 'Update Your Review')
+              : (isAr() ? 'أضف تقييمك للمنتج' : 'Write a Product Review') }}
+          </h3>
+
+          @if (auth.isAuthenticated()) {
+            <form class="space-y-3.5 text-xs" (submit)="onSubmitReview($event)">
+              <div class="space-y-1">
+                <span class="block font-bold text-[var(--color-text)]">{{ isAr() ? 'التقييم بالنجوم' : 'Star Rating' }}</span>
+                <div class="flex items-center gap-1.5">
+                  @for (s of starsList; track s) {
+                    <button
+                      type="button"
+                      class="w-9 h-9 rounded-lg border border-[var(--color-border)] bg-[var(--color-card)] text-lg transition-colors cursor-pointer"
+                      [class.text-amber-500]="s <= reviewRating()"
+                      [class.border-amber-400]="s <= reviewRating()"
+                      [class.text-[var(--color-text-muted)]]="s > reviewRating()"
+                      [attr.aria-label]="s + ' stars'"
+                      (click)="reviewRating.set(s)"
+                    >
+                      {{ s <= reviewRating() ? '★' : '☆' }}
+                    </button>
+                  }
+                </div>
+              </div>
+
+              <div class="space-y-1">
+                <label for="rev-title" class="block font-bold text-[var(--color-text)]">
+                  {{ isAr() ? 'عنوان مختصر (اختياري)' : 'Headline (Optional)' }}
+                </label>
+                <input
+                  id="rev-title"
+                  type="text"
+                  maxlength="160"
+                  class="w-full h-10 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-card)] text-xs"
+                  [placeholder]="isAr() ? 'مثال: جودة ممتازة وسعر مناسب' : 'e.g. Great build quality!'"
+                  [value]="reviewTitle()"
+                  (input)="reviewTitle.set($any($event.target).value)"
+                />
+              </div>
+
+              <div class="space-y-1">
+                <label for="rev-comment" class="block font-bold text-[var(--color-text)]">
+                  {{ isAr() ? 'تعليقك وتجربتك *' : 'Your Review *' }}
+                </label>
+                <textarea
+                  id="rev-comment"
+                  rows="3"
+                  maxlength="2000"
+                  class="w-full p-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-card)] text-xs"
+                  [placeholder]="isAr() ? 'شارك رأيك حول جودة المنتج والتغليف...' : 'Share your thoughts on product quality and delivery...'"
+                  [value]="reviewComment()"
+                  (input)="reviewComment.set($any($event.target).value)"
+                  required
+                ></textarea>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2 pt-1">
+                <button
+                  type="submit"
+                  [disabled]="submittingReview()"
+                  class="h-10 px-5 rounded-lg cz-btn-coral text-xs font-bold cursor-pointer disabled:opacity-50"
+                >
+                  {{ submittingReview()
+                    ? i18n.t('common.loading')
+                    : (reviewsSummary()?.myReview
+                        ? (isAr() ? 'تحديث التقييم' : 'Update Review')
+                        : (isAr() ? 'نشر التقييم' : 'Submit Review')) }}
+                </button>
+
+                @if (reviewsSummary()?.myReview) {
+                  <button
+                    type="button"
+                    [disabled]="deletingReview()"
+                    class="h-10 px-3.5 rounded-lg border border-red-400/40 bg-red-500/10 text-red-600 dark:text-red-300 text-xs font-bold cursor-pointer disabled:opacity-50"
+                    (click)="onDeleteMyReview()"
+                  >
+                    {{ isAr() ? 'حذف تقييمي' : 'Delete' }}
+                  </button>
+                }
+              </div>
+            </form>
+          } @else {
+            <div class="space-y-3 text-xs text-[var(--color-text-muted)]">
+              <p>
+                {{ isAr()
+                  ? 'سجّل الدخول بحسابك لتقييم هذا المنتج وإظهار شارة "مشتري موثّق" تلقائيًا عند الشراء.'
+                  : 'Sign in to rate this product and automatically receive a "Verified Purchase" badge if you bought it.' }}
+              </p>
+              <a routerLink="/account" class="inline-flex items-center justify-center h-9 px-4 rounded-lg cz-btn-coral text-xs font-bold">
+                {{ isAr() ? 'تسجيل الدخول للتقييم' : 'Sign In to Review' }}
+              </a>
+            </div>
+          }
+        </div>
+
+        <!-- Reviews List -->
+        <div class="lg:col-span-7 space-y-4">
+          @if (reviewsLoading() && !reviewsSummary()) {
+            <p class="py-6 text-center text-xs text-[var(--color-text-muted)]">{{ i18n.t('common.loading') }}</p>
+          } @else if ((reviewsSummary()?.items?.length ?? 0) === 0) {
+            <div class="p-8 rounded-xl border border-dashed border-[var(--color-border)] text-center text-xs text-[var(--color-text-muted)]">
+              {{ isAr() ? 'لا توجد مراجعات بعد. كن أول من يشارك تجربته مع هذا المنتج!' : 'No reviews yet. Be the first to share your experience!' }}
+            </div>
+          } @else {
+            @for (rev of reviewsSummary()!.items; track rev.id) {
+              <article class="p-4 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)]/45 space-y-2.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-xs font-extrabold text-[var(--color-text)]">{{ rev.authorName }}</span>
+                    @if (rev.verifiedPurchase) {
+                      <span class="px-2 py-0.5 rounded-full bg-emerald-600/15 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold">
+                        ✓ {{ isAr() ? 'مشتري موثّق' : 'Verified Purchase' }}
+                      </span>
+                    }
+                  </div>
+                  <span class="text-[11px] text-[var(--color-text-muted)] numeric-isolate">{{ i18n.formatDate(rev.createdAt) }}</span>
+                </div>
+
+                <div class="text-amber-500 text-sm tracking-tight" [attr.aria-label]="rev.rating + ' / 5'">
+                  @for (s of starsList; track s) {
+                    <span>{{ s <= rev.rating ? '★' : '☆' }}</span>
+                  }
+                </div>
+
+                @if (rev.title) {
+                  <p class="text-xs font-bold text-[var(--color-text)]">{{ rev.title }}</p>
+                }
+                <p class="text-xs text-[var(--color-text-muted)] leading-relaxed whitespace-pre-line">{{ rev.comment }}</p>
+
+                @if (rev.adminReply) {
+                  <div class="mt-2 p-3 rounded-lg bg-[#5254e8]/10 border-s-4 border-[#5254e8] space-y-1 text-xs">
+                    <p class="font-extrabold text-[#5254e8]">{{ isAr() ? 'رد إدارة المتجر' : 'Store Team Reply' }}</p>
+                    <p class="text-[var(--color-text)]">{{ rev.adminReply }}</p>
+                  </div>
+                }
+              </article>
+            }
+          }
+        </div>
+      </div>
+    </section>
   </section>
 }

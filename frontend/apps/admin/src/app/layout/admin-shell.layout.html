@@ -356,6 +356,15 @@
                       </a>
                     }
                     <a
+                      routerLink="/reviews"
+                      routerLinkActive="nav-subitem-active"
+                      class="nav-subitem"
+                      (click)="closeMobileMenu()"
+                    >
+                      <span class="nav-dot" aria-hidden="true"></span>
+                      <span class="truncate">{{ isAr() ? 'تقييمات المنتجات' : 'Product Reviews' }}</span>
+                    </a>
+                    <a
                       routerLink="/trash"
                       routerLinkActive="nav-subitem-active"
                       class="nav-subitem"

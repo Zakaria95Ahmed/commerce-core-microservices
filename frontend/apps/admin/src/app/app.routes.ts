@@ -63,6 +63,11 @@ export const appRoutes: Route[] = [
         canActivate: [permissionGuard('product:update')],
       },
       {
+        path: 'reviews',
+        loadComponent: () => import('./pages/reviews/reviews.page').then((m) => m.AdminReviewsPageComponent),
+        canActivate: [permissionGuard('product:read')],
+      },
+      {
         path: 'products/flags',
         loadComponent: () =>
           import('./pages/products/product-flags.page').then((m) => m.AdminProductFlagsPageComponent),

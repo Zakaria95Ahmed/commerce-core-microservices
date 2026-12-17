@@ -414,4 +414,67 @@
             <dropTable schemaName="catalog" tableName="product_media"/>
         </rollback>
     </changeSet>
+    <changeSet id="catalog-007-product-reviews" author="platform">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists schemaName="catalog" tableName="product_review"/>
+            </not>
+        </preConditions>
+        <createTable schemaName="catalog" tableName="product_review">
+            <column name="id" type="UUID">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="product_id" type="UUID">
+                <constraints nullable="false"/>
+            </column>
+            <column name="user_id" type="UUID">
+                <constraints nullable="false"/>
+            </column>
+            <column name="author_name" type="VARCHAR(160)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="rating" type="INT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="title" type="VARCHAR(160)"/>
+            <column name="comment" type="TEXT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="verified_purchase" type="BOOLEAN" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+            <column name="status" type="VARCHAR(20)" defaultValue="APPROVED">
+                <constraints nullable="false"/>
+            </column>
+            <column name="admin_reply" type="TEXT"/>
+            <column name="created_at" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <addUniqueConstraint schemaName="catalog" tableName="product_review"
+                             columnNames="product_id, user_id"
+                             constraintName="uq_product_review_product_user"/>
+        <addForeignKeyConstraint
+                baseTableSchemaName="catalog"
+                baseTableName="product_review"
+                baseColumnNames="product_id"
+                constraintName="fk_product_review_product"
+                referencedTableSchemaName="catalog"
+                referencedTableName="product"
+                referencedColumnNames="id"
+                onDelete="CASCADE"/>
+        <createIndex schemaName="catalog" tableName="product_review" indexName="idx_product_review_product_status">
+            <column name="product_id"/>
+            <column name="status"/>
+        </createIndex>
+        <createIndex schemaName="catalog" tableName="product_review" indexName="idx_product_review_created_at">
+            <column name="created_at"/>
+        </createIndex>
+        <rollback>
+            <dropTable schemaName="catalog" tableName="product_review"/>
+        </rollback>
+    </changeSet>
 </databaseChangeLog>

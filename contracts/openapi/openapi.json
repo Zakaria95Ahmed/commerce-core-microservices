@@ -1,6 +1,98 @@
 {
   "components": {
     "schemas": {
+      "AdminProductReviewResponse": {
+        "properties": {
+          "adminReply": {
+            "type": "string"
+          },
+          "authorName": {
+            "type": "string"
+          },
+          "comment": {
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "productId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "productName": {
+            "type": "string"
+          },
+          "productSku": {
+            "type": "string"
+          },
+          "productSlug": {
+            "type": "string"
+          },
+          "rating": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "status": {
+            "enum": [
+              "APPROVED",
+              "PENDING",
+              "HIDDEN"
+            ],
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "userId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "verifiedPurchase": {
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "AdminReviewsOverviewResponse": {
+        "properties": {
+          "approvedCount": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "averageRating": {
+            "format": "double",
+            "type": "number"
+          },
+          "hiddenCount": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AdminProductReviewResponse"
+            },
+            "type": "array"
+          },
+          "pendingCount": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "totalCount": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
       "AdminUserResponse": {
         "properties": {
           "active": {
@@ -1312,6 +1404,27 @@
         },
         "type": "object"
       },
+      "ModerateReviewRequest": {
+        "properties": {
+          "adminReply": {
+            "maxLength": 2000,
+            "minLength": 0,
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "APPROVED",
+              "PENDING",
+              "HIDDEN"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "type": "object"
+      },
       "NotificationLogResponse": {
         "properties": {
           "body": {
@@ -2076,6 +2189,90 @@
         },
         "type": "object"
       },
+      "ProductReviewItemResponse": {
+        "properties": {
+          "adminReply": {
+            "type": "string"
+          },
+          "authorName": {
+            "type": "string"
+          },
+          "comment": {
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "productId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "rating": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "status": {
+            "enum": [
+              "APPROVED",
+              "PENDING",
+              "HIDDEN"
+            ],
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "verifiedPurchase": {
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "ProductReviewsSummaryResponse": {
+        "properties": {
+          "averageRating": {
+            "format": "double",
+            "type": "number"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ProductReviewItemResponse"
+            },
+            "type": "array"
+          },
+          "myReview": {
+            "$ref": "#/components/schemas/ProductReviewItemResponse"
+          },
+          "productId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "productSlug": {
+            "type": "string"
+          },
+          "ratingCounts": {
+            "additionalProperties": {
+              "format": "int64",
+              "type": "integer"
+            },
+            "type": "object"
+          },
+          "totalReviews": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
       "PurchaseOrderItemResponse": {
         "properties": {
           "id": {
@@ -2578,6 +2775,15 @@
         ],
         "type": "object"
       },
+      "SseEmitter": {
+        "properties": {
+          "timeout": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
       "StockMovementPageResponse": {
         "properties": {
           "items": {
@@ -2712,6 +2918,27 @@
             "type": "number"
           },
           "whatsappNumber": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "SubmitProductReviewRequest": {
+        "properties": {
+          "comment": {
+            "maxLength": 2000,
+            "minLength": 3,
+            "type": "string"
+          },
+          "rating": {
+            "format": "int32",
+            "maximum": 5,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "title": {
+            "maxLength": 160,
+            "minLength": 0,
             "type": "string"
           }
         },
@@ -4672,6 +4899,130 @@
         ]
       }
     },
+    "/api/v1/admin/catalog/reviews": {
+      "get": {
+        "operationId": "listAdminReviews",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "enum": [
+                "APPROVED",
+                "PENDING",
+                "HIDDEN"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Accept-Language",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminReviewsOverviewResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "product-review-controller"
+        ]
+      }
+    },
+    "/api/v1/admin/catalog/reviews/{id}": {
+      "delete": {
+        "operationId": "deleteAdminReview",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "product-review-controller"
+        ]
+      }
+    },
+    "/api/v1/admin/catalog/reviews/{id}/moderate": {
+      "patch": {
+        "operationId": "moderateReview",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Accept-Language",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModerateReviewRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminProductReviewResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "product-review-controller"
+        ]
+      }
+    },
     "/api/v1/admin/crm/contacts": {
       "post": {
         "operationId": "createContact",
@@ -5537,6 +5888,26 @@
               "*/*": {
                 "schema": {
                   "$ref": "#/components/schemas/NotificationPageResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "notification-admin-controller"
+        ]
+      }
+    },
+    "/api/v1/admin/notifications/stream": {
+      "get": {
+        "operationId": "streamNotifications",
+        "responses": {
+          "200": {
+            "content": {
+              "text/event-stream": {
+                "schema": {
+                  "$ref": "#/components/schemas/SseEmitter"
                 }
               }
             },
@@ -7275,6 +7646,97 @@
         },
         "tags": [
           "catalog-public-controller"
+        ]
+      }
+    },
+    "/api/v1/catalog/products/{slug}/reviews": {
+      "get": {
+        "operationId": "getProductReviews",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductReviewsSummaryResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "product-review-controller"
+        ]
+      },
+      "post": {
+        "operationId": "submitProductReview",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubmitProductReviewRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductReviewItemResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "product-review-controller"
+        ]
+      }
+    },
+    "/api/v1/catalog/products/{slug}/reviews/me": {
+      "delete": {
+        "operationId": "deleteMyReview",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "product-review-controller"
         ]
       }
     },

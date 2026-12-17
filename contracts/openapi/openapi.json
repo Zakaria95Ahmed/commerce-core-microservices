@@ -6223,6 +6223,46 @@
         ]
       }
     },
+    "/api/v1/admin/orders/{id}/invoice.pdf": {
+      "get": {
+        "operationId": "downloadAdminInvoice",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Accept-Language",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "format": "byte",
+                  "type": "string"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "order-invoice-controller"
+        ]
+      }
+    },
     "/api/v1/admin/orders/{id}/restore": {
       "post": {
         "operationId": "restoreOrder",
@@ -8171,6 +8211,46 @@
         ]
       }
     },
+    "/api/v1/orders/my/{id}/invoice.pdf": {
+      "get": {
+        "operationId": "downloadMyOrderInvoice",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Accept-Language",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "format": "byte",
+                  "type": "string"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "order-invoice-controller"
+        ]
+      }
+    },
     "/api/v1/orders/track/{trackingCode}": {
       "get": {
         "operationId": "trackOrder",
@@ -8207,6 +8287,46 @@
         },
         "tags": [
           "order-public-controller"
+        ]
+      }
+    },
+    "/api/v1/orders/track/{trackingCode}/invoice.pdf": {
+      "get": {
+        "operationId": "downloadTrackedOrderInvoice",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "trackingCode",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Accept-Language",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "format": "byte",
+                  "type": "string"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "order-invoice-controller"
         ]
       }
     },

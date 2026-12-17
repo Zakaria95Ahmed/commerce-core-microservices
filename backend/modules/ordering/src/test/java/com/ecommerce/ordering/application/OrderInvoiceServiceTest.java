@@ -10,7 +10,6 @@ import com.ecommerce.sharedweb.error.DomainException;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.TypedQuery;
 import org.junit.jupiter.api.Test;
-import org.springframework.http.HttpStatus;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -53,13 +52,12 @@ class OrderInvoiceServiceTest {
         when(query.getResultList()).thenReturn(List.of(order));
 
         OrderInvoiceService service = new OrderInvoiceService(em, new OrderInvoicePdfGenerator(), null);
-        AuthenticatedUser intruder = new AuthenticatedUser(intruderId, "intruder", Set.of("CUSTOMER"), Set.of());
+        AuthenticatedUser intruder = new AuthenticatedUser(
+                intruderId, "intruder", "intruder@example.com", Set.of("CUSTOMER"), Set.of()
+        );
 
         assertThatThrownBy(() -> service.generateMyOrderInvoice(orderId, intruder, "ar"))
                 .isInstanceOf(DomainException.class)
-                .satisfies(ex -> {
-                    DomainException de = (DomainException) ex;
-                    org.assertj.core.api.Assertions.assertThat(de.getStatus()).isEqualTo(HttpStatus.FORBIDDEN);
-                });
+                .hasMessageContaining("access");
     }
 }

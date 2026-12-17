@@ -9,6 +9,12 @@ describe('StorefrontOrderApiService (P2-2 Server PDF Invoices)', () => {
   let service: StorefrontOrderApiService;
 
   beforeEach(() => {
+    if (typeof URL.createObjectURL !== 'function') {
+      Object.defineProperty(URL, 'createObjectURL', { writable: true, value: () => 'blob:mock' });
+    }
+    if (typeof URL.revokeObjectURL !== 'function') {
+      Object.defineProperty(URL, 'revokeObjectURL', { writable: true, value: () => undefined });
+    }
     TestBed.configureTestingModule({
       providers: [provideHttpClient(), provideHttpClientTesting()],
     });

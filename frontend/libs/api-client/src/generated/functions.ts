@@ -151,6 +151,12 @@ export type { RestoreOrder$Params as RestoreOrder$Params } from './fn/order-admi
 export { restoreOrder as restoreOrder } from './fn/order-admin-controller/restore-order';
 export type { UpdateStatus$Params as UpdateStatus$Params } from './fn/order-admin-controller/update-status';
 export { updateStatus as updateStatus } from './fn/order-admin-controller/update-status';
+export type { DownloadAdminInvoice$Params as DownloadAdminInvoice$Params } from './fn/order-invoice-controller/download-admin-invoice';
+export { downloadAdminInvoice as downloadAdminInvoice } from './fn/order-invoice-controller/download-admin-invoice';
+export type { DownloadMyOrderInvoice$Params as DownloadMyOrderInvoice$Params } from './fn/order-invoice-controller/download-my-order-invoice';
+export { downloadMyOrderInvoice as downloadMyOrderInvoice } from './fn/order-invoice-controller/download-my-order-invoice';
+export type { DownloadTrackedOrderInvoice$Params as DownloadTrackedOrderInvoice$Params } from './fn/order-invoice-controller/download-tracked-order-invoice';
+export { downloadTrackedOrderInvoice as downloadTrackedOrderInvoice } from './fn/order-invoice-controller/download-tracked-order-invoice';
 export type { ListTransactions$Params as ListTransactions$Params } from './fn/payment-admin-controller/list-transactions';
 export { listTransactions as listTransactions } from './fn/payment-admin-controller/list-transactions';
 export type { ListProviders$Params as ListProviders$Params } from './fn/payment-admin-controller/list-providers';

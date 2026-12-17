@@ -28,6 +28,7 @@ import com.ecommerce.catalog.web.dto.CatalogResponses.ProductResponse;
 import com.ecommerce.sharedkernel.money.Money;
 import com.ecommerce.sharedsecurity.CurrentUserPasswordVerifier;
 import com.ecommerce.sharedweb.error.DomainException;
+import org.mapstruct.factory.Mappers;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
@@ -59,6 +60,7 @@ public class CatalogService {
     private final ObjectProvider<CurrentUserPasswordVerifier> passwordVerifierProvider;
     private final ObjectProvider<CatalogHardDeleteHook> hardDeleteHookProvider;
     private final ObjectProvider<ProductMediaRepository> productMediaRepositoryProvider;
+    private final ProductMediaMapper productMediaMapper;
 
     @Autowired
     public CatalogService(
@@ -67,7 +69,8 @@ public class CatalogService {
             BrandRepository brandRepository,
             ObjectProvider<CurrentUserPasswordVerifier> passwordVerifierProvider,
             ObjectProvider<CatalogHardDeleteHook> hardDeleteHookProvider,
-            ObjectProvider<ProductMediaRepository> productMediaRepositoryProvider
+            ObjectProvider<ProductMediaRepository> productMediaRepositoryProvider,
+            ObjectProvider<ProductMediaMapper> productMediaMapperProvider
     ) {
         this.categoryRepository = categoryRepository;
         this.productRepository = productRepository;
@@ -75,6 +78,19 @@ public class CatalogService {
         this.passwordVerifierProvider = passwordVerifierProvider;
         this.hardDeleteHookProvider = hardDeleteHookProvider;
         this.productMediaRepositoryProvider = productMediaRepositoryProvider;
+        ProductMediaMapper injected = productMediaMapperProvider == null ? null : productMediaMapperProvider.getIfAvailable();
+        this.productMediaMapper = injected != null ? injected : Mappers.getMapper(ProductMediaMapper.class);
+    }
+
+    public CatalogService(
+            CategoryRepository categoryRepository,
+            ProductRepository productRepository,
+            BrandRepository brandRepository,
+            ObjectProvider<CurrentUserPasswordVerifier> passwordVerifierProvider,
+            ObjectProvider<CatalogHardDeleteHook> hardDeleteHookProvider,
+            ObjectProvider<ProductMediaRepository> productMediaRepositoryProvider
+    ) {
+        this(categoryRepository, productRepository, brandRepository, passwordVerifierProvider, hardDeleteHookProvider, productMediaRepositoryProvider, null);
     }
 
     public CatalogService(
@@ -531,7 +547,7 @@ public class CatalogService {
             return List.of();
         }
         return repo.saveAll(toSave).stream()
-                .map(CatalogService::toMediaResponse)
+                .map(this::toMediaResponse)
                 .toList();
     }
 
@@ -541,7 +557,7 @@ public class CatalogService {
             return List.of();
         }
         return repo.findAllByProductIdOrderBySortOrderAscCreatedAtAsc(productId).stream()
-                .map(CatalogService::toMediaResponse)
+                .map(this::toMediaResponse)
                 .toList();
     }
 
@@ -553,12 +569,12 @@ public class CatalogService {
         return repo.findAllByProductIdInOrderBySortOrderAscCreatedAtAsc(productIds).stream()
                 .collect(Collectors.groupingBy(
                         ProductMedia::getProductId,
-                        Collectors.mapping(CatalogService::toMediaResponse, Collectors.toList())
+                        Collectors.mapping(this::toMediaResponse, Collectors.toList())
                 ));
     }
 
-    private static ProductMediaItemResponse toMediaResponse(ProductMedia m) {
-        return new ProductMediaItemResponse(m.getId(), m.getMediaUrl(), m.getMediaKind(), m.getSortOrder());
+    private ProductMediaItemResponse toMediaResponse(ProductMedia m) {
+        return productMediaMapper.toResponse(m);
     }
 
     private static String resolvePrimaryImage(String explicitPrimary, List<ProductMediaItemRequest> gallery) {

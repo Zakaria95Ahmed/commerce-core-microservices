@@ -9,6 +9,7 @@ import com.ecommerce.notification.infrastructure.persistence.NotificationLogRepo
 import com.ecommerce.notification.web.dto.NotificationDtos.NotificationLogResponse;
 import com.ecommerce.notification.web.dto.NotificationDtos.NotificationPageResponse;
 import com.ecommerce.notification.web.dto.NotificationDtos.SendTestNotificationRequest;
+import org.mapstruct.factory.Mappers;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
@@ -28,16 +29,28 @@ public class NotificationService implements NotificationDispatcher {
     private final NotificationLogRepository repository;
     private final NotificationInboxRepository inboxRepository;
     private final ObjectProvider<NotificationSseBroker> sseBrokerProvider;
+    private final NotificationMapper notificationMapper;
 
     @Autowired
     public NotificationService(
             NotificationLogRepository repository,
             NotificationInboxRepository inboxRepository,
-            ObjectProvider<NotificationSseBroker> sseBrokerProvider
+            ObjectProvider<NotificationSseBroker> sseBrokerProvider,
+            ObjectProvider<NotificationMapper> notificationMapperProvider
     ) {
         this.repository = repository;
         this.inboxRepository = inboxRepository;
         this.sseBrokerProvider = sseBrokerProvider;
+        NotificationMapper injected = notificationMapperProvider == null ? null : notificationMapperProvider.getIfAvailable();
+        this.notificationMapper = injected != null ? injected : Mappers.getMapper(NotificationMapper.class);
+    }
+
+    public NotificationService(
+            NotificationLogRepository repository,
+            NotificationInboxRepository inboxRepository,
+            ObjectProvider<NotificationSseBroker> sseBrokerProvider
+    ) {
+        this(repository, inboxRepository, sseBrokerProvider, null);
     }
 
     public NotificationService(
@@ -88,7 +101,7 @@ public class NotificationService implements NotificationDispatcher {
         int safePage = Math.max(page, 0);
         int safeSize = Math.min(Math.max(size, 1), 100);
         Page<NotificationLog> result = repository.findAllByOrderByCreatedAtDesc(PageRequest.of(safePage, safeSize));
-        var items = result.getContent().stream().map(NotificationService::toResponse).toList();
+        var items = result.getContent().stream().map(this::toResponse).toList();
         return new NotificationPageResponse(items, result.getNumber(), result.getSize(), result.getTotalElements(), result.getTotalPages());
     }
 
@@ -122,10 +135,7 @@ public class NotificationService implements NotificationDispatcher {
         }
     }
 
-    private static NotificationLogResponse toResponse(NotificationLog n) {
-        return new NotificationLogResponse(
-                n.getId(), n.getChannel(), n.getRecipient(), n.getSubject(), n.getBody(),
-                n.getStatus(), n.getTemplateCode(), n.getReferenceId(), n.getCreatedAt(), n.getSentAt()
-        );
+    private NotificationLogResponse toResponse(NotificationLog n) {
+        return notificationMapper.toResponse(n);
     }
 }

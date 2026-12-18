@@ -110,36 +110,78 @@
         (clearSelected)="clearPrimaryMedia()"
       />
 
-      <!-- Multi-Media Gallery Manager (Multiple Images, Videos & Audio) -->
+      <!-- Multi-Media Gallery Manager (Select / Drag Multiple Images, Videos & Audio at Once) -->
       <div class="p-4 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)]/60 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 class="text-sm font-bold text-[var(--color-text)]">
-              {{ isAr() ? 'معرض الوسائط الإضافية (صور متعددة / فيديو تعريفي / صوت)' : 'Additional Media Gallery (Multi-Image / Promo Video / Audio)' }}
+              {{ isAr() ? 'معرض الوسائط المتعددة (يمكنك تحديد عدة صور أو فيديو أو صوت دفعة واحدة)' : 'Multi-Media Gallery (Select or Drop Multiple Images / Videos / Audio)' }}
             </h2>
             <p class="text-[11px] text-[var(--color-text-muted)]">
-              {{ isAr() ? 'تظهر جميع العناصر داخل شريط العرض التفاعلي في صفحة تفاصيل المنتج بالمتجر.' : 'All items appear inside the interactive carousel on the storefront product page.' }}
+              {{ isAr() ? 'تظهر جميع العناصر داخل شريط العرض التفاعلي في صفحة المنتج بالمتجر، ويمكنك اختيار أي صورة كغلاف رئيسي.' : 'All uploaded files appear inside the storefront product gallery carousel.' }}
             </p>
           </div>
-          <span class="px-2 py-0.5 rounded-full bg-[var(--color-card)] border border-[var(--color-border)] text-[11px] font-bold numeric-isolate">
+          <span class="px-2.5 py-0.5 rounded-full bg-[var(--color-card)] border border-[var(--color-border)] text-xs font-bold numeric-isolate">
             {{ mediaGallery().length }}
           </span>
         </div>
 
-        <ui-cloud-file-dropzone
-          [label]="isAr() ? 'إضافة عنصر جديد إلى معرض المنتج' : 'Add New Item to Gallery'"
-          [locale]="i18n.locale()"
-          [previewUrl]="null"
-          [selectedFileName]="galleryFileName()"
-          [uploading]="galleryUploading()"
-          [progress]="galleryUploadPercent()"
-          (fileSelected)="onGalleryFileSelected($event)"
-        />
+        <!-- True Multi-File Drag & Drop Upload Box -->
+        <label
+          for="prod-gallery-multi-input"
+          class="flex flex-col items-center justify-center gap-2 p-6 rounded-xl border-2 border-dashed transition-colors cursor-pointer text-center"
+          [class.border-[#5254e8]]="galleryDragging()"
+          [class.bg-[#5254e8]/5]="galleryDragging()"
+          [class.border-[var(--color-border)]]="!galleryDragging()"
+          [class.bg-[var(--color-card)]]="!galleryDragging()"
+          (dragover)="onGalleryDragOver($event)"
+          (dragleave)="onGalleryDragLeave($event)"
+          (drop)="onGalleryDrop($event)"
+        >
+          <span class="w-11 h-11 rounded-full bg-[#5254e8]/10 text-[#5254e8] flex items-center justify-center" aria-hidden="true">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="17 8 12 3 7 8" />
+              <line x1="12" y1="3" x2="12" y2="15" />
+            </svg>
+          </span>
+          <span class="text-xs font-bold text-[var(--color-text)]">
+            {{ isAr() ? 'اسحب عدة صور أو ملفات هنا أو اضغط لاختيار أكثر من ملف معًا' : 'Drag & drop multiple images/files here or click to select multiple files' }}
+          </span>
+          <span class="text-[11px] text-[var(--color-text-muted)]">
+            {{ isAr() ? 'يدعم JPG, PNG, WebP, GIF, MP4, WebM, MP3, WAV — يُحفظ كل ملف في المعرض تلقائيًا' : 'Supports JPG, PNG, WebP, GIF, MP4, WebM, MP3, WAV — all files are appended to the gallery' }}
+          </span>
+          <input
+            id="prod-gallery-multi-input"
+            type="file"
+            multiple
+            accept="image/*,video/*,audio/*"
+            class="sr-only"
+            [disabled]="galleryUploading()"
+            (change)="onGalleryInputChange($event)"
+          />
+        </label>
+
+        @if (galleryUploading()) {
+          <div class="space-y-1.5 text-xs">
+            <div class="flex items-center justify-between text-[var(--color-text-muted)]">
+              <span class="truncate">{{ galleryUploadStatusText() }}</span>
+              <span class="font-bold numeric-isolate">{{ galleryUploadPercent() }}%</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-[var(--color-border)] overflow-hidden">
+              <div class="h-full bg-[#5254e8] transition-all" [style.width.%]="galleryUploadPercent()"></div>
+            </div>
+          </div>
+        }
 
         @if (mediaGallery().length > 0) {
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             @for (item of mediaGallery(); track item.url; let idx = $index) {
-              <div class="p-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] space-y-2.5">
+              <div
+                class="p-3 rounded-xl border bg-[var(--color-card)] space-y-2.5"
+                [class.border-[#5254e8]]="primaryImageUrl() === item.url"
+                [class.border-[var(--color-border)]]="primaryImageUrl() !== item.url"
+              >
                 <div class="h-32 rounded-lg bg-[var(--color-surface)] border border-[var(--color-border)] flex items-center justify-center overflow-hidden p-1.5 relative">
                   @if (item.mediaKind === 'VIDEO') {
                     <video [src]="api.resolveMediaUrl(item.url)" controls class="max-h-28 w-full rounded object-contain"></video>
@@ -151,6 +193,11 @@
                   <span class="absolute top-1.5 start-1.5 px-1.5 py-0.5 rounded bg-black/65 text-white text-[9px] font-mono font-bold">
                     {{ item.mediaKind }}
                   </span>
+                  @if (primaryImageUrl() === item.url) {
+                    <span class="absolute top-1.5 end-1.5 px-1.5 py-0.5 rounded bg-[#5254e8] text-white text-[9px] font-bold">
+                      {{ isAr() ? 'الرئيسية' : 'Cover' }}
+                    </span>
+                  }
                 </div>
 
                 <div class="flex flex-wrap items-center justify-between gap-1.5 text-[11px]">
@@ -162,7 +209,7 @@
                   <div class="flex items-center gap-1.5">
                     @if (item.mediaKind === 'IMAGE' && primaryImageUrl() !== item.url) {
                       <button type="button" class="px-2 py-1 rounded bg-[#5254e8]/15 text-[#5254e8] font-bold cursor-pointer" (click)="setGalleryItemAsPrimary(item)">
-                        {{ isAr() ? 'غلاف' : 'Cover' }}
+                        {{ isAr() ? 'تعيين كغلاف' : 'Set Cover' }}
                       </button>
                     }
                     <button type="button" class="px-2 py-1 rounded bg-red-500/15 text-red-600 dark:text-red-300 font-bold cursor-pointer" (click)="removeGalleryItem(idx)">

@@ -93,5 +93,7 @@ app:
       base-url: ${MOYASAR_BASE_URL:https://api.moyasar.com}
     reconciliation:
       poll-ms: ${PAYMENT_RECONCILE_POLL_MS:300000}
+  media:
+    storage-dir: ${MEDIA_STORAGE_DIR:./storage/media}
   reporting:
     export-dir: ${EXPORT_STORAGE_DIR:./storage/exports}

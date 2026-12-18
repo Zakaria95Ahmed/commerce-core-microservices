@@ -150,14 +150,42 @@
             <span>{{ isAr() ? 'أضف إلى السلة' : 'Add to Cart' }}</span>
           </button>
 
-          <div class="rounded-lg border border-[var(--color-border)] divide-y divide-[var(--color-border)]">
+          <div class="rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] divide-y divide-[var(--color-border)] overflow-hidden">
             <div>
-              <button type="button" class="w-full px-4 py-3 flex items-center justify-between text-sm font-semibold cursor-pointer" (click)="infoOpen.set(!infoOpen())">
-                <span>{{ isAr() ? 'معلومات المنتج' : 'Product info' }}</span>
-                <span>{{ infoOpen() ? '⌃' : '⌄' }}</span>
+              <button
+                type="button"
+                class="w-full px-4 py-3.5 flex items-center justify-between gap-3 text-sm font-bold text-[var(--color-text)] hover:bg-[var(--color-surface)]/70 transition-colors cursor-pointer"
+                [attr.aria-expanded]="infoOpen()"
+                (click)="infoOpen.set(!infoOpen())"
+              >
+                <span class="inline-flex items-center gap-2.5">
+                  <span class="w-7 h-7 rounded-lg bg-[var(--color-surface-soft)] text-[var(--color-primary)] flex items-center justify-center shrink-0" aria-hidden="true">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <circle cx="12" cy="12" r="9" />
+                      <line x1="12" y1="16" x2="12" y2="12" />
+                      <line x1="12" y1="8" x2="12.01" y2="8" />
+                    </svg>
+                  </span>
+                  <span>{{ isAr() ? 'معلومات المنتج' : 'Product info' }}</span>
+                </span>
+                <span class="w-7 h-7 rounded-full bg-[var(--color-surface-soft)] border border-[var(--color-border)]/60 text-[var(--color-text-muted)] flex items-center justify-center shrink-0">
+                  <svg
+                    class="w-4 h-4 transition-transform duration-200"
+                    [class.rotate-180]="infoOpen()"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.4"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <polyline points="6 9 12 15 18 9" />
+                  </svg>
+                </span>
               </button>
               @if (infoOpen()) {
-                <div class="px-4 pb-4 space-y-3 text-xs text-[var(--color-text-muted)]">
+                <div class="px-4 pb-4 pt-1 space-y-3 text-xs text-[var(--color-text-muted)] leading-relaxed">
                   <div>
                     <p class="font-bold text-[var(--color-text)] mb-1">{{ isAr() ? 'الوصف والمواصفات' : 'Composition' }}</p>
                     <p>• {{ p.description || p.shortDescription || (isAr() ? 'جودة عالية وضمان معتمد.' : 'High quality with official warranty.') }}</p>
@@ -174,25 +202,53 @@
             </div>
 
             <div>
-              <button type="button" class="w-full px-4 py-3 flex items-center justify-between text-sm font-semibold cursor-pointer" (click)="shippingOpen.set(!shippingOpen())">
-                <span>{{ isAr() ? 'خيارات الشحن' : 'Shipping options' }}</span>
-                <span>{{ shippingOpen() ? '⌃' : '⌄' }}</span>
+              <button
+                type="button"
+                class="w-full px-4 py-3.5 flex items-center justify-between gap-3 text-sm font-bold text-[var(--color-text)] hover:bg-[var(--color-surface)]/70 transition-colors cursor-pointer"
+                [attr.aria-expanded]="shippingOpen()"
+                (click)="shippingOpen.set(!shippingOpen())"
+              >
+                <span class="inline-flex items-center gap-2.5">
+                  <span class="w-7 h-7 rounded-lg bg-[var(--color-surface-soft)] text-[var(--color-accent)] flex items-center justify-center shrink-0" aria-hidden="true">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="1" y="3" width="15" height="13" rx="1" />
+                      <polygon points="16 8 20 8 23 11 23 16 16 16 16 8" />
+                      <circle cx="5.5" cy="18.5" r="2.5" />
+                      <circle cx="18.5" cy="18.5" r="2.5" />
+                    </svg>
+                  </span>
+                  <span>{{ isAr() ? 'خيارات الشحن' : 'Shipping options' }}</span>
+                </span>
+                <span class="w-7 h-7 rounded-full bg-[var(--color-surface-soft)] border border-[var(--color-border)]/60 text-[var(--color-text-muted)] flex items-center justify-center shrink-0">
+                  <svg
+                    class="w-4 h-4 transition-transform duration-200"
+                    [class.rotate-180]="shippingOpen()"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.4"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <polyline points="6 9 12 15 18 9" />
+                  </svg>
+                </span>
               </button>
               @if (shippingOpen()) {
-                <div class="px-4 pb-4 space-y-1.5 text-xs text-[var(--color-text-muted)]">
+                <div class="px-4 pb-4 pt-1 space-y-1.5 text-xs text-[var(--color-text-muted)] leading-relaxed">
                   <p>
-                    • {{ isAr() ? 'شحن قياسي خلال 24–48 ساعة:' : 'Standard delivery (24–48h):' }}
-                    <strong class="numeric-isolate">{{ config.formatFromBase(config.flatShippingFee()) }}</strong>
+                    • {{ isAr() ? 'شحن قياسي خلال 24–48 ساعة (حسب المنطقة):' : 'Standard delivery (24–48h, zone-based):' }}
+                    <strong class="text-[var(--color-text)] numeric-isolate">{{ config.formatFromBase(config.flatShippingFee()) }}</strong>
                   </p>
                   <p>
                     • {{ isAr() ? 'شحن مجاني للطلبات فوق:' : 'Free shipping on orders over:' }}
-                    <strong class="numeric-isolate">{{ config.formatFromBase(config.freeShippingThreshold()) }}</strong>
+                    <strong class="text-[var(--color-text)] numeric-isolate">{{ config.formatFromBase(config.freeShippingThreshold()) }}</strong>
                   </p>
                 </div>
               }
             </div>
-          </div>
-        </div>
+          </div>        </div>
       </div>
     </article>
 

@@ -152,6 +152,45 @@ export interface SaveProductPayload {
   readonly expectedVersion?: number;
 }
 
+export interface AdminHeroSliderDto {
+  readonly id: string;
+  readonly badge: string | null;
+  readonly title: string;
+  readonly subtitle: string | null;
+  readonly ctaLabel: string | null;
+  readonly badgeAr: string | null;
+  readonly badgeEn: string | null;
+  readonly titleAr: string;
+  readonly titleEn: string | null;
+  readonly subtitleAr: string | null;
+  readonly subtitleEn: string | null;
+  readonly ctaLabelAr: string | null;
+  readonly ctaLabelEn: string | null;
+  readonly ctaUrl: string | null;
+  readonly imageUrl: string | null;
+  readonly backgroundColor: string | null;
+  readonly sortOrder: number;
+  readonly active: boolean;
+  readonly createdAt: string;
+  readonly updatedAt: string;
+}
+
+export interface SaveHeroSliderPayload {
+  readonly badgeAr?: string | null;
+  readonly badgeEn?: string | null;
+  readonly titleAr: string;
+  readonly titleEn?: string | null;
+  readonly subtitleAr?: string | null;
+  readonly subtitleEn?: string | null;
+  readonly ctaLabelAr?: string | null;
+  readonly ctaLabelEn?: string | null;
+  readonly ctaUrl?: string | null;
+  readonly imageUrl?: string | null;
+  readonly backgroundColor?: string | null;
+  readonly sortOrder: number;
+  readonly active: boolean;
+}
+
 export interface UploadedMediaDto {
   readonly id: string;
   readonly originalFilename: string;
@@ -385,6 +424,38 @@ export class AdminCatalogApiService {
         confirmProductName,
         confirmPassword,
       })
+    );
+  }
+
+  // ---------- Hero Sliders ----------
+
+  listSliders(): Promise<readonly AdminHeroSliderDto[]> {
+    return firstValueFrom(
+      this.http.get<readonly AdminHeroSliderDto[]>(`${API_BASE}/api/v1/admin/catalog/sliders`)
+    );
+  }
+
+  createSlider(payload: SaveHeroSliderPayload): Promise<AdminHeroSliderDto> {
+    return firstValueFrom(
+      this.http.post<AdminHeroSliderDto>(`${API_BASE}/api/v1/admin/catalog/sliders`, payload)
+    );
+  }
+
+  updateSlider(id: string, payload: SaveHeroSliderPayload): Promise<AdminHeroSliderDto> {
+    return firstValueFrom(
+      this.http.put<AdminHeroSliderDto>(`${API_BASE}/api/v1/admin/catalog/sliders/${id}`, payload)
+    );
+  }
+
+  updateSliderStatus(id: string, active: boolean): Promise<AdminHeroSliderDto> {
+    return firstValueFrom(
+      this.http.patch<AdminHeroSliderDto>(`${API_BASE}/api/v1/admin/catalog/sliders/${id}/status`, { active })
+    );
+  }
+
+  deleteSlider(id: string): Promise<void> {
+    return firstValueFrom(
+      this.http.delete<void>(`${API_BASE}/api/v1/admin/catalog/sliders/${id}`)
     );
   }
 

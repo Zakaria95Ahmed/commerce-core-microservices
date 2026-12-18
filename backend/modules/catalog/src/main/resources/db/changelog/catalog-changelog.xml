@@ -477,4 +477,48 @@
             <dropTable schemaName="catalog" tableName="product_review"/>
         </rollback>
     </changeSet>
+    <changeSet id="catalog-008-hero-sliders" author="platform">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists schemaName="catalog" tableName="hero_slider"/>
+            </not>
+        </preConditions>
+        <createTable schemaName="catalog" tableName="hero_slider">
+            <column name="id" type="UUID">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="badge_ar" type="VARCHAR(120)"/>
+            <column name="badge_en" type="VARCHAR(120)"/>
+            <column name="title_ar" type="VARCHAR(200)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="title_en" type="VARCHAR(200)"/>
+            <column name="subtitle_ar" type="VARCHAR(500)"/>
+            <column name="subtitle_en" type="VARCHAR(500)"/>
+            <column name="cta_label_ar" type="VARCHAR(80)"/>
+            <column name="cta_label_en" type="VARCHAR(80)"/>
+            <column name="cta_url" type="VARCHAR(300)"/>
+            <column name="image_url" type="VARCHAR(500)"/>
+            <column name="background_color" type="VARCHAR(30)"/>
+            <column name="sort_order" type="INT" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+            <column name="active" type="BOOLEAN" defaultValueBoolean="true">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <createIndex schemaName="catalog" tableName="hero_slider" indexName="idx_hero_slider_active_sort">
+            <column name="active"/>
+            <column name="sort_order"/>
+        </createIndex>
+        <rollback>
+            <dropTable schemaName="catalog" tableName="hero_slider"/>
+        </rollback>
+    </changeSet>
 </databaseChangeLog>

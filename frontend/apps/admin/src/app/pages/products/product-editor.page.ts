@@ -39,7 +39,8 @@ export class AdminProductEditorPageComponent implements OnInit {
 
   readonly galleryUploading = signal<boolean>(false);
   readonly galleryUploadPercent = signal<number>(0);
-  readonly galleryFileName = signal<string | null>(null);
+  readonly galleryUploadStatusText = signal<string | null>(null);
+  readonly galleryDragging = signal<boolean>(false);
 
   readonly sku = signal('');
   readonly slug = signal('');
@@ -123,11 +124,22 @@ export class AdminProductEditorPageComponent implements OnInit {
         if (evt.status === 'progress') {
           this.uploadPercent.set(evt.percent);
         } else if (evt.status === 'done' && evt.body) {
-          this.primaryImageUrl.set(evt.body.publicUrl);
+          const previousPrimary = this.primaryImageUrl().trim();
+          const newUrl = evt.body.publicUrl;
+          const newKind = this.resolveKind(evt.body.mediaKind, newUrl);
+
+          // Keep previous cover inside gallery automatically so adding another image never loses it
+          if (previousPrimary && previousPrimary !== newUrl) {
+            const prevKind = this.resolveKind(undefined, previousPrimary);
+            this.appendGalleryItem(previousPrimary, prevKind);
+          }
+
+          this.primaryImageUrl.set(newUrl);
+          this.appendGalleryItem(newUrl, newKind);
           this.uploadPercent.set(100);
           this.uploading.set(false);
           this.toast.success(
-            this.isAr() ? 'تم رفع ملف الغلاف الرئيسي بنجاح' : 'Primary media uploaded successfully'
+            this.isAr() ? 'تم رفع الصورة الرئيسية وإضافتها للمعرض بنجاح' : 'Primary cover uploaded and added to gallery'
           );
         }
       },
@@ -143,44 +155,116 @@ export class AdminProductEditorPageComponent implements OnInit {
     });
   }
 
-  onGalleryFileSelected(file: File): void {
-    this.galleryFileName.set(file.name);
-    this.galleryUploading.set(true);
-    this.galleryUploadPercent.set(0);
+  onGalleryInputChange(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const files = input.files ? Array.from(input.files) : [];
+    input.value = '';
+    if (files.length > 0) {
+      void this.uploadMultipleGalleryFiles(files);
+    }
+  }
 
-    this.api.uploadProductImage(file).subscribe({
-      next: (evt) => {
-        if (evt.status === 'progress') {
-          this.galleryUploadPercent.set(evt.percent);
-        } else if (evt.status === 'done' && evt.body) {
-          const uploaded = evt.body;
-          const kind = this.resolveKind(uploaded.mediaKind, uploaded.publicUrl);
-          this.mediaGallery.update((list) => {
-            if (list.some((item) => item.url === uploaded.publicUrl)) {
-              return list;
-            }
-            return [...list, { url: uploaded.publicUrl, mediaKind: kind, sortOrder: list.length }];
+  onGalleryDragOver(event: DragEvent): void {
+    event.preventDefault();
+    event.stopPropagation();
+    this.galleryDragging.set(true);
+  }
+
+  onGalleryDragLeave(event: DragEvent): void {
+    event.preventDefault();
+    event.stopPropagation();
+    this.galleryDragging.set(false);
+  }
+
+  onGalleryDrop(event: DragEvent): void {
+    event.preventDefault();
+    event.stopPropagation();
+    this.galleryDragging.set(false);
+    const files = event.dataTransfer?.files ? Array.from(event.dataTransfer.files) : [];
+    if (files.length > 0) {
+      void this.uploadMultipleGalleryFiles(files);
+    }
+  }
+
+  async uploadMultipleGalleryFiles(files: readonly File[]): Promise<void> {
+    if (files.length === 0 || this.galleryUploading()) return;
+
+    this.galleryUploading.set(true);
+    let successCount = 0;
+
+    try {
+      for (let i = 0; i < files.length; i++) {
+        const file = files[i];
+        this.galleryUploadPercent.set(Math.round((i / files.length) * 100));
+        this.galleryUploadStatusText.set(
+          this.isAr()
+            ? `جاري رفع ${i + 1} من ${files.length}: ${file.name}`
+            : `Uploading ${i + 1} of ${files.length}: ${file.name}`
+        );
+
+        try {
+          const uploaded = await this.uploadSingleFileAsPromise(file, (pct) => {
+            const overall = Math.round(((i + pct / 100) / files.length) * 100);
+            this.galleryUploadPercent.set(overall);
           });
-          if (!this.primaryImageUrl().trim() && kind === 'IMAGE') {
-            this.primaryImageUrl.set(uploaded.publicUrl);
+
+          if (uploaded) {
+            const kind = this.resolveKind(uploaded.mediaKind, uploaded.publicUrl);
+            this.appendGalleryItem(uploaded.publicUrl, kind);
+            if (!this.primaryImageUrl().trim() && kind === 'IMAGE') {
+              this.primaryImageUrl.set(uploaded.publicUrl);
+            }
+            successCount++;
           }
-          this.galleryUploadPercent.set(100);
-          this.galleryUploading.set(false);
-          this.galleryFileName.set(null);
-          this.toast.success(
-            this.isAr() ? 'تمت إضافة الملف إلى معرض المنتج' : 'Added media item to product gallery'
-          );
+        } catch (err: unknown) {
+          if (err instanceof MediaUploadValidationError) {
+            this.toast.error(`${file.name}: ${err.message}`);
+          } else if (!(err instanceof HttpErrorResponse)) {
+            this.toast.error(`${file.name}: ${this.i18n.translateError('VALIDATION_FAILED')}`);
+          }
         }
-      },
-      error: (err: unknown) => {
-        this.galleryUploading.set(false);
-        this.galleryUploadPercent.set(0);
-        if (err instanceof MediaUploadValidationError) {
-          this.toast.error(err.message);
-        } else if (!(err instanceof HttpErrorResponse)) {
-          this.toast.error(this.i18n.translateError('VALIDATION_FAILED'));
-        }
-      },
+      }
+
+      if (successCount > 0) {
+        this.toast.success(
+          this.isAr()
+            ? `تمت إضافة ${successCount} ملف/صور إلى معرض المنتج بنجاح`
+            : `Added ${successCount} media file(s) to product gallery`
+        );
+      }
+    } finally {
+      this.galleryUploading.set(false);
+      this.galleryUploadPercent.set(0);
+      this.galleryUploadStatusText.set(null);
+    }
+  }
+
+  private async uploadSingleFileAsPromise(
+    file: File,
+    onProgress: (pct: number) => void
+  ): Promise<{ publicUrl: string; mediaKind: string } | null> {
+    return new Promise((resolve, reject) => {
+      let resultBody: { publicUrl: string; mediaKind: string } | null = null;
+      this.api.uploadProductImage(file).subscribe({
+        next: (evt) => {
+          if (evt.status === 'progress') {
+            onProgress(evt.percent);
+          } else if (evt.status === 'done' && evt.body) {
+            resultBody = evt.body;
+          }
+        },
+        error: (e) => reject(e),
+        complete: () => resolve(resultBody),
+      });
+    });
+  }
+
+  private appendGalleryItem(url: string, kind: 'IMAGE' | 'VIDEO' | 'AUDIO'): void {
+    this.mediaGallery.update((list) => {
+      if (list.some((item) => item.url === url)) {
+        return list;
+      }
+      return [...list, { url, mediaKind: kind, sortOrder: list.length }];
     });
   }
 

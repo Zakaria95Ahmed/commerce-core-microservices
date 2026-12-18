@@ -10,42 +10,47 @@
     </button>
   </div>
 } @else if (homepage(); as home) {
-  <!-- Full-bleed Sky-Blue Hero Slider -->
-  <section class="relative bg-[var(--color-hero-sky)] text-white overflow-hidden">
+  <!-- Full-bleed Dynamic Hero Slider (Custom Sliders with Product Fallback) -->
+  <section
+    class="relative bg-[var(--color-hero-sky)] text-white overflow-hidden transition-colors duration-300"
+    [style.backgroundColor]="activeSlide()?.backgroundColor || null"
+  >
     <div class="max-w-7xl mx-auto px-6 sm:px-12 pt-12 pb-28 md:py-16 md:pb-32 grid grid-cols-1 md:grid-cols-2 items-center gap-8">
       <div class="space-y-4 text-start z-10">
         <p class="text-lg sm:text-2xl font-light text-white/95">
-          {{ isAr() ? 'وصل حديثًا!' : 'Just arrived!' }}
+          {{ activeSlide()?.badge || (isAr() ? 'وصل حديثًا!' : 'Just arrived!') }}
         </p>
         <h1 class="text-3xl sm:text-5xl font-extrabold leading-tight tracking-tight">
-          {{ activeSlide()?.name || (isAr() ? 'تشكيلة جديدة ومميزة...' : 'New Collection...') }}
+          {{ activeSlide()?.title || (isAr() ? 'تشكيلة جديدة ومميزة...' : 'New Collection...') }}
         </h1>
         <p class="text-sm sm:text-base text-white/90 max-w-md">
-          {{ activeSlide()?.shortDescription || (isAr() ? 'اكتشف أحدث الأجهزة التقنية بأفضل الأسعار وتوصيل سريع.' : 'Discover latest smart devices at unbeatable prices with fast delivery.') }}
+          {{ activeSlide()?.subtitle || (isAr() ? 'اكتشف أحدث الأجهزة التقنية بأفضل الأسعار وتوصيل سريع.' : 'Discover latest smart devices at unbeatable prices with fast delivery.') }}
         </p>
         <div class="pt-2">
           <a
-            [routerLink]="activeSlide() ? ['/products', activeSlide()!.slug] : ['/shop']"
+            [routerLink]="activeSlide()?.ctaUrl || '/shop'"
             class="inline-flex items-center gap-2 h-11 px-6 rounded-md cz-btn-coral text-sm font-bold shadow-md"
           >
-            <span>{{ isAr() ? 'تسوق الآن' : 'Shop Now' }}</span>
-            <span aria-hidden="true">{{ isAr() ? '‹' : '›' }}</span>
+            <span>{{ activeSlide()?.ctaLabel || (isAr() ? 'تسوق الآن' : 'Shop Now') }}</span>
+            <svg class="w-4 h-4" [class.rotate-180]="isAr()" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="9 18 15 12 9 6" />
+            </svg>
           </a>
         </div>
       </div>
 
       <div class="flex justify-center md:justify-end z-10">
-        @if (activeSlide() && catalogApi.resolveMediaUrl(activeSlide()!.primaryImageUrl); as heroImg) {
+        @if (activeSlide() && catalogApi.resolveMediaUrl(activeSlide()!.imageUrl); as heroImg) {
           <img
             [src]="heroImg"
-            [alt]="activeSlide()!.name"
+            [alt]="activeSlide()!.title"
             class="max-h-72 sm:max-h-80 w-auto object-contain drop-shadow-2xl rounded-2xl bg-white/10 p-3"
           />
         } @else {
           <div class="w-64 h-64 rounded-full bg-white/15 border border-white/25 flex flex-col items-center justify-center p-6 text-center backdrop-blur-xs">
-            <span class="text-xs uppercase tracking-widest text-white/80">{{ activeSlide()?.categoryName || 'TECH' }}</span>
+            <span class="text-xs uppercase tracking-widest text-white/80">{{ activeSlide()?.fallbackCategory || 'TECH' }}</span>
             <span class="text-2xl font-black mt-2 numeric-isolate">
-              {{ activeSlide() ? config.formatFromBase(activeSlide()!.effectivePrice) : '' }}
+              {{ activeSlide()?.fallbackPrice !== null && activeSlide()?.fallbackPrice !== undefined ? config.formatFromBase(activeSlide()!.fallbackPrice!) : '' }}
             </span>
           </div>
         }
@@ -56,22 +61,41 @@
       <button
         type="button"
         aria-label="Previous slide"
-        class="absolute top-1/2 -translate-y-1/2 start-4 w-10 h-10 rounded-full bg-white/20 hover:bg-white/35 text-white text-xl flex items-center justify-center cursor-pointer"
+        class="absolute top-1/2 -translate-y-1/2 start-4 w-10 h-10 rounded-full bg-white/20 hover:bg-white/35 text-white flex items-center justify-center cursor-pointer transition-colors"
         (click)="prevSlide()"
       >
-        {{ isAr() ? '›' : '‹' }}
+        <svg class="w-5 h-5" [class.rotate-180]="!isAr()" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="9 18 15 12 9 6" />
+        </svg>
       </button>
       <button
         type="button"
         aria-label="Next slide"
-        class="absolute top-1/2 -translate-y-1/2 end-4 w-10 h-10 rounded-full bg-white/20 hover:bg-white/35 text-white text-xl flex items-center justify-center cursor-pointer"
+        class="absolute top-1/2 -translate-y-1/2 end-4 w-10 h-10 rounded-full bg-white/20 hover:bg-white/35 text-white flex items-center justify-center cursor-pointer transition-colors"
         (click)="nextSlide()"
       >
-        {{ isAr() ? '‹' : '›' }}
+        <svg class="w-5 h-5" [class.rotate-180]="isAr()" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="9 18 15 12 9 6" />
+        </svg>
       </button>
+
+      <!-- Slide Dots -->
+      <div class="absolute bottom-24 inset-x-0 flex items-center justify-center gap-2 z-10">
+        @for (s of slides(); track s.id; let idx = $index) {
+          <button
+            type="button"
+            class="h-2 rounded-full transition-all cursor-pointer"
+            [class.w-6]="(activeSlideIndex() % slides().length) === idx"
+            [class.bg-white]="(activeSlideIndex() % slides().length) === idx"
+            [class.w-2]="(activeSlideIndex() % slides().length) !== idx"
+            [class.bg-white/45]="(activeSlideIndex() % slides().length) !== idx"
+            [attr.aria-label]="'Slide ' + (idx + 1)"
+            (click)="selectSlide(idx)"
+          ></button>
+        }
+      </div>
     }
   </section>
-
   <!-- Floating Overlapping Best-Deal Offer Card -->
   @if (home.bestDeal; as deal) {
     <section class="max-w-7xl mx-auto px-4 -mt-20 relative z-20">

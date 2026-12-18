@@ -1,5 +1,6 @@
 package com.ecommerce.platform.config;
 
+import org.jspecify.annotations.NonNull;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
@@ -7,6 +8,8 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.LinkedHashSet;
+import java.util.Set;
 
 @Configuration
 public class MediaWebResourceConfig implements WebMvcConfigurer {
@@ -18,12 +21,20 @@ public class MediaWebResourceConfig implements WebMvcConfigurer {
     }
 
     @Override
-    public void addResourceHandlers(ResourceHandlerRegistry registry) {
-        String location = storageRoot.toUri().toString();
-        if (!location.endsWith("/")) {
-            location = location + "/";
-        }
+    public void addResourceHandlers(@NonNull ResourceHandlerRegistry registry) {
+        Set<String> locations = new LinkedHashSet<>();
+        locations.add(toDirUri(storageRoot));
+        // Fallback locations in case dev runs launched from backend/ vs backend/platform-app/
+        locations.add(toDirUri(Paths.get("./storage/media").toAbsolutePath().normalize()));
+        locations.add(toDirUri(Paths.get("../storage/media").toAbsolutePath().normalize()));
+        locations.add(toDirUri(Paths.get("./platform-app/storage/media").toAbsolutePath().normalize()));
+
         registry.addResourceHandler("/media/**")
-                .addResourceLocations(location);
+                .addResourceLocations(locations.toArray(String[]::new));
+    }
+
+    private static String toDirUri(Path path) {
+        String uri = path.toUri().toString();
+        return uri.endsWith("/") ? uri : uri + "/";
     }
 }

@@ -1356,6 +1356,75 @@
         },
         "type": "object"
       },
+      "HeroSliderResponse": {
+        "properties": {
+          "active": {
+            "type": "boolean"
+          },
+          "backgroundColor": {
+            "type": "string"
+          },
+          "badge": {
+            "type": "string"
+          },
+          "badgeAr": {
+            "type": "string"
+          },
+          "badgeEn": {
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "ctaLabel": {
+            "type": "string"
+          },
+          "ctaLabelAr": {
+            "type": "string"
+          },
+          "ctaLabelEn": {
+            "type": "string"
+          },
+          "ctaUrl": {
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "imageUrl": {
+            "type": "string"
+          },
+          "sortOrder": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "subtitle": {
+            "type": "string"
+          },
+          "subtitleAr": {
+            "type": "string"
+          },
+          "subtitleEn": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "titleAr": {
+            "type": "string"
+          },
+          "titleEn": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "HomepageCatalogResponse": {
         "properties": {
           "adOne": {
@@ -2760,6 +2829,73 @@
         ],
         "type": "object"
       },
+      "SaveHeroSliderRequest": {
+        "properties": {
+          "active": {
+            "type": "boolean"
+          },
+          "backgroundColor": {
+            "maxLength": 30,
+            "minLength": 0,
+            "type": "string"
+          },
+          "badgeAr": {
+            "maxLength": 120,
+            "minLength": 0,
+            "type": "string"
+          },
+          "badgeEn": {
+            "maxLength": 120,
+            "minLength": 0,
+            "type": "string"
+          },
+          "ctaLabelAr": {
+            "maxLength": 80,
+            "minLength": 0,
+            "type": "string"
+          },
+          "ctaLabelEn": {
+            "maxLength": 80,
+            "minLength": 0,
+            "type": "string"
+          },
+          "ctaUrl": {
+            "maxLength": 300,
+            "minLength": 0,
+            "type": "string"
+          },
+          "imageUrl": {
+            "maxLength": 500,
+            "minLength": 0,
+            "type": "string"
+          },
+          "sortOrder": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "subtitleAr": {
+            "maxLength": 500,
+            "minLength": 0,
+            "type": "string"
+          },
+          "subtitleEn": {
+            "maxLength": 500,
+            "minLength": 0,
+            "type": "string"
+          },
+          "titleAr": {
+            "maxLength": 200,
+            "minLength": 0,
+            "type": "string"
+          },
+          "titleEn": {
+            "maxLength": 200,
+            "minLength": 0,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "SaveShippingCarrierRequest": {
         "properties": {
           "active": {
@@ -3374,6 +3510,14 @@
           },
           "message": {
             "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "ToggleSliderStatusRequest": {
+        "properties": {
+          "active": {
+            "type": "boolean"
           }
         },
         "type": "object"
@@ -5288,6 +5432,197 @@
         },
         "tags": [
           "product-review-controller"
+        ]
+      }
+    },
+    "/api/v1/admin/catalog/sliders": {
+      "get": {
+        "operationId": "listAdminSliders",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Accept-Language",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/HeroSliderResponse"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "hero-slider-controller"
+        ]
+      },
+      "post": {
+        "operationId": "createSlider",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Accept-Language",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveHeroSliderRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeroSliderResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "hero-slider-controller"
+        ]
+      }
+    },
+    "/api/v1/admin/catalog/sliders/{id}": {
+      "delete": {
+        "operationId": "deleteSlider",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "hero-slider-controller"
+        ]
+      },
+      "put": {
+        "operationId": "updateSlider",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Accept-Language",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveHeroSliderRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeroSliderResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "hero-slider-controller"
+        ]
+      }
+    },
+    "/api/v1/admin/catalog/sliders/{id}/status": {
+      "patch": {
+        "operationId": "updateStatus_1",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Accept-Language",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ToggleSliderStatusRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeroSliderResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "hero-slider-controller"
         ]
       }
     },
@@ -8378,6 +8713,39 @@
         },
         "tags": [
           "product-review-controller"
+        ]
+      }
+    },
+    "/api/v1/catalog/sliders": {
+      "get": {
+        "operationId": "listPublicSliders",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Accept-Language",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/HeroSliderResponse"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "hero-slider-controller"
         ]
       }
     },

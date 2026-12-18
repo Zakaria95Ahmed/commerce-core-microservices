@@ -81,6 +81,18 @@ export interface ProductReviewsSummaryDto {
   readonly items: readonly ProductReviewItemDto[];
 }
 
+export interface StorefrontHeroSliderDto {
+  readonly id: string;
+  readonly badge: string | null;
+  readonly title: string;
+  readonly subtitle: string | null;
+  readonly ctaLabel: string | null;
+  readonly ctaUrl: string | null;
+  readonly imageUrl: string | null;
+  readonly backgroundColor: string | null;
+  readonly sortOrder: number;
+}
+
 export interface StorefrontHomepageDto {
   readonly bestDeal: StorefrontProductDto | null;
   readonly adOne: StorefrontProductDto | null;
@@ -103,6 +115,12 @@ export class StorefrontCatalogApiService {
       return url;
     }
     return `${API_BASE}${url.startsWith('/') ? '' : '/'}${url}`;
+  }
+
+  listHeroSliders(): Promise<readonly StorefrontHeroSliderDto[]> {
+    return firstValueFrom(
+      this.http.get<readonly StorefrontHeroSliderDto[]>(`${API_BASE}/api/v1/catalog/sliders`)
+    );
   }
 
   getHomepage(): Promise<StorefrontHomepageDto> {

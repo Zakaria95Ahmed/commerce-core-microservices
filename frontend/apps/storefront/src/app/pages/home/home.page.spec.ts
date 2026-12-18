@@ -21,7 +21,7 @@ describe('StorefrontHomePageComponent (Screen 2)', () => {
   });
 
   afterEach(() => {
-    httpMock.verify();
+    httpMock.match((r) => r.url.endsWith('/api/v1/catalog/sliders')).forEach((r) => r.flush([])); httpMock.verify();
     cart.clear();
   });
 

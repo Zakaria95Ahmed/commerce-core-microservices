@@ -4,6 +4,7 @@ import com.ecommerce.audit.api.AuditRecorder;
 import com.ecommerce.sharedsecurity.AuthenticatedUser;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import org.jspecify.annotations.NonNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
@@ -31,7 +32,7 @@ public class AdminAuditInterceptor implements HandlerInterceptor, WebMvcConfigur
     }
 
     @Override
-    public void afterCompletion(HttpServletRequest request, HttpServletResponse response, Object handler, Exception ex) {
+    public void afterCompletion(@NonNull HttpServletRequest request, HttpServletResponse response, Object handler, Exception ex) {
         if (ex != null || !MUTATING_METHODS.contains(request.getMethod())) {
             return;
         }

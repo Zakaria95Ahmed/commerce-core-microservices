@@ -71,6 +71,18 @@ export type { SubmitProductReview$Params as SubmitProductReview$Params } from '.
 export { submitProductReview as submitProductReview } from './fn/product-review-controller/submit-product-review';
 export type { DeleteMyReview$Params as DeleteMyReview$Params } from './fn/product-review-controller/delete-my-review';
 export { deleteMyReview as deleteMyReview } from './fn/product-review-controller/delete-my-review';
+export type { ListAdminSliders$Params as ListAdminSliders$Params } from './fn/hero-slider-controller/list-admin-sliders';
+export { listAdminSliders as listAdminSliders } from './fn/hero-slider-controller/list-admin-sliders';
+export type { CreateSlider$Params as CreateSlider$Params } from './fn/hero-slider-controller/create-slider';
+export { createSlider as createSlider } from './fn/hero-slider-controller/create-slider';
+export type { UpdateSlider$Params as UpdateSlider$Params } from './fn/hero-slider-controller/update-slider';
+export { updateSlider as updateSlider } from './fn/hero-slider-controller/update-slider';
+export type { DeleteSlider$Params as DeleteSlider$Params } from './fn/hero-slider-controller/delete-slider';
+export { deleteSlider as deleteSlider } from './fn/hero-slider-controller/delete-slider';
+export type { UpdateStatus1$Params as UpdateStatus1$Params } from './fn/hero-slider-controller/update-status-1';
+export { updateStatus1 as updateStatus1 } from './fn/hero-slider-controller/update-status-1';
+export type { ListPublicSliders$Params as ListPublicSliders$Params } from './fn/hero-slider-controller/list-public-sliders';
+export { listPublicSliders as listPublicSliders } from './fn/hero-slider-controller/list-public-sliders';
 export type { UpdateContact$Params as UpdateContact$Params } from './fn/crm-admin-controller/update-contact';
 export { updateContact as updateContact } from './fn/crm-admin-controller/update-contact';
 export type { CreateContact$Params as CreateContact$Params } from './fn/crm-admin-controller/create-contact';

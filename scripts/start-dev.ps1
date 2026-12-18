@@ -15,7 +15,7 @@ if (-not (Test-PortListening 8080)) {
     Start-Process powershell -ArgumentList @(
         "-NoExit",
         "-Command",
-        "Set-Location '$BackendDir'; .\mvnw.cmd -pl platform-app spring-boot:run '-Dspring-boot.run.profiles=dev'"
+        "$env:MEDIA_STORAGE_DIR = Join-Path '$BackendDir' 'storage\media'; Set-Location '$BackendDir'; .\mvnw.cmd -pl platform-app spring-boot:run '-Dspring-boot.run.profiles=dev'"
     )
     Write-Host "Waiting for backend readiness (/actuator/health)..." -ForegroundColor DarkGray
     $ready = $false

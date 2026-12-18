@@ -1,5 +1,205 @@
-<section class="space-y-4 text-start">
-  <!-- Top Export Buttons (Orange Excel + Print PDF — Matching frame_0058.jpg) -->
+<section class="space-y-6 text-start">
+  <!-- =========================================================
+       SECTION 1: Homepage Hero Sliders Manager (Create / Edit / Delete)
+       ========================================================= -->
+  <div class="no-print cz-admin-card rounded-2xl p-5 space-y-4">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h1 class="text-lg font-extrabold text-[var(--color-text)]">
+          {{ isAr() ? 'شرائح السلايدر الرئيسية (Hero Sliders)' : 'Homepage Hero Sliders' }}
+        </h1>
+        <p class="text-xs text-[var(--color-text-muted)]">
+          {{ isAr()
+            ? 'أضف شرائح إعلانية مخصصة بالصور والعناوين والألوان لتظهر في أعلى الصفحة الرئيسية للمتجر (في حال عدم وجود شرائح مخصصة يعرض المتجر المنتجات المميزة تلقائيًا).'
+            : 'Add custom promotional hero slides with banners, bilingual headlines, colors, and CTA links for the storefront homepage.' }}
+        </p>
+      </div>
+
+      @if (canManageFlags()) {
+        <button
+          type="button"
+          class="h-10 px-4 rounded-lg bg-[#5254e8] hover:bg-[#4648d6] text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-xs cursor-pointer"
+          (click)="sliderFormOpen() ? closeSliderForm() : openNewSliderForm()"
+        >
+          <span>{{ sliderFormOpen() ? '✕' : '+' }}</span>
+          <span>{{ sliderFormOpen() ? i18n.t('common.cancel') : (isAr() ? 'إضافة شريحة سلايدر جديدة' : 'Add Hero Slide') }}</span>
+        </button>
+      }
+    </div>
+
+    <!-- Add / Edit Hero Slide Form -->
+    @if (sliderFormOpen() && canManageFlags()) {
+      <form class="p-4 rounded-xl border border-[#5254e8]/30 bg-[var(--color-surface)]/80 space-y-4 text-xs" (submit)="saveSlider($event)">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--color-border)]">
+          <h2 class="text-sm font-bold text-[var(--color-text)]">
+            {{ editingSliderId() ? (isAr() ? 'تعديل شريحة السلايدر' : 'Edit Hero Slide') : (isAr() ? 'إنشاء شريحة سلايدر جديدة' : 'Create New Hero Slide') }}
+          </h2>
+          <div class="flex items-center gap-2">
+            <label for="slider-prefill-prod" class="text-[11px] font-semibold text-[var(--color-text-muted)]">
+              {{ isAr() ? 'تعبئة سريعة من منتج:' : 'Quick-fill from product:' }}
+            </label>
+            <select
+              id="slider-prefill-prod"
+              class="h-8 px-2.5 rounded-lg border border-[var(--color-border)] bg-[var(--color-card)] text-xs"
+              (change)="prefillSliderFromProduct($any($event.target).value)"
+            >
+              <option value="">{{ isAr() ? '— اختر منتجًا —' : '— Select Product —' }}</option>
+              @for (p of products(); track p.id) {
+                <option [value]="p.id">{{ p.name }}</option>
+              }
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold mb-1">{{ isAr() ? 'العنوان الرئيسي (عربي) *' : 'Headline (Arabic) *' }}</label>
+            <input type="text" dir="rtl" class="w-full h-9 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-card)]" [value]="sTitleAr()" (input)="sTitleAr.set($any($event.target).value)" required />
+          </div>
+          <div>
+            <label class="block font-bold mb-1">{{ isAr() ? 'العنوان الرئيسي (إنجليزي)' : 'Headline (English)' }}</label>
+            <input type="text" dir="ltr" class="w-full h-9 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-card)]" [value]="sTitleEn()" (input)="sTitleEn.set($any($event.target).value)" />
+          </div>
+          <div>
+            <label class="block font-bold mb-1">{{ isAr() ? 'الشارة العلوية (عربي)' : 'Top Badge (Arabic)' }}</label>
+            <input type="text" dir="rtl" class="w-full h-9 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-card)]" [value]="sBadgeAr()" (input)="sBadgeAr.set($any($event.target).value)" />
+          </div>
+          <div>
+            <label class="block font-bold mb-1">{{ isAr() ? 'الشارة العلوية (إنجليزي)' : 'Top Badge (English)' }}</label>
+            <input type="text" dir="ltr" class="w-full h-9 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-card)]" [value]="sBadgeEn()" (input)="sBadgeEn.set($any($event.target).value)" />
+          </div>
+          <div>
+            <label class="block font-bold mb-1">{{ isAr() ? 'الوصف المختصر (عربي)' : 'Subtitle (Arabic)' }}</label>
+            <input type="text" dir="rtl" class="w-full h-9 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-card)]" [value]="sSubtitleAr()" (input)="sSubtitleAr.set($any($event.target).value)" />
+          </div>
+          <div>
+            <label class="block font-bold mb-1">{{ isAr() ? 'الوصف المختصر (إنجليزي)' : 'Subtitle (English)' }}</label>
+            <input type="text" dir="ltr" class="w-full h-9 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-card)]" [value]="sSubtitleEn()" (input)="sSubtitleEn.set($any($event.target).value)" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
+          <div>
+            <label class="block font-bold mb-1">{{ isAr() ? 'نص الزر (عربي)' : 'CTA Label (AR)' }}</label>
+            <input type="text" dir="rtl" class="w-full h-9 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-card)]" [value]="sCtaLabelAr()" (input)="sCtaLabelAr.set($any($event.target).value)" />
+          </div>
+          <div>
+            <label class="block font-bold mb-1">{{ isAr() ? 'نص الزر (إنجليزي)' : 'CTA Label (EN)' }}</label>
+            <input type="text" dir="ltr" class="w-full h-9 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-card)]" [value]="sCtaLabelEn()" (input)="sCtaLabelEn.set($any($event.target).value)" />
+          </div>
+          <div>
+            <label class="block font-bold mb-1">{{ isAr() ? 'رابط الزر (مثال: /shop)' : 'CTA Route / URL' }}</label>
+            <input type="text" dir="ltr" class="w-full h-9 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-card)] font-mono" [value]="sCtaUrl()" (input)="sCtaUrl.set($any($event.target).value)" />
+          </div>
+          <div>
+            <label class="block font-bold mb-1">{{ isAr() ? 'الترتيب' : 'Sort Order' }}</label>
+            <input type="number" min="0" class="w-full h-9 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-card)] numeric-isolate" [value]="sSortOrder()" (input)="sSortOrder.set(+$any($event.target).value)" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+          <div class="md:col-span-6 space-y-1.5">
+            <label class="block font-bold">{{ isAr() ? 'صورة شريحة السلايدر' : 'Slide Banner Image' }}</label>
+            <div class="flex items-center gap-3">
+              <label class="h-9 px-3.5 rounded-lg border border-[var(--color-border)] bg-[var(--color-card)] hover:border-[#5254e8] font-bold inline-flex items-center gap-1.5 cursor-pointer">
+                <span>{{ uploadingSliderImage() ? i18n.t('common.loading') : (isAr() ? 'رفع صورة' : 'Upload Image') }}</span>
+                <input type="file" accept="image/*" class="sr-only" [disabled]="uploadingSliderImage()" (change)="onSliderImageInput($event)" />
+              </label>
+              @if (catalogApi.resolveMediaUrl(sImageUrl()); as preview) {
+                <img [src]="preview" alt="Slide preview" class="h-12 w-16 rounded border border-[var(--color-border)] object-contain bg-[var(--color-card)] p-1" />
+                <button type="button" class="text-red-600 font-bold cursor-pointer" (click)="sImageUrl.set('')">{{ isAr() ? 'مسح' : 'Clear' }}</button>
+              }
+            </div>
+          </div>
+
+          <div class="md:col-span-6 space-y-1.5">
+            <label class="block font-bold">{{ isAr() ? 'لون خلفية السلايدر' : 'Slide Background Color' }}</label>
+            <div class="flex flex-wrap items-center gap-2">
+              @for (c of presetColors; track c.hex) {
+                <button
+                  type="button"
+                  class="w-7 h-7 rounded-full border-2 cursor-pointer transition-transform"
+                  [style.backgroundColor]="c.hex"
+                  [class.border-[var(--color-text)]]="sBgColor() === c.hex"
+                  [class.scale-110]="sBgColor() === c.hex"
+                  [class.border-transparent]="sBgColor() !== c.hex"
+                  [title]="isAr() ? c.labelAr : c.labelEn"
+                  (click)="sBgColor.set(c.hex)"
+                ></button>
+              }
+              <input type="color" class="w-8 h-8 rounded cursor-pointer border-0 bg-transparent" [value]="sBgColor()" (input)="sBgColor.set($any($event.target).value)" />
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[var(--color-border)]">
+          <label class="inline-flex items-center gap-2 cursor-pointer font-semibold">
+            <input type="checkbox" [checked]="sActive()" (change)="sActive.set($any($event.target).checked)" />
+            <span>{{ isAr() ? 'تفعيل الشريحة في الصفحة الرئيسية فورًا' : 'Active on homepage immediately' }}</span>
+          </label>
+          <div class="flex items-center gap-2">
+            <button type="button" class="h-9 px-4 rounded-lg border border-[var(--color-border)] bg-[var(--color-card)] font-bold cursor-pointer" (click)="closeSliderForm()">{{ i18n.t('common.cancel') }}</button>
+            <button type="submit" [disabled]="savingSlider() || uploadingSliderImage()" class="h-9 px-5 rounded-lg bg-[#16b57c] hover:bg-[#119c6a] text-white font-bold cursor-pointer disabled:opacity-50">
+              {{ savingSlider() ? i18n.t('common.loading') : i18n.t('common.save') }}
+            </button>
+          </div>
+        </div>
+      </form>
+    }
+
+    <!-- Existing Hero Sliders Grid -->
+    @if (sliders().length > 0) {
+      <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+        @for (slide of sliders(); track slide.id) {
+          <article class="rounded-xl border border-[var(--color-border)] overflow-hidden bg-[var(--color-card)] flex flex-col justify-between">
+            <div class="p-4 text-white flex items-center justify-between gap-3 min-h-28" [style.backgroundColor]="slide.backgroundColor || '#3aafd2'">
+              <div class="space-y-1 min-w-0 flex-1">
+                @if (slide.badge) {
+                  <span class="inline-block px-2 py-0.5 rounded bg-white/20 text-[10px] font-bold">{{ slide.badge }}</span>
+                }
+                <h3 class="text-sm font-extrabold leading-snug line-clamp-2">{{ slide.title }}</h3>
+                @if (slide.subtitle) {
+                  <p class="text-[11px] text-white/85 line-clamp-1">{{ slide.subtitle }}</p>
+                }
+              </div>
+              @if (catalogApi.resolveMediaUrl(slide.imageUrl); as sImg) {
+                <img [src]="sImg" [alt]="slide.title" class="w-20 h-20 rounded-lg object-contain bg-white/15 p-1 shrink-0" />
+              }
+            </div>
+            <div class="px-3.5 py-2.5 flex items-center justify-between gap-2 text-[11px]">
+              <div class="flex items-center gap-2">
+                <button
+                  type="button"
+                  role="switch"
+                  [attr.aria-checked]="slide.active"
+                  class="cz-toggle"
+                  [class.cz-toggle-on]="slide.active"
+                  (click)="toggleSliderActive(slide)"
+                >
+                  <span class="cz-toggle-thumb"></span>
+                </button>
+                <span class="font-mono text-[var(--color-text-muted)] numeric-isolate">#{{ slide.sortOrder }}</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button type="button" class="px-2.5 py-1 rounded bg-[#5254e8]/15 text-[#5254e8] font-bold cursor-pointer" (click)="editSlider(slide)">{{ isAr() ? 'تعديل' : 'Edit' }}</button>
+                <button type="button" class="px-2.5 py-1 rounded bg-red-500/15 text-red-600 font-bold cursor-pointer" (click)="deleteSlider(slide)">{{ i18n.t('common.delete') }}</button>
+              </div>
+            </div>
+          </article>
+        }
+      </div>
+    } @else if (!sliderFormOpen()) {
+      <p class="p-4 rounded-xl border border-dashed border-[var(--color-border)] text-center text-xs text-[var(--color-text-muted)]">
+        {{ isAr()
+          ? 'لا توجد شرائح سلايدر مخصصة بعد — يعرض المتجر حاليًا المنتجات المميزة تلقائيًا. اضغط "إضافة شريحة سلايدر جديدة" لإنشاء بانر خاص بك.'
+          : 'No custom hero slides yet — storefront automatically features highlighted products. Click "Add Hero Slide" to create custom banners.' }}
+      </p>
+    }
+  </div>
+
+  <!-- =========================================================
+       SECTION 2: Homepage Product Flags (Best Deal / Ad 1 / Featured / Trending)
+       ========================================================= -->
   <div class="no-print flex flex-wrap items-center justify-between gap-4">
     <div class="flex flex-wrap items-center gap-2 text-xs text-[var(--color-text-muted)] numeric-isolate">
       <span class="px-2.5 py-1 rounded bg-[var(--color-card)] border border-[var(--color-border)] font-semibold">
@@ -17,34 +217,10 @@
     </div>
 
     <div class="flex flex-wrap items-center gap-2">
-      <button
-        type="button"
-        class="h-9 px-3 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs cursor-pointer"
-        (click)="exportToExcel()"
-      >
-        Excel (.xlsx)
-      </button>
-      <button
-        type="button"
-        class="h-9 px-3 rounded-md bg-[#f39c55] hover:bg-[#e5893f] text-white text-xs font-bold shadow-xs cursor-pointer"
-        (click)="exportToCsv()"
-      >
-        CSV
-      </button>
-      <button
-        type="button"
-        class="h-9 px-3 rounded-md cz-badge-coral hover:opacity-90 text-xs font-bold shadow-xs cursor-pointer"
-        (click)="printPdf()"
-      >
-        PDF
-      </button>
-      <button
-        type="button"
-        class="h-9 px-3 rounded-md cz-btn-indigo text-xs font-bold shadow-xs cursor-pointer"
-        (click)="exportToWord()"
-      >
-        Word (.docx)
-      </button>
+      <button type="button" class="h-9 px-3 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs cursor-pointer" (click)="exportToExcel()">Excel (.xlsx)</button>
+      <button type="button" class="h-9 px-3 rounded-md bg-[#f39c55] hover:bg-[#e5893f] text-white text-xs font-bold shadow-xs cursor-pointer" (click)="exportToCsv()">CSV</button>
+      <button type="button" class="h-9 px-3 rounded-md cz-badge-coral hover:opacity-90 text-xs font-bold shadow-xs cursor-pointer" (click)="printPdf()">PDF</button>
+      <button type="button" class="h-9 px-3 rounded-md cz-btn-indigo text-xs font-bold shadow-xs cursor-pointer" (click)="exportToWord()">Word (.docx)</button>
     </div>
   </div>
 
@@ -63,7 +239,7 @@
     />
   </div>
 
-  <!-- Flags Toggle Table (Matching frame_0048 / frame_0053 / frame_0058) -->
+  <!-- Flags Toggle Table -->
   <div class="cz-admin-card overflow-x-auto">
     @if (loading()) {
       <p class="p-8 text-center text-sm text-[var(--color-text-muted)]">{{ i18n.t('common.loading') }}</p>
@@ -87,7 +263,6 @@
         <tbody class="divide-y divide-[var(--color-border)]">
           @for (product of filteredProducts(); track product.id) {
             <tr class="hover:bg-[var(--color-surface)]/70 transition-colors">
-              <!-- Thumbnail + Product Name -->
               <td class="py-3 px-3">
                 <div class="flex items-center gap-3 min-w-52 max-w-xs">
                   <div class="w-11 h-11 rounded bg-[var(--color-surface)] border border-[var(--color-border)] p-1 shrink-0 flex items-center justify-center overflow-hidden">
@@ -103,81 +278,37 @@
                 </div>
               </td>
 
-              <!-- 4 Coral Toggle Switches (100% RTL Logical Flexbox) -->
               <td class="py-3 px-2 text-center">
-                <button
-                  type="button"
-                  role="switch"
-                  [attr.aria-checked]="product.flags.bestDeal"
-                  [disabled]="busyKey() === product.id + ':bestDeal' || !auth.hasPermission('product:flags:manage')"
-                  class="cz-toggle"
-                  [class.cz-toggle-on]="product.flags.bestDeal"
-                  (click)="onToggleFlag(product, 'bestDeal')"
-                >
+                <button type="button" role="switch" [attr.aria-checked]="product.flags.bestDeal" [disabled]="busyKey() === product.id + ':bestDeal' || !canManageFlags()" class="cz-toggle" [class.cz-toggle-on]="product.flags.bestDeal" (click)="onToggleFlag(product, 'bestDeal')">
                   <span class="cz-toggle-thumb"></span>
                 </button>
               </td>
 
               <td class="py-3 px-2 text-center">
-                <button
-                  type="button"
-                  role="switch"
-                  [attr.aria-checked]="product.flags.adOne"
-                  [disabled]="busyKey() === product.id + ':adOne' || !auth.hasPermission('product:flags:manage')"
-                  class="cz-toggle"
-                  [class.cz-toggle-on]="product.flags.adOne"
-                  (click)="onToggleFlag(product, 'adOne')"
-                >
+                <button type="button" role="switch" [attr.aria-checked]="product.flags.adOne" [disabled]="busyKey() === product.id + ':adOne' || !canManageFlags()" class="cz-toggle" [class.cz-toggle-on]="product.flags.adOne" (click)="onToggleFlag(product, 'adOne')">
                   <span class="cz-toggle-thumb"></span>
                 </button>
               </td>
 
               <td class="py-3 px-2 text-center">
-                <button
-                  type="button"
-                  role="switch"
-                  [attr.aria-checked]="product.flags.featured"
-                  [disabled]="busyKey() === product.id + ':featured' || !auth.hasPermission('product:flags:manage')"
-                  class="cz-toggle"
-                  [class.cz-toggle-on]="product.flags.featured"
-                  (click)="onToggleFlag(product, 'featured')"
-                >
+                <button type="button" role="switch" [attr.aria-checked]="product.flags.featured" [disabled]="busyKey() === product.id + ':featured' || !canManageFlags()" class="cz-toggle" [class.cz-toggle-on]="product.flags.featured" (click)="onToggleFlag(product, 'featured')">
                   <span class="cz-toggle-thumb"></span>
                 </button>
               </td>
 
               <td class="py-3 px-2 text-center">
-                <button
-                  type="button"
-                  role="switch"
-                  [attr.aria-checked]="product.flags.trending"
-                  [disabled]="busyKey() === product.id + ':trending' || !auth.hasPermission('product:flags:manage')"
-                  class="cz-toggle"
-                  [class.cz-toggle-on]="product.flags.trending"
-                  (click)="onToggleFlag(product, 'trending')"
-                >
+                <button type="button" role="switch" [attr.aria-checked]="product.flags.trending" [disabled]="busyKey() === product.id + ':trending' || !canManageFlags()" class="cz-toggle" [class.cz-toggle-on]="product.flags.trending" (click)="onToggleFlag(product, 'trending')">
                   <span class="cz-toggle-thumb"></span>
                 </button>
               </td>
 
-              <td class="py-3 px-3 font-semibold numeric-isolate">
-                {{ i18n.formatMoney(product.effectivePrice, product.currencyCode) }}
-              </td>
-
-              <td class="py-3 px-3 text-[var(--color-text-muted)] numeric-isolate">
-                {{ i18n.formatDate(product.createdAt) }}
-              </td>
-
-              <td class="py-3 px-3 text-[var(--color-text-muted)]">
-                {{ product.categoryName }}
-              </td>
+              <td class="py-3 px-3 font-semibold numeric-isolate">{{ i18n.formatMoney(product.effectivePrice, product.currencyCode) }}</td>
+              <td class="py-3 px-3 text-[var(--color-text-muted)] numeric-isolate">{{ i18n.formatDate(product.createdAt) }}</td>
+              <td class="py-3 px-3 text-[var(--color-text-muted)]">{{ product.categoryName }}</td>
 
               <td class="no-print py-3 px-3 text-end">
                 @if (auth.hasPermission('product:update')) {
-                  <a
-                    [routerLink]="['/products', product.id, 'edit']"
-                    class="inline-flex items-center justify-center h-8 px-4 rounded-md cz-btn-mint text-xs font-bold"
-                  >
+                  <a [routerLink]="['/products', product.id, 'edit']" class="inline-flex items-center justify-center h-8 px-4 rounded-md cz-btn-mint text-xs font-bold">
                     {{ isAr() ? 'تعديل' : 'Edit' }}
                   </a>
                 }

@@ -16,7 +16,7 @@ describe('AdminProductFlagsPageComponent (Coral Toggles & 409 Revert)', () => {
     httpMock = TestBed.inject(HttpTestingController);
   });
 
-  afterEach(() => { httpMock.verify(); });
+  afterEach(() => { httpMock.match((r) => r.url.endsWith('/api/v1/admin/catalog/sliders')).forEach((r) => r.flush([])); httpMock.verify(); });
 
   it('loads products, filters by typing, and keeps original flag state on 409 limit conflict', async () => {
     const fixture = TestBed.createComponent(AdminProductFlagsPageComponent);

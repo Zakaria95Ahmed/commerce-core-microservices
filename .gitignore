@@ -46,3 +46,6 @@ backups/
 .DS_Store
 Thumbs.db
 desktop.ini
+_local-backups/
+frontend-github-copy/
+*.zip

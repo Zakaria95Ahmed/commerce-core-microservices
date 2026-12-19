@@ -49,7 +49,7 @@ if (-not (Test-PortListening 8080)) {
     Write-Host "[OK] API Gateway already running on port 8080." -ForegroundColor Green
 }
 
-# 3. Storefront (port 4200 — untouched Angular app talking to Gateway :8080)
+# 3. Storefront (port 4200 - untouched Angular app talking to Gateway :8080)
 if (-not (Test-PortListening 4200)) {
     Write-Host "[3/4] Starting Storefront (Angular 22 SSR) on port 4200..." -ForegroundColor Cyan
     Start-Process powershell -ArgumentList @(
@@ -61,7 +61,7 @@ if (-not (Test-PortListening 4200)) {
     Write-Host "[OK] Storefront already running on port 4200." -ForegroundColor Green
 }
 
-# 4. Admin Portal (port 4300 — untouched Angular app talking to Gateway :8080)
+# 4. Admin Portal (port 4300 - untouched Angular app talking to Gateway :8080)
 if (-not (Test-PortListening 4300)) {
     Write-Host "[4/4] Starting Admin Portal (Angular 22 CSR) on port 4300..." -ForegroundColor Cyan
     Start-Process powershell -ArgumentList @(
@@ -74,7 +74,7 @@ if (-not (Test-PortListening 4300)) {
 }
 
 Write-Host "`n================================================================" -ForegroundColor Green
-Write-Host " MICROSERVICES TOPOLOGY (M1 — Strangler Fig via API Gateway)" -ForegroundColor Cyan
+Write-Host " MICROSERVICES TOPOLOGY (M1 - Strangler Fig via API Gateway)" -ForegroundColor Cyan
 Write-Host "----------------------------------------------------------------" -ForegroundColor DarkGray
 Write-Host " API Gateway   : http://localhost:8080  (Routes: /api/v1/gateway/routes)" -ForegroundColor White
 Write-Host " Core Platform : http://localhost:8081  (Upstream behind Gateway)" -ForegroundColor White

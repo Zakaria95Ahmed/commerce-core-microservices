@@ -13,7 +13,7 @@
 
     <artifactId>api-gateway</artifactId>
     <name>Microservice: API Gateway</name>
-    <description>Virtual-Thread Edge API Gateway with Strangler-Fig routing, Correlation-ID tracing & SSE streaming.</description>
+    <description>Virtual-Thread Edge API Gateway with Strangler-Fig routing, Correlation-ID tracing and SSE streaming.</description>
 
     <dependencies>
         <dependency>

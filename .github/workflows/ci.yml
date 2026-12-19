@@ -1,4 +1,4 @@
-name: E-Commerce Platform CI
+name: E-Commerce Microservices CI
 
 on:
   push:
@@ -12,7 +12,7 @@ concurrency:
 
 jobs:
   backend-verify:
-    name: Backend (Java 21 + ArchUnit + Testcontainers PG17)
+    name: Backend (Java 21 + ArchUnit + Gateway/Kafka/Reporting Tests)
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -25,7 +25,7 @@ jobs:
           java-version: '21'
           cache: maven
 
-      - name: Run Maven Verify
+      - name: Run Maven Verify (All Modules & Microservices)
         run: mvn -B -f backend/pom.xml verify
 
   frontend-verify:
@@ -58,15 +58,24 @@ jobs:
         run: bash scripts/check-rtl-logical.sh
 
   docker-build-check:
-    name: Validate Production Dockerfiles
+    name: Validate All Microservices & Frontend Dockerfiles
     runs-on: ubuntu-latest
     needs: [backend-verify, frontend-verify]
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
 
-      - name: Build Backend Production Image
-        run: docker build -t ecommerce-backend:ci -f backend/Dockerfile backend
+      - name: Build Core Platform Image
+        run: docker build -t ecommerce-core-platform:ci -f backend/Dockerfile backend
+
+      - name: Build API Gateway Image
+        run: docker build -t ecommerce-api-gateway:ci -f backend/services/api-gateway/Dockerfile backend
+
+      - name: Build Notification Service Image
+        run: docker build -t ecommerce-notification-service:ci -f backend/services/notification-service/Dockerfile backend
+
+      - name: Build Reporting Service Image
+        run: docker build -t ecommerce-reporting-service:ci -f backend/services/reporting-service/Dockerfile backend
 
       - name: Build Storefront SSR Image
         run: docker build -t ecommerce-storefront:ci -f frontend/apps/storefront/Dockerfile frontend

@@ -12,7 +12,8 @@ RUN mvn -B -DskipTests -pl services/reporting-service -am package
 
 FROM eclipse-temurin:21-jre-alpine AS runtime
 RUN addgroup -S appgroup && adduser -S appuser -G appgroup \
-    && apk add --no-cache wget fontconfig ttf-dejavu font-noto-arabic \
+    && apk add --no-cache wget fontconfig ttf-dejavu \
+    && (apk add --no-cache font-noto-arabic || true) \
     && mkdir -p /app/storage/exports && chown -R appuser:appgroup /app/storage
 WORKDIR /app
 COPY --from=builder --chown=appuser:appgroup /build/services/reporting-service/target/reporting-service-*.jar /app/app.jar

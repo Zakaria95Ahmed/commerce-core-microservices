@@ -16,6 +16,8 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import java.io.OutputStream;
 import java.nio.file.Files;
@@ -100,7 +102,17 @@ public class ExportJobService {
         ExportJob job = jobRepository.save(ExportJob.queued(reportType, format, locale, runAsync, actor, Instant.now()));
         if (runAsync) {
             UUID jobId = job.getId();
-            asyncExecutor.submit(() -> executeAndPersist(jobId, dataset, actor));
+            Runnable workerTask = () -> asyncExecutor.submit(() -> executeAndPersist(jobId, dataset, actor));
+            if (TransactionSynchronizationManager.isSynchronizationActive()) {
+                TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                    @Override
+                    public void afterCommit() {
+                        workerTask.run();
+                    }
+                });
+            } else {
+                workerTask.run();
+            }
             return toResponse(job);
         }
 

@@ -66,6 +66,7 @@
         <!-- Microservices Evolution (Strangler Fig Services) -->
         <module>services/api-gateway</module>
         <module>services/notification-service</module>
+        <module>services/reporting-service</module>
     </modules>
 
     <dependencyManagement>

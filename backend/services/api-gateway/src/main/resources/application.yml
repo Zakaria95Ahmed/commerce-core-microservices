@@ -1,0 +1,56 @@
+spring:
+  application:
+    name: ecommerce-api-gateway
+  threads:
+    virtual:
+      enabled: true
+  mvc:
+    dispatch-options-request: true
+    problemdetails:
+      enabled: true
+    async:
+      request-timeout: -1
+  servlet:
+    multipart:
+      # Disable local multipart parsing so raw multipart/form-data streams pass straight through to upstreams
+      enabled: false
+
+server:
+  port: ${GATEWAY_PORT:8080}
+  tomcat:
+    max-swallow-size: 115MB
+    max-http-form-post-size: 115MB
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: always
+
+app:
+  gateway:
+    connect-timeout-ms: ${GATEWAY_CONNECT_TIMEOUT_MS:5000}
+    read-timeout-ms: ${GATEWAY_READ_TIMEOUT_MS:60000}
+    routes:
+      # Ordered from most specific to fallback (Strangler Fig routing table)
+      - id: notification-sse
+        path-prefix: /api/v1/admin/notifications/stream
+        target-uri: ${NOTIFICATION_SERVICE_URL:http://localhost:8081}
+        sse: true
+      - id: notification-service
+        path-prefix: /api/v1/admin/notifications
+        target-uri: ${NOTIFICATION_SERVICE_URL:http://localhost:8081}
+        sse: false
+      - id: reporting-service
+        path-prefix: /api/v1/admin/reports
+        target-uri: ${REPORTING_SERVICE_URL:http://localhost:8081}
+        sse: false
+      - id: core-platform
+        path-prefix: /
+        target-uri: ${CORE_PLATFORM_URL:http://localhost:8081}
+        sse: false

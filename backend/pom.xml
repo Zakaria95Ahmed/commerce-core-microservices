@@ -62,6 +62,9 @@
 
         <!-- Single Executable Spring Boot Application -->
         <module>platform-app</module>
+
+        <!-- Microservices Evolution (Strangler Fig Services) -->
+        <module>services/api-gateway</module>
     </modules>
 
     <dependencyManagement>

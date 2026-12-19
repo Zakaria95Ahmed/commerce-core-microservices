@@ -23,6 +23,32 @@ function Wait-HttpHealth([string]$Name, [string]$Url, [int]$Attempts = 45) {
     throw "$Name did not become ready at $Url in time."
 }
 
+# 0. Pre-flight check: PostgreSQL on port 5432
+if (-not (Test-PortListening 5432)) {
+    Write-Host "[0/4] PostgreSQL (port 5432) is not listening. Attempting auto-start..." -ForegroundColor Yellow
+    $pgSvc = Get-Service -Name "postgresql*" -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($pgSvc -and $pgSvc.Status -ne "Running") {
+        try {
+            Start-Service -Name $pgSvc.Name -ErrorAction Stop
+            Start-Sleep -Seconds 3
+        } catch {
+            Write-Warning "Could not start Windows service '$($pgSvc.Name)' (may require Admin PowerShell)."
+        }
+    }
+    if (-not (Test-PortListening 5432) -and (Get-Command docker -ErrorAction SilentlyContinue)) {
+        $pgContainer = docker ps -a --format "{{.Names}}" 2>$null | Where-Object { $_ -match "postgres" } | Select-Object -First 1
+        if ($pgContainer) {
+            Write-Host "Starting Docker container '$pgContainer'..." -ForegroundColor Cyan
+            docker start $pgContainer | Out-Null
+            Start-Sleep -Seconds 3
+        }
+    }
+    if (-not (Test-PortListening 5432)) {
+        throw "PostgreSQL is NOT running on localhost:5432. Start Docker Desktop / PostgreSQL service first, then re-run start-microservices.ps1."
+    }
+}
+Write-Host "[OK] PostgreSQL is listening on port 5432." -ForegroundColor Green
+
 # 1. Core Platform Service (port 8081)
 if (-not (Test-PortListening 8081)) {
     Write-Host "[1/4] Starting Core Platform Service (platform-app) on port 8081..." -ForegroundColor Cyan

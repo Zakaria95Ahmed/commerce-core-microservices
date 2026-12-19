@@ -6,7 +6,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.time.Instant;
 import java.util.List;
-import java.util.Map;
 
 @RestController
 public class GatewayMetaController {
@@ -18,21 +17,32 @@ public class GatewayMetaController {
     }
 
     @GetMapping("/api/v1/gateway/routes")
-    public Map<String, Object> inspectRoutes() {
-        List> routeViews = properties.getRoutes().stream()
-                .map(r -> Map.<String, Object>of(
-                        "id", r.getId(),
-                        "pathPrefix", r.getPathPrefix(),
-                        "targetUri", r.normalizedTargetUri(),
-                        "sse", r.isSse()
+    public GatewayRoutesResponse inspectRoutes() {
+        List<RouteView> routeViews = properties.getRoutes().stream()
+                .map(r -> new RouteView(
+                        r.getId(),
+                        r.getPathPrefix(),
+                        r.normalizedTargetUri(),
+                        r.isSse()
                 ))
                 .toList();
 
-        return Map.of(
-                "gateway", "ecommerce-api-gateway",
-                "pattern", "Strangler-Fig Microservices Evolution",
-                "timestamp", Instant.now().toString(),
-                "routes", routeViews
+        return new GatewayRoutesResponse(
+                "ecommerce-api-gateway",
+                "Strangler-Fig Microservices Evolution",
+                Instant.now().toString(),
+                routeViews
         );
+    }
+
+    public record RouteView(String id, String pathPrefix, String targetUri, boolean sse) {
+    }
+
+    public record GatewayRoutesResponse(
+            String gateway,
+            String pattern,
+            String timestamp,
+            List<RouteView> routes
+    ) {
     }
 }

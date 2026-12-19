@@ -1,19 +1,27 @@
 package com.ecommerce.gateway.web;
 
 import com.ecommerce.gateway.config.GatewayRoutesProperties;
+import com.ecommerce.gateway.resilience.RouteCircuitBreakerRegistry;
+import com.ecommerce.gateway.resilience.RouteCircuitBreakerRegistry.CircuitSnapshot;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 
 @RestController
 public class GatewayMetaController {
 
     private final GatewayRoutesProperties properties;
+    private final RouteCircuitBreakerRegistry circuitBreaker;
 
-    public GatewayMetaController(GatewayRoutesProperties properties) {
+    public GatewayMetaController(
+            GatewayRoutesProperties properties,
+            RouteCircuitBreakerRegistry circuitBreaker
+    ) {
         this.properties = properties;
+        this.circuitBreaker = circuitBreaker;
     }
 
     @GetMapping("/api/v1/gateway/routes")
@@ -23,7 +31,8 @@ public class GatewayMetaController {
                         r.getId(),
                         r.getPathPrefix(),
                         r.normalizedTargetUri(),
-                        r.isSse()
+                        r.isSse(),
+                        circuitBreaker.currentState(r.getId()).name()
                 ))
                 .toList();
 
@@ -35,7 +44,12 @@ public class GatewayMetaController {
         );
     }
 
-    public record RouteView(String id, String pathPrefix, String targetUri, boolean sse) {
+    @GetMapping("/api/v1/gateway/circuits")
+    public Map<String, CircuitSnapshot> inspectCircuits() {
+        return circuitBreaker.snapshotAll();
+    }
+
+    public record RouteView(String id, String pathPrefix, String targetUri, boolean sse, String circuitState) {
     }
 
     public record GatewayRoutesResponse(

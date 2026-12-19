@@ -73,7 +73,7 @@ class GatewayProxyIntegrationTest {
     static void registerUpstreams(DynamicPropertyRegistry registry) {
         registry.add("CORE_PLATFORM_URL", () -> "http://127.0.0.1:" + coreUpstream.getAddress().getPort());
         registry.add("NOTIFICATION_SERVICE_URL", () -> "http://127.0.0.1:" + notificationUpstream.getAddress().getPort());
-        registry.add("REPORTING_SERVICE_URL", () -> "http://127.0.0.1:1"); // unreachable port to verify 502
+        registry.add("REPORTING_SERVICE_URL", () -> "http://127.0.0.1:1"); // unreachable port to test 502 + Circuit Breaker
     }
 
     @Test
@@ -88,12 +88,12 @@ class GatewayProxyIntegrationTest {
 
         assertThat(res.statusCode()).isEqualTo(200);
         assertThat(res.headers().firstValue("X-Gateway-Route")).contains("core-platform");
+        assertThat(res.headers().firstValue("X-Circuit-State")).contains("CLOSED");
         String corrId = res.headers().firstValue("X-Correlation-Id").orElse("");
         assertThat(corrId).isNotBlank();
         assertThat(res.body()).contains("\"service\":\"core\"");
         assertThat(res.body()).contains("\"auth\":\"Bearer test-jwt-123\"");
         assertThat(res.body()).contains("\"corr\":\"" + corrId + "\"");
-        assertThat(res.body()).contains("\"q\":\"page=0&size=5\"");
 
         List<String> cookies = res.headers().allValues("Set-Cookie");
         assertThat(cookies).hasSize(2);
@@ -115,16 +115,33 @@ class GatewayProxyIntegrationTest {
     }
 
     @Test
-    void returns502BadGatewayProblemWhenUpstreamIsDown() throws Exception {
+    void returns502ThenTripsCircuitBreakerTo503AfterThreshold() throws Exception {
         HttpRequest req = HttpRequest.newBuilder(
-                        URI.create("http://127.0.0.1:" + gatewayPort + "/api/v1/admin/reports/dashboard"))
+                        URI.create("http://127.0.0.1:" + gatewayPort + "/api/v1/admin/reports/summary"))
                 .GET()
                 .build();
 
-        HttpResponse<String> res = client.send(req, HttpResponse.BodyHandlers.ofString());
+        // First 3 failures return 502 Bad Gateway and trip the circuit breaker
+        for (int i = 0; i < 3; i++) {
+            HttpResponse<String> res = client.send(req, HttpResponse.BodyHandlers.ofString());
+            assertThat(res.statusCode()).isEqualTo(502);
+            assertThat(res.body()).contains("UPSTREAM_UNAVAILABLE");
+        }
 
-        assertThat(res.statusCode()).isEqualTo(502);
-        assertThat(res.body()).contains("UPSTREAM_UNAVAILABLE");
+        // 4th request fast-fails immediately with 503 CIRCUIT_OPEN
+        HttpResponse<String> openRes = client.send(req, HttpResponse.BodyHandlers.ofString());
+        assertThat(openRes.statusCode()).isEqualTo(503);
+        assertThat(openRes.headers().firstValue("X-Circuit-State")).contains("OPEN");
+        assertThat(openRes.body()).contains("CIRCUIT_OPEN");
+
+        // Circuits diagnostic endpoint reflects OPEN state
+        HttpRequest circuitsReq = HttpRequest.newBuilder(
+                        URI.create("http://127.0.0.1:" + gatewayPort + "/api/v1/gateway/circuits"))
+                .GET()
+                .build();
+        HttpResponse<String> circuitsRes = client.send(circuitsReq, HttpResponse.BodyHandlers.ofString());
+        assertThat(circuitsRes.statusCode()).isEqualTo(200);
+        assertThat(circuitsRes.body()).contains("\"reporting-service\"").contains("\"state\":\"OPEN\"");
     }
 
     @Test

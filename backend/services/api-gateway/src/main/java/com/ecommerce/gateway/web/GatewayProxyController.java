@@ -3,6 +3,7 @@ package com.ecommerce.gateway.web;
 import com.ecommerce.gateway.config.GatewayRoutesProperties;
 import com.ecommerce.gateway.config.GatewayRoutesProperties.RouteDefinition;
 import com.ecommerce.gateway.filter.CorrelationIdFilter;
+import com.ecommerce.gateway.resilience.RouteCircuitBreakerRegistry;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.slf4j.Logger;
@@ -46,10 +47,15 @@ public class GatewayProxyController {
     );
 
     private final GatewayRoutesProperties properties;
+    private final RouteCircuitBreakerRegistry circuitBreaker;
     private final HttpClient httpClient;
 
-    public GatewayProxyController(GatewayRoutesProperties properties) {
+    public GatewayProxyController(
+            GatewayRoutesProperties properties,
+            RouteCircuitBreakerRegistry circuitBreaker
+    ) {
         this.properties = properties;
+        this.circuitBreaker = circuitBreaker;
         this.httpClient = HttpClient.newBuilder()
                 .version(HttpClient.Version.HTTP_1_1)
                 .connectTimeout(Duration.ofMillis(properties.getConnectTimeoutMs()))
@@ -75,6 +81,15 @@ public class GatewayProxyController {
         }
 
         String correlationId = String.valueOf(request.getAttribute(CorrelationIdFilter.CORRELATION_ATTR));
+        if (!circuitBreaker.allowRequest(route.getId())) {
+            response.setHeader("X-Gateway-Route", route.getId());
+            response.setHeader("X-Circuit-State", "OPEN");
+            response.setHeader(CorrelationIdFilter.CORRELATION_HEADER, correlationId);
+            writeProblem(response, HttpStatus.SERVICE_UNAVAILABLE, "CIRCUIT_OPEN",
+                    "Circuit breaker is OPEN for upstream route '" + route.getId() + "'; fast-failing request.");
+            return null;
+        }
+
         URI targetUri = buildTargetUri(route, path, request.getQueryString());
 
         HttpRequest.Builder upstreamBuilder = HttpRequest.newBuilder(targetUri)
@@ -93,14 +108,26 @@ public class GatewayProxyController {
             upstreamResponse = httpClient.send(upstreamBuilder.build(), HttpResponse.BodyHandlers.ofInputStream());
         } catch (InterruptedException ex) {
             Thread.currentThread().interrupt();
+            circuitBreaker.recordFailure(route.getId());
+            response.setHeader("X-Circuit-State", circuitBreaker.currentState(route.getId()).name());
             writeProblem(response, HttpStatus.GATEWAY_TIMEOUT, "UPSTREAM_INTERRUPTED",
                     "Upstream request interrupted for route " + route.getId());
             return null;
         } catch (IOException ex) {
+            circuitBreaker.recordFailure(route.getId());
             log.warn("[Gateway] Route '{}' -> {} failed: {}", route.getId(), targetUri, ex.getMessage());
+            response.setHeader("X-Gateway-Route", route.getId());
+            response.setHeader("X-Circuit-State", circuitBreaker.currentState(route.getId()).name());
+            response.setHeader(CorrelationIdFilter.CORRELATION_HEADER, correlationId);
             writeProblem(response, HttpStatus.BAD_GATEWAY, "UPSTREAM_UNAVAILABLE",
                     "Upstream service '" + route.getId() + "' is unavailable");
             return null;
+        }
+
+        if (upstreamResponse.statusCode() >= 502 && upstreamResponse.statusCode() <= 504) {
+            circuitBreaker.recordFailure(route.getId());
+        } else {
+            circuitBreaker.recordSuccess(route.getId());
         }
 
         String upstreamContentType = upstreamResponse.headers().firstValue("content-type").orElse("");
@@ -108,7 +135,8 @@ public class GatewayProxyController {
                 || upstreamContentType.toLowerCase(Locale.ROOT).startsWith(MediaType.TEXT_EVENT_STREAM_VALUE);
 
         response.setStatus(upstreamResponse.statusCode());
-        copyResponseHeaders(upstreamResponse, response, isSseStream, route.getId(), correlationId);
+        copyResponseHeaders(upstreamResponse, response, isSseStream, route.getId(), correlationId,
+                circuitBreaker.currentState(route.getId()).name());
 
         if (isSseStream) {
             response.setHeader("Cache-Control", "no-cache");
@@ -206,7 +234,8 @@ public class GatewayProxyController {
             HttpServletResponse downstream,
             boolean isSseStream,
             String routeId,
-            String correlationId
+            String correlationId,
+            String circuitState
     ) {
         for (Map.Entry<String, List<String>> entry : upstream.headers().map().entrySet()) {
             String name = entry.getKey();
@@ -218,7 +247,8 @@ public class GatewayProxyController {
                 continue;
             }
             if (CorrelationIdFilter.CORRELATION_HEADER.equalsIgnoreCase(name)
-                    || "x-gateway-route".equals(lower)) {
+                    || "x-gateway-route".equals(lower)
+                    || "x-circuit-state".equals(lower)) {
                 continue;
             }
             for (String value : entry.getValue()) {
@@ -226,6 +256,7 @@ public class GatewayProxyController {
             }
         }
         downstream.setHeader("X-Gateway-Route", routeId);
+        downstream.setHeader("X-Circuit-State", circuitState);
         downstream.setHeader(CorrelationIdFilter.CORRELATION_HEADER, correlationId);
     }
 

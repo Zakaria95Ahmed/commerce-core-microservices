@@ -189,6 +189,7 @@ public class GatewayProxyController {
         builder.header(CorrelationIdFilter.CORRELATION_HEADER, correlationId);
         builder.header("X-Gateway-Route", routeId);
         builder.header("X-Forwarded-Proto", request.getScheme());
+        builder.header("X-Forwarded-Port", String.valueOf(request.getServerPort()));
         String incomingHost = request.getHeader("Host");
         if (incomingHost != null && !incomingHost.isBlank()) {
             builder.header("X-Forwarded-Host", incomingHost);

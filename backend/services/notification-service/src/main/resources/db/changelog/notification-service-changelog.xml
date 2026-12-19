@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="notif-svc-01-schema" author="platform">
+        <sql>CREATE SCHEMA IF NOT EXISTS notification;</sql>
+    </changeSet>
+
+    <changeSet id="notif-svc-02-notification-log" author="platform">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists schemaName="notification" tableName="notification_log"/>
+            </not>
+        </preConditions>
+        <createTable tableName="notification_log" schemaName="notification">
+            <column name="id" type="UUID"><constraints primaryKey="true" nullable="false"/></column>
+            <column name="channel" type="VARCHAR(20)"><constraints nullable="false"/></column>
+            <column name="recipient" type="VARCHAR(180)"><constraints nullable="false"/></column>
+            <column name="subject" type="VARCHAR(200)"><constraints nullable="false"/></column>
+            <column name="body" type="TEXT"><constraints nullable="false"/></column>
+            <column name="status" type="VARCHAR(20)"><constraints nullable="false"/></column>
+            <column name="template_code" type="VARCHAR(80)"/>
+            <column name="reference_id" type="VARCHAR(120)"/>
+            <column name="created_at" type="TIMESTAMP WITH TIME ZONE"><constraints nullable="false"/></column>
+            <column name="sent_at" type="TIMESTAMP WITH TIME ZONE"/>
+        </createTable>
+        <createIndex schemaName="notification" tableName="notification_log" indexName="idx_notification_created_at">
+            <column name="created_at"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="notif-svc-03-inbox-event" author="platform">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists schemaName="notification" tableName="inbox_event"/>
+            </not>
+        </preConditions>
+        <createTable tableName="inbox_event" schemaName="notification">
+            <column name="event_id" type="UUID"><constraints primaryKey="true" nullable="false"/></column>
+            <column name="event_type" type="VARCHAR(160)"><constraints nullable="false"/></column>
+            <column name="processed_at" type="TIMESTAMP WITH TIME ZONE"><constraints nullable="false"/></column>
+        </createTable>
+        <createIndex schemaName="notification" tableName="inbox_event" indexName="idx_notification_inbox_processed_at">
+            <column name="processed_at"/>
+        </createIndex>
+    </changeSet>
+</databaseChangeLog>

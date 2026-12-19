@@ -6,12 +6,14 @@ import com.ecommerce.ordering.api.event.OrderPlacedEvent;
 import com.ecommerce.ordering.api.event.OrderStatusChangedEvent;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 
 import java.io.IOException;
 import java.util.UUID;
 
 @Component
+@ConditionalOnProperty(name = "app.microservices.kafka.enabled", havingValue = "false", matchIfMissing = true)
 public class PlatformOutboxEventRelayAdapter implements OrderingEventPublisherPort {
 
     private static final ObjectMapper JSON = new ObjectMapper();

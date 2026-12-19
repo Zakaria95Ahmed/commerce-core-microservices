@@ -43,7 +43,9 @@ public class ReportingMetricsJdbcAdapter implements ReportingMetricsPort {
         Map<String, Long> ordersByStatus = new LinkedHashMap<>();
         jdbcTemplate.query(
                 "SELECT order_status, COUNT(*) AS cnt FROM ordering.customer_order GROUP BY order_status",
-                rs -> ordersByStatus.put(rs.getString("order_status"), rs.getLong("cnt"))
+                rs -> {
+                    ordersByStatus.put(rs.getString("order_status"), rs.getLong("cnt"));
+                }
         );
 
         List<TopSellingProductMetric> topProducts = jdbcTemplate.query(
